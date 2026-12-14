@@ -42,6 +42,8 @@ function eventoDeAssinatura(options: {
   livemode?: boolean;
   /** Price id pago (padrão: o mensal do Meta cadastrado no beforeAll). */
   precoId?: string;
+  /** Fim agendado como o portal da Stripe envia (padrão: nenhum). */
+  cancelAt?: number | null;
 }) {
   const agora = Math.floor(Date.now() / 1000);
   const livemode = options.livemode ?? false;
@@ -61,6 +63,7 @@ function eventoDeAssinatura(options: {
         metadata: { lyra_user_id: options.usuario.id },
         start_date: agora,
         cancel_at_period_end: false,
+        cancel_at: options.cancelAt ?? null,
         canceled_at: options.status === 'canceled' ? agora : null,
         items: {
           object: 'list',
@@ -282,6 +285,46 @@ describe('webhook Stripe', () => {
         [assinaturaId]
       )
     ).toBeGreaterThanOrEqual(1);
+  });
+
+  it('cancelamento agendado pelo portal desliga a renovação e pode ser desfeito', async () => {
+    // O portal da Stripe agenda o fim no período só com `cancel_at` e deixa
+    // `cancel_at_period_end = false` (evento real de 27/11/2026, tarefa 171).
+    const usuario = await criarUsuario('patient', 'Portal');
+    const assinaturaId = `sub_${randomUUID().slice(0, 12)}`;
+    const clienteId = `cus_${randomUUID().slice(0, 12)}`;
+    const renovacao = async () => {
+      const [linha] = await queryRows<{ cancel_at_period_end: number }>(
+        `SELECT cancel_at_period_end FROM user_subscriptions
+         WHERE external_subscription_id = ? AND status = 'active'`,
+        [assinaturaId]
+      );
+      return linha?.cancel_at_period_end;
+    };
+    const enviar = async (cancelAt: number | null, tipo: Stripe.Event.Type) => {
+      const payload = eventoDeAssinatura({
+        tipo,
+        usuario,
+        status: 'active',
+        assinaturaId,
+        clienteId,
+        cancelAt,
+      });
+      await processStripeWebhook({ payload, signature: assinar(payload) });
+    };
+
+    await enviar(null, 'customer.subscription.created');
+    expect(await renovacao()).toBe(0);
+
+    const fimDoPeriodo = Math.floor(Date.now() / 1000) + 30 * 24 * 3600;
+    await enviar(fimDoPeriodo, 'customer.subscription.updated');
+    // Continua com acesso até o fim do período, mas sem renovar.
+    expect(await renovacao()).toBe(1);
+    expect((await planoAtivo(usuario))[0]?.plan_key).toBe('meta');
+
+    // "Não cancelar assinatura" no portal: cancel_at volta a null.
+    await enviar(null, 'customer.subscription.updated');
+    expect(await renovacao()).toBe(0);
   });
 
   it('registra o erro quando o price id não pertence a nenhum plano', async () => {

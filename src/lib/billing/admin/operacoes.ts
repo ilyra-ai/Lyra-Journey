@@ -16,6 +16,7 @@ import {
   type OrigemFinanceira,
   idExterno,
 } from './espelhos';
+import { renovacaoDesligada } from '../renovacao';
 
 export const operacaoSchema = z
   .object({
@@ -484,10 +485,10 @@ export async function executarOperacao(
         );
         objetoId = sub.id;
         estado = sub.status;
-        renovacaoCancelada = sub.cancel_at_period_end;
+        renovacaoCancelada = renovacaoDesligada(sub);
         await executeStatement(
           "UPDATE user_subscriptions SET cancel_at_period_end=?,metadata=JSON_SET(COALESCE(metadata,JSON_OBJECT()),'$.stripe_status',?,'$.finance_operation',?) WHERE external_subscription_id=? AND source='stripe' AND status='active'",
-          [sub.cancel_at_period_end ? 1 : 0, sub.status, p.requestId, sub.id]
+          [renovacaoCancelada ? 1 : 0, sub.status, p.requestId, sub.id]
         );
         break;
       }

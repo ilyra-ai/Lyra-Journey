@@ -13,6 +13,7 @@ import {
   intervalosAssinaveis,
   resolveStripePriceId,
 } from '@/lib/billing/config';
+import { renovacaoDesligada } from '@/lib/billing/renovacao';
 import { getStripeClient } from '@/lib/billing/stripe';
 import { credenciaisDoStripe } from '@/lib/pagamentos/credenciais';
 import {
@@ -1033,7 +1034,7 @@ async function syncStripeSubscription(
       [
         formatUtcDateTimeFromUnix(subscription.canceled_at ?? undefined),
         formatUtcDateTimeFromUnix(item.current_period_end),
-        subscription.cancel_at_period_end ? 1 : 0,
+        renovacaoDesligada(subscription) ? 1 : 0,
         JSON.stringify({
           provider: getStripeProviderName(),
           stripe_status: subscription.status,
@@ -1062,7 +1063,7 @@ async function syncStripeSubscription(
     startsAt: formatUtcDateTimeFromUnix(subscription.start_date),
     currentPeriodStart: formatUtcDateTimeFromUnix(item.current_period_start),
     currentPeriodEnd: formatUtcDateTimeFromUnix(item.current_period_end),
-    cancelAtPeriodEnd: subscription.cancel_at_period_end,
+    cancelAtPeriodEnd: renovacaoDesligada(subscription),
     metadata: {
       provider: getStripeProviderName(),
       stripe_status: subscription.status,
