@@ -1,8 +1,9 @@
 # Lyra MetaCare · Gestão da Instrução Mestra
 
 > [!IMPORTANT]
-> Este arquivo é o painel oficial de andamento da **INSTRUÇÃO MESTRA** definida em [`CLAUDE.md`](./CLAUDE.md).
-> Todo modelo ou agente de IA que atuar neste repositório deve atualizá-lo a cada tarefa iniciada, bloqueada ou finalizada.
+> **Arquivo congelado como histórico desde 14/12/2026.** A gestão das tarefas passou para o **Lyra Audit OS**, projeto **Lyra Journey** (`ilyra-ai/iLyra-Journey`), operado pelo MCP `lyra-audit-os`. Este arquivo é a fonte da importação das tarefas 1 a 236 para o Lyra Audit OS, com o conteúdo integral de cada seção. Novas tarefas, mudanças de estado e evidências são registradas somente no Lyra Audit OS; este arquivo não recebe mais atualizações.
+>
+> Até essa data, este arquivo foi o painel oficial de andamento da **INSTRUÇÃO MESTRA** definida em [`CLAUDE.md`](./CLAUDE.md).
 
 **Regras de manutenção deste painel**
 
@@ -1810,7 +1811,14 @@ A redação histórica da seção N.7, que pedia mostrar apenas propostas no fil
 
 ### 171 · QA integral do programa, segurança, regressão e compatibilidade mobile/desktop · 🟡 EXECUTADA (com itens inconclusivos)
 
-- **Executada em 23/11/2026 (commit `2f3b952f`).** Relatório em `docs/auditoria/2026-11-23-qa-integral-171.md`. `pnpm check:rotas` (novo): 253 combinações de rota e método sem cookie, 231 recusam com 401/403, 22 públicas por desenho com motivo registrado, 0 falhas. Corrigido: `/api/data/[table]` validava o corpo antes da sessão (agora 401 antes de ler o pedido) e `/inovacoes` tinha dois `h1`. Larguras 320 a 1920 px em 10 telas sem transbordo; alvos de toque de 44 px (182); verificação de acessibilidade em 11 telas sem achados além do corrigido; cálculo 37/37 (183); gates verdes (1302 unitários, 669 de integração, build). **Inconclusivo:** Stripe real (credenciais de teste do titular), Google/Apple (app registrado), chaves de acesso em aparelho real, iOS/Android e leitores de tela reais, axe-core (carregamento por CDN bloqueado nesta sessão), Pix (169 aguarda decisão).
+- **Executada em 23/11/2026 (commit `2f3b952f`).** Relatório em `docs/auditoria/2026-11-23-qa-integral-171.md`. `pnpm check:rotas` (novo): 253 combinações de rota e método sem cookie, 231 recusam com 401/403, 22 públicas por desenho com motivo registrado, 0 falhas. Corrigido: `/api/data/[table]` validava o corpo antes da sessão (agora 401 antes de ler o pedido) e `/inovacoes` tinha dois `h1`. Larguras 320 a 1920 px em 10 telas sem transbordo; alvos de toque de 44 px (182); verificação de acessibilidade em 11 telas sem achados além do corrigido; cálculo 37/37 (183); gates verdes (1302 unitários, 669 de integração, build). **QA real da Stripe em modo de teste (27/11/2026, corrigido em `9f9ad19a`):**
+  - **Portal:** `POST /api/billing/portal` devolve o link da Stripe com sessão (200) e recusa sem sessão (401). O portal abriu em pt-BR com a assinatura de R$ 9,99, o cartão 4242 e a fatura paga.
+  - **Bug encontrado e corrigido:** cancelar pelo portal gera `customer.subscription.updated` só com `cancel_at` e com `cancel_at_period_end = false` (API 2026-11-18). O app lia apenas o booleano e seguia tratando a assinatura como renovável, o que bloqueava a exclusão de conta (LGPD) e escondia o fim do acesso. `renovacaoDesligada` passou a ler os dois campos no webhook e na operação de renovação do admin. Teste unitário e de integração reproduzem o evento real, incluindo o "Não cancelar assinatura".
+  - **Reativação pelo admin:** `cancel_at_period_end=false` também limpa o `cancel_at` na Stripe (conferido na conta de teste).
+  - **Ambiente, sem mudança de código:** a primeira entrega do cancelamento recebeu 400 porque o segredo do webhook salvo no app era de uma sessão anterior da Stripe CLI. O segredo foi regravado cifrado e o evento reenviado: 200, `processed`.
+  - **Ainda não exercitados na Stripe real:** renovação por relógio de teste, falha de cobrança e reembolso (os dois últimos têm testes de integração locais).
+
+  **Inconclusivo:** Stripe real só na renovação, falha de cobrança e reembolso, Google/Apple (app registrado), chaves de acesso em aparelho real, iOS/Android e leitores de tela reais, axe-core (carregamento por CDN bloqueado nesta sessão), Pix (169 aguarda decisão).
 
 **Prioridade:** crítica para fechamento, não substitui QA incremental. **Dependências:** implementações não bloqueadas de 155–170. **Finalidade:** provar os recursos discutidos e todos os pontos de integração, não declarar funcionamento por existência de arquivo.
 

@@ -4,7 +4,9 @@ Referência de instalação, configuração, arquitetura e manutenção para que
 o projeto. Execute os comandos na raiz do repositório. Este conteúdo foi preservado
 do README na tarefa 116. A apresentação para quem usa o app está no
 [README](../README.md). As evidências atuais de cada entrega ficam no
-[painel de gestão](../claude-gestao.md) e nas auditorias indicadas nele.
+Lyra Audit OS (projeto Lyra Journey, MCP `lyra-audit-os`); o histórico até
+14/12/2026 continua no [painel de gestão](../claude-gestao.md) e nas auditorias
+indicadas nele.
 
 **Transição operacional da tarefa 174 · 10-11-2026:** a arquitetura definida passa a usar `run.sh` no WSL2/Ubuntu e `run_windows.py` nativo no Windows 11. A migração está em execução; os comandos abaixo descrevem o contrato de destino, sem antecipar aprovação de startup, parada, reinício ou paridade. Consulte o gestor para os resultados efetivamente executados. As provas históricas dos launchers anteriores permanecem em [Launchers](./launchers.md), identificadas como anteriores à 174.
 
@@ -277,7 +279,7 @@ Política de engenharia: correção sempre pela **causa raiz**, sem placeholders
 
 ## 🤝 Contribuição
 
-1. Leia o [`AGENTS.md`](../AGENTS.md) e o [`CLAUDE.md`](../CLAUDE.md): o trabalho é feito diretamente na `main`, em tarefas atômicas (um commit e um push por tarefa, sem force-push), com o andamento registrado no [`claude-gestao.md`](../claude-gestao.md).
+1. Leia o [`AGENTS.md`](../AGENTS.md) e o [`CLAUDE.md`](../CLAUDE.md): o trabalho é feito diretamente na `main`, em tarefas atômicas (um commit e um push por tarefa, sem force-push), com o andamento registrado no Lyra Audit OS, projeto Lyra Journey, pelo MCP `lyra-audit-os` (o [`claude-gestao.md`](../claude-gestao.md) ficou como histórico até 14/12/2026).
 2. Garanta os portões de qualidade verdes (`check:types`, `check:lint`, `check:format`, `test`, `test:integration`, `build`).
 3. Escreva no mesmo padrão do código existente, em **pt-BR**, sem placeholders.
 4. Descreva na mensagem de commit a mudança e as evidências de validação.
