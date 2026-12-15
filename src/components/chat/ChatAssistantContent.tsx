@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { interromperLeituraDoChat } from '@/lib/voz/controlador';
-import { AnexosDaConversa } from './AnexosDaConversa';
+import { AnexosDaConversa, type ControleDosAnexos } from './AnexosDaConversa';
 import { PlanFeatureGate } from '@/components/subscription/PlanFeatureGate';
 import { ImagemDaConversa } from './ImagemDaConversa';
 import type { ImagemDoTurno } from '@/lib/chat/tipos';
@@ -21,13 +21,31 @@ import {
   HeartPulse,
   Info,
   KeyRound,
+  LayoutDashboard,
+  PanelLeft,
+  Paperclip,
+  Plus,
   SquarePen,
   Waves,
 } from 'lucide-react';
 
-import { MarcaLyra } from '@/components/marca/MarcaLyra';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import { cn } from '@/lib/utils';
+import identidade from '@/components/public/CelestialIdentity.module.css';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
   Popover,
@@ -139,6 +157,7 @@ function SobreOChat({
   chave,
   aoMudarChave,
   privacidade,
+  variante = 'botao',
 }: {
   titulo: string;
   descricao: string;
@@ -147,18 +166,31 @@ function SobreOChat({
   chave: string;
   aoMudarChave: (valor: string) => void;
   privacidade: boolean;
+  /** "linha": item do rodapé da lateral de conversas (tarefa 237). */
+  variante?: 'botao' | 'linha';
 }) {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-1.5">
-          <Info aria-hidden="true" />
-          <span className="hidden sm:inline">{rotulo}</span>
-          <span className="sr-only sm:hidden">{rotulo}</span>
-        </Button>
+        {variante === 'linha' ? (
+          <Button
+            variant="ghost"
+            className="w-full justify-start gap-2.5 px-2 font-normal"
+          >
+            <Info aria-hidden="true" />
+            {rotulo}
+          </Button>
+        ) : (
+          <Button variant="ghost" size="sm" className="gap-1.5">
+            <Info aria-hidden="true" />
+            <span className="hidden sm:inline">{rotulo}</span>
+            <span className="sr-only sm:hidden">{rotulo}</span>
+          </Button>
+        )}
       </PopoverTrigger>
       <PopoverContent
         align="end"
+        side={variante === 'linha' ? 'top' : undefined}
         aria-label={titulo}
         className="w-[min(24rem,calc(100vw-2rem))] border-border bg-popover p-0"
       >
@@ -234,7 +266,9 @@ export function ChatAssistantContent({
   aoAbrirConversa,
   salvarHistorico = true,
   mensagemId = null,
-  acaoDasConversas = null,
+  conversas = null,
+  gavetaAberta = false,
+  aoMudarGaveta,
   rascunho = null,
   pontoDoMapa = null,
 }: {
@@ -246,13 +280,24 @@ export function ChatAssistantContent({
   conversaId?: string | null;
   mensagemId?: string | null;
   aoAbrirConversa?: (id: string | null) => void;
-  /** Botão do histórico de conversas no celular e no tablet (tarefa 231). */
-  acaoDasConversas?: React.ReactNode;
+  /**
+   * Lateral de conversas (tarefas 231 a 233 e 237): coluna no desktop e
+   * gaveta no celular e no tablet. Recebe a busca e o rodapé da lateral.
+   */
+  conversas?:
+    | ((pecas: {
+        acoes: React.ReactNode;
+        rodape: React.ReactNode;
+      }) => React.ReactNode)
+    | null;
+  gavetaAberta?: boolean;
+  aoMudarGaveta?: (aberta: boolean) => void;
 } = {}) {
   const administrador = useIsAdmin();
   const treino = useTreinamentoDoChat(administrador);
   const [anexos, setAnexos] = useState<string[]>([]);
   const [consentimentoAnexos, setConsentimentoAnexos] = useState(false);
+  const controleDosAnexos = useRef<ControleDosAnexos>(null);
   const historico = useConversaLyra(
     conversaId,
     aoAbrirConversa,
@@ -413,77 +458,152 @@ export function ChatAssistantContent({
     setIsNearBottom(true);
   };
 
-  return (
+  const verMeusDados = () => {
+    setIsNearBottom(true);
+    void historico.enviar(
+      'Mostre meu painel com os registros recentes.',
+      privacyMode ? '' : userApiKey,
+      undefined,
+      true
+    );
+  };
+  const ocupado = isTyping || historico.carregando || historico.depois !== null;
+
+  // Busca e rodapé da lateral (tarefa 237): na coluna do desktop e na
+  // gaveta do celular.
+  const pecasDaLateral = () => ({
+    acoes: salvarHistorico ? (
+      <PesquisaDeConversas
+        variante="linha"
+        aoAlterarFavorito={historico.atualizar}
+      />
+    ) : null,
+    rodape: (
+      <>
+        <PlanFeatureGate features={['lyra_memory']} ocultar>
+          <MemoriaDaLyra variante="linha" />
+        </PlanFeatureGate>
+        {chatConfig.showIntegrations ? (
+          <SobreOChat
+            variante="linha"
+            titulo={chatConfig.integrationsTitle}
+            descricao={chatConfig.pageDescription}
+            rotulo={chatConfig.integrationsButtonLabel}
+            explicacao={chatConfig.integrationsDescription}
+            chave={userApiKey}
+            aoMudarChave={(valor) =>
+              setStoredApiKey(valor.length > 0 ? valor : null)
+            }
+            privacidade={privacyMode}
+          />
+        ) : null}
+      </>
+    ),
+  });
+
+  // "+" do campo (tarefa 237): substitui a barra de Anexos e o botão "Ver
+  // meus dados no chat", que continuam com as mesmas regras de bloqueio.
+  const menuMais = (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="size-11 rounded-full text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
+          aria-label="Adicionar anexos ou dados à conversa"
+        >
+          <Plus className="size-5" aria-hidden="true" />
+          {anexos.length ? (
+            <span className="sr-only">
+              , {anexos.length} anexo(s) selecionado(s)
+            </span>
+          ) : null}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="start"
+        side="top"
+        // Fora da árvore do app (portal): recebe a identidade iLyra.
+        className={cn(identidade.theme, 'w-64')}
+      >
+        {salvarHistorico ? (
+          <DropdownMenuItem
+            disabled={ocupado || privacyMode}
+            onSelect={() => {
+              // Depois de o menu fechar, para o foco ir ao diálogo.
+              window.requestAnimationFrame(() =>
+                controleDosAnexos.current?.abrir()
+              );
+            }}
+          >
+            <Paperclip aria-hidden="true" />
+            Anexos privados{anexos.length ? ` (${anexos.length})` : ''}
+          </DropdownMenuItem>
+        ) : null}
+        <DropdownMenuItem disabled={ocupado} onSelect={verMeusDados}>
+          <LayoutDashboard aria-hidden="true" />
+          Ver meus dados no chat
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
+  const coluna = (
     <section
       aria-labelledby="titulo-do-chat"
       className="flex min-h-0 w-full min-w-0 flex-1 flex-col"
     >
-      {/* Barra mínima: quem responde, o estado e as duas ações. */}
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="relative">
-            <MarcaLyra tamanho="2.25rem" />
-            <span
-              className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background bg-success"
-              aria-hidden="true"
-            />
-          </span>
-          <div className="min-w-0">
-            {/* h2: o h1 da página é o título do cabeçalho do app. */}
-            <h2
-              id="titulo-do-chat"
-              className="truncate font-display font-semibold tracking-tight text-foreground"
-              style={{
-                fontSize: scaleRem(1.05, appConfig.typography.cardTitle),
-              }}
-            >
-              {chatConfig.assistantTitle}
-            </h2>
-            <p className="truncate text-xs text-muted-foreground">
-              {chatConfig.assistantStatusLabel} ·{' '}
-              {chatConfig.assistantStatusNote}
-            </p>
-          </div>
-        </div>
-        <div className="flex min-w-0 flex-wrap items-center justify-end gap-1">
-          {acaoDasConversas}
-          {salvarHistorico ? (
-            <PesquisaDeConversas aoAlterarFavorito={historico.atualizar} />
-          ) : null}
-          <PlanFeatureGate features={['lyra_memory']} ocultar>
-            <MemoriaDaLyra />
-          </PlanFeatureGate>
-          {semConversa ? null : (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="gap-1.5"
-              onClick={novaConversa}
-              disabled={isTyping}
-            >
-              <SquarePen aria-hidden="true" />
-              <span className="hidden sm:inline">Nova conversa</span>
-              <span className="sr-only sm:hidden">Nova conversa</span>
-            </Button>
+      {/* Topo mínimo (tarefa 237): só "Lyra" na fonte de título e o
+          contexto discreto; no celular, menu e nova conversa nas pontas. */}
+      <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 pb-1 lg:flex lg:justify-between">
+        {conversas ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-11 justify-self-start rounded-full lg:hidden"
+            aria-label="Abrir conversas"
+            aria-expanded={gavetaAberta}
+            onClick={() => aoMudarGaveta?.(true)}
+          >
+            <PanelLeft className="size-5" aria-hidden="true" />
+          </Button>
+        ) : (
+          <span aria-hidden="true" className="lg:hidden" />
+        )}
+        {/* h2: o h1 da página é o título do cabeçalho do app. */}
+        <h2
+          id="titulo-do-chat"
+          className="truncate text-center font-display text-[1.9rem] leading-tight text-foreground lg:text-left"
+        >
+          {chatConfig.assistantTitle}
+        </h2>
+        <div className="flex min-w-0 items-center justify-end gap-1">
+          <p className="hidden text-xs text-muted-foreground lg:block">
+            Mapa védico · Lahiri
+          </p>
+          {conversas ? null : (
+            <div className="hidden items-center gap-1 lg:flex">
+              {pecasDaLateral().rodape}
+            </div>
           )}
           {administrador ? <ControleDeTreinamento treino={treino} /> : null}
-          {chatConfig.showIntegrations ? (
-            <SobreOChat
-              titulo={chatConfig.integrationsTitle}
-              descricao={chatConfig.pageDescription}
-              rotulo={chatConfig.integrationsButtonLabel}
-              explicacao={chatConfig.integrationsDescription}
-              chave={userApiKey}
-              aoMudarChave={(valor) =>
-                setStoredApiKey(valor.length > 0 ? valor : null)
-              }
-              privacidade={privacyMode}
-            />
-          ) : null}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-11 rounded-full lg:hidden"
+            onClick={novaConversa}
+            disabled={isTyping}
+            aria-label="Nova conversa"
+          >
+            <SquarePen className="size-5" aria-hidden="true" />
+          </Button>
         </div>
       </header>
       {!salvarHistorico ? (
-        <p className="shrink-0 pt-3 text-xs leading-5 text-muted-foreground">
+        <p className="shrink-0 pt-1 text-center text-xs leading-5 text-muted-foreground lg:text-left">
           Esta conversa fica apenas nesta página. Seu plano não inclui salvar o
           histórico.
         </p>
@@ -568,58 +688,26 @@ export function ChatAssistantContent({
           </Alert>
         ) : null}
         {semConversa && !historico.carregando && !historico.erro ? (
-          // Começo da conversa: a Lyra se apresenta e oferece caminhos.
-          <div className="flex min-h-full flex-col justify-center gap-8 px-1">
-            <div className="flex flex-col items-center gap-4 text-center">
-              <MarcaLyra tamanho="3.5rem" />
-              <div className="flex flex-col gap-2">
-                <p className="text-xs font-medium text-muted-foreground">
-                  {chatConfig.pageEyebrow}
-                </p>
-                <h2
-                  className="mx-auto max-w-xl font-display text-2xl font-semibold leading-tight tracking-[-0.02em] text-foreground sm:text-3xl"
-                  style={{
-                    fontSize: scaleRem(1.75, appConfig.typography.pageTitle),
-                  }}
-                >
-                  {chatConfig.pageTitle}
-                </h2>
-                <p className="mx-auto max-w-xl text-sm leading-relaxed text-muted-foreground">
-                  {chatConfig.welcomeMessage}
-                </p>
-              </div>
-            </div>
-
-            {chatConfig.showQuickReplies && quickReplies.length > 0 ? (
-              <div className="flex flex-col gap-3">
-                <h3 className="text-center text-sm font-medium text-foreground">
-                  {chatConfig.quickRepliesTitle}
-                </h3>
-                <ul className="grid gap-2 sm:grid-cols-2">
-                  {quickReplies.map((reply) => (
-                    <li key={reply}>
-                      <button
-                        type="button"
-                        onClick={() => void handleSendMessage(reply)}
-                        disabled={isTyping}
-                        className="flex h-full w-full items-start rounded-2xl border border-border bg-card px-4 py-3 text-left text-sm leading-relaxed text-foreground transition-colors hover:border-primary/40 hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
-                      >
-                        {reply}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <p className="text-center text-xs text-muted-foreground">
-                  {chatConfig.quickRepliesDescription}
-                </p>
-              </div>
-            ) : null}
+          // Começo da conversa (tarefa 237): só o convite; as sugestões
+          // ficam logo acima do campo.
+          <div className="flex min-h-full flex-col items-center justify-center gap-3 px-2 text-center">
+            <h3
+              className="max-w-xl font-[family-name:var(--font-celestial-editorial)] text-[2.4rem] font-normal leading-tight text-foreground sm:text-[2.9rem]"
+              style={{
+                fontSize: scaleRem(2.9, appConfig.typography.pageTitle),
+              }}
+            >
+              {chatConfig.pageTitle}
+            </h3>
+            <p className="hidden max-w-lg text-sm leading-relaxed text-muted-foreground sm:block">
+              {chatConfig.welcomeMessage}
+            </p>
           </div>
         ) : (
           <div
-            // Coluna de leitura centralizada (tarefa 230): a conversa não se
-            // espalha nem fica presa à esquerda em telas largas.
-            className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-1"
+            // Coluna de leitura de 760 px (tarefas 230 e 237): a conversa não
+            // se espalha nem fica presa à esquerda em telas largas.
+            className="mx-auto flex w-full max-w-[760px] flex-col gap-6 px-1"
             role="log"
             aria-live="polite"
             aria-relevant="additions"
@@ -717,9 +805,9 @@ export function ChatAssistantContent({
         )}
       </div>
 
-      <div className="relative shrink-0 border-t border-border bg-background pb-1 pt-3">
-        {/* Mesma coluna centralizada das mensagens (tarefa 230). */}
-        <div className="mx-auto w-full max-w-3xl">
+      <div className="relative shrink-0 pt-2">
+        {/* Mesma coluna da conversa; o campo tem até 820 px (tarefa 237). */}
+        <div className="mx-auto flex w-full max-w-[820px] flex-col gap-2">
           {historico.depois !== null ? (
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <p className="text-sm text-muted-foreground">
@@ -756,35 +844,42 @@ export function ChatAssistantContent({
                 setIsNearBottom(true);
               }}
               type="button"
-              className="absolute -top-12 left-1/2 z-20 flex h-9 w-9 -translate-x-1/2 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-md transition-colors hover:bg-muted"
+              className="absolute -top-14 left-1/2 z-20 flex h-9 w-9 -translate-x-1/2 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-md transition-colors hover:bg-muted"
               aria-label="Voltar para o final da conversa"
             >
               <ArrowDown className="h-4 w-4" aria-hidden="true" />
             </button>
           ) : null}
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              // Quebra linha com texto ampliado a 200% (WCAG 1.4.4), sem vazar.
-              className="h-auto min-h-9 max-w-full whitespace-normal"
-              disabled={
-                isTyping || historico.carregando || historico.depois !== null
-              }
-              onClick={() => {
-                setIsNearBottom(true);
-                void historico.enviar(
-                  'Mostre meu painel com os registros recentes.',
-                  privacyMode ? '' : userApiKey,
-                  undefined,
-                  true
-                );
-              }}
-            >
-              Ver meus dados no chat
-            </Button>
-            {isTyping && (
+          {semConversa &&
+          !historico.carregando &&
+          chatConfig.showQuickReplies &&
+          quickReplies.length > 0 ? (
+            <section aria-labelledby="sugestoes-do-chat">
+              <h3 id="sugestoes-do-chat" className="sr-only">
+                {chatConfig.quickRepliesTitle}
+              </h3>
+              {/* Carrossel no celular, grade no desktop (tarefa 237). */}
+              <ul className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] md:grid md:grid-cols-2 md:overflow-visible">
+                {quickReplies.map((reply) => (
+                  <li
+                    key={reply}
+                    className="w-[min(15rem,70vw)] shrink-0 snap-start md:w-auto"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => void handleSendMessage(reply)}
+                      disabled={isTyping}
+                      className="flex h-full min-h-14 w-full items-center rounded-2xl border border-border/70 bg-card/70 px-4 py-2.5 text-left text-sm leading-snug text-foreground transition-colors hover:border-primary/50 hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+                    >
+                      <span className="line-clamp-2">{reply}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          {isTyping ? (
+            <div className="flex justify-center">
               <Button
                 type="button"
                 variant="ghost"
@@ -793,49 +888,43 @@ export function ChatAssistantContent({
               >
                 Interromper resposta
               </Button>
-            )}
-          </div>
+            </div>
+          ) : null}
           {salvarHistorico ? (
-            <div className="mb-2 flex flex-col gap-2">
-              <AnexosDaConversa
-                obterConversa={historico.obterConversa}
-                conversaAtual={historico.conversaAtual}
-                desabilitado={
-                  isTyping ||
-                  historico.carregando ||
-                  privacyMode ||
-                  historico.depois !== null
-                }
-                selecionados={anexos}
-                aoSelecionar={setAnexos}
-                consentimento={consentimentoAnexos}
-                aoConsentir={setConsentimentoAnexos}
-              />
-              {anexos.length ? (
-                <>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setAnexos([]);
-                      setConsentimentoAnexos(false);
-                    }}
-                  >
-                    Limpar seleção de anexos
-                  </Button>
-                  <p className="text-xs text-muted-foreground">
-                    {anexos.length} arquivo(s) selecionado(s).{' '}
-                    {consentimentoAnexos
-                      ? 'Leitura autorizada para esta pergunta.'
-                      : 'Abra Anexos e autorize a leitura antes de enviar.'}
-                  </p>
-                </>
-              ) : null}
+            <AnexosDaConversa
+              controle={controleDosAnexos}
+              obterConversa={historico.obterConversa}
+              conversaAtual={historico.conversaAtual}
+              desabilitado={ocupado || privacyMode}
+              selecionados={anexos}
+              aoSelecionar={setAnexos}
+              consentimento={consentimentoAnexos}
+              aoConsentir={setConsentimentoAnexos}
+            />
+          ) : null}
+          {anexos.length ? (
+            <div className="flex flex-wrap items-center gap-x-2 px-2 text-xs text-muted-foreground">
+              <p>
+                {anexos.length} arquivo(s) selecionado(s).{' '}
+                {consentimentoAnexos
+                  ? 'Leitura autorizada para esta pergunta.'
+                  : 'Abra Anexos privados no "+" e autorize a leitura antes de enviar.'}
+              </p>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setAnexos([]);
+                  setConsentimentoAnexos(false);
+                }}
+              >
+                Limpar seleção de anexos
+              </Button>
             </div>
           ) : null}
           {pontoDoMapa ? (
-            <p className="mb-2 text-xs text-muted-foreground">
+            <p className="px-2 text-xs text-muted-foreground">
               Pergunta sobre {pontoDoMapa.nome} no seu mapa.{' '}
               <Link
                 href={`/?ponto=${pontoDoMapa.graha}`}
@@ -848,6 +937,18 @@ export function ChatAssistantContent({
           <ChatInput
             onSendMessage={handleSendMessage}
             textoInicial={rascunho ?? ''}
+            inicio={menuMais}
+            contexto={
+              <span
+                className="rounded-full px-2.5 py-1 text-xs text-muted-foreground"
+                title="A Lyra responde com o seu mapa e os seus dados de hoje"
+              >
+                Mapa e dia
+                <span className="sr-only">
+                  : a Lyra responde com o seu mapa e os seus dados de hoje
+                </span>
+              </span>
+            }
             disabled={
               isTyping ||
               historico.carregando ||
@@ -858,11 +959,40 @@ export function ChatAssistantContent({
             maxLength={LIMITE_DA_PERGUNTA}
             placeholder={chatConfig.inputPlaceholder}
           />
-          <p className="mt-2 text-center text-micro leading-4 text-muted-foreground">
+          <p className="text-center text-micro leading-4 text-muted-foreground">
             {chatConfig.emptyStateHint}
           </p>
         </div>
       </div>
     </section>
+  );
+
+  if (!conversas) return coluna;
+  return (
+    <div className="flex min-h-0 w-full min-w-0 flex-1 gap-6">
+      {/* Lateral de conversas no desktop (tarefa 237): fundo levemente
+          diferenciado, sem borda. */}
+      <aside className="hidden w-[264px] shrink-0 flex-col rounded-[22px] bg-foreground/[0.035] p-2.5 lg:flex">
+        {conversas(pecasDaLateral())}
+      </aside>
+      <Sheet open={gavetaAberta} onOpenChange={aoMudarGaveta}>
+        <SheetContent
+          side="left"
+          // Fora da árvore do app (portal): recebe a identidade iLyra.
+          className={cn(identidade.theme, 'flex w-80 max-w-[88vw] flex-col')}
+        >
+          <SheetHeader>
+            <SheetTitle>Conversas</SheetTitle>
+            <SheetDescription>
+              Abra, renomeie ou exclua suas conversas com a Lyra.
+            </SheetDescription>
+          </SheetHeader>
+          <div className="flex min-h-0 flex-1 flex-col px-3 pb-4">
+            {conversas(pecasDaLateral())}
+          </div>
+        </SheetContent>
+      </Sheet>
+      {coluna}
+    </div>
   );
 }

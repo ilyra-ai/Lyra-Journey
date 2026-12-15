@@ -286,21 +286,38 @@ function ConteudoDaPesquisa({
 
 export function PesquisaDeConversas({
   aoAlterarFavorito,
+  variante = 'botao',
 }: {
   aoAlterarFavorito: () => void;
+  /**
+   * "linha": item simples da lateral de conversas (tarefa 237). Sem atalho
+   * próprio: o Ctrl K já abre a paleta de comandos global do app.
+   */
+  variante?: 'botao' | 'linha';
 }) {
   const [aberto, setAberto] = useState(false);
+  const linha = variante === 'linha';
   const { session } = useAuth();
   return (
     <Dialog open={aberto} onOpenChange={setAberto}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm">
-          <Search aria-hidden="true" />
-          <span className="hidden sm:inline">Buscar e favoritas</span>
-          <span className="sr-only sm:hidden">
-            Buscar nas conversas e respostas favoritas
-          </span>
-        </Button>
+        {linha ? (
+          <Button
+            variant="ghost"
+            className="w-full justify-start gap-2.5 px-2 font-normal"
+          >
+            <Search aria-hidden="true" />
+            Buscar nas conversas
+          </Button>
+        ) : (
+          <Button variant="ghost" size="sm">
+            <Search aria-hidden="true" />
+            <span className="hidden sm:inline">Buscar e favoritas</span>
+            <span className="sr-only sm:hidden">
+              Buscar nas conversas e respostas favoritas
+            </span>
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent
         className="@container/pesquisa flex max-h-[calc(100%-2rem)] min-h-0 w-[calc(100%-2rem)] max-w-3xl flex-col gap-4 overflow-hidden"

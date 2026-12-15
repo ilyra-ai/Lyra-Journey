@@ -1,5 +1,5 @@
 'use client';
-import { useId, useRef, useState } from 'react';
+import { useId, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import Image from 'next/image';
 import { Paperclip } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -25,6 +25,14 @@ interface Props {
   aoSelecionar: (ids: string[]) => void;
   consentimento: boolean;
   aoConsentir: (valor: boolean) => void;
+  /**
+   * Tarefa 237: o campo de mensagem abre os anexos pelo menu "+", então o
+   * botão próprio some e a abertura chega por esta referência.
+   */
+  controle?: Ref<ControleDosAnexos>;
+}
+export interface ControleDosAnexos {
+  abrir: () => void;
 }
 export function AnexosDaConversa(p: Props) {
   const [aberto, setAberto] = useState(false),
@@ -40,6 +48,13 @@ export function AnexosDaConversa(p: Props) {
   const inputId = useId(),
     consentId = useId(),
     montado = useRef(0);
+  useImperativeHandle(p.controle, () => ({
+    abrir: () => {
+      if (p.desabilitado) return;
+      setAberto(true);
+      void carregar();
+    },
+  }));
   async function carregar() {
     const id = p.conversaAtual();
     setErro(null);
@@ -135,17 +150,19 @@ export function AnexosDaConversa(p: Props) {
         }
       }}
     >
-      <DialogTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={p.desabilitado}
-        >
-          <Paperclip data-icon="inline-start" />
-          Anexos{p.selecionados.length ? ` (${p.selecionados.length})` : ''}
-        </Button>
-      </DialogTrigger>
+      {p.controle ? null : (
+        <DialogTrigger asChild>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={p.desabilitado}
+          >
+            <Paperclip data-icon="inline-start" />
+            Anexos{p.selecionados.length ? ` (${p.selecionados.length})` : ''}
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent
         aria-modal="true"
         className="max-h-[calc(100%-2rem)] grid-cols-[minmax(0,1fr)]"

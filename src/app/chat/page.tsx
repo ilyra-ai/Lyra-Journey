@@ -1,17 +1,7 @@
 'use client';
 
 import { Suspense, useState } from 'react';
-import { History } from 'lucide-react';
 import { ConversasDoChat } from '@/components/chat/ConversasDoChat';
-import { Button } from '@/components/ui/button';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AppShell } from '@/components/layout/AppShell';
 import { useAuth } from '@/context/AuthContext';
@@ -51,63 +41,40 @@ function ConversaSelecionada() {
     setGavetaAberta(false);
     router.push('/chat', { scroll: false });
   };
-  const conversas = (
-    <ConversasDoChat
-      conversaAtual={id}
-      aoAbrir={abrir}
-      aoNovaConversa={nova}
-      className="h-full"
-    />
-  );
   return (
-    <div className="flex min-h-0 w-full min-w-0 flex-1 gap-5">
-      {salvarHistorico ? (
-        <aside className="hidden w-64 shrink-0 border-r border-border pr-4 lg:flex lg:flex-col">
-          {conversas}
-        </aside>
-      ) : null}
-      <ChatAssistantContent
-        key={`${session?.user.id ?? 'visitante'}:${id ?? 'nova'}:${mensagem ?? ''}:${salvarHistorico}`}
-        salvarHistorico={salvarHistorico}
-        conversaId={id}
-        mensagemId={mensagem}
-        rascunho={rascunho}
-        pontoDoMapa={ponto}
-        acaoDasConversas={
-          salvarHistorico ? (
-            <Sheet open={gavetaAberta} onOpenChange={setGavetaAberta}>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="sm" className="gap-1.5 lg:hidden">
-                  <History aria-hidden="true" />
-                  <span>Conversas</span>
-                </Button>
-              </SheetTrigger>
-              <SheetContent
-                side="left"
-                className="flex w-80 max-w-[88vw] flex-col"
-              >
-                <SheetHeader>
-                  <SheetTitle>Conversas</SheetTitle>
-                  <SheetDescription>
-                    Abra, renomeie ou exclua suas conversas com a Lyra.
-                  </SheetDescription>
-                </SheetHeader>
-                <div className="min-h-0 flex-1 px-4 pb-4">{conversas}</div>
-              </SheetContent>
-            </Sheet>
-          ) : null
-        }
-        aoAbrirConversa={(conversa) => {
-          if (conversa !== id || mensagem)
-            router.replace(
-              conversa
-                ? `/chat?conversa=${encodeURIComponent(conversa)}`
-                : '/chat',
-              { scroll: false }
-            );
-        }}
-      />
-    </div>
+    <ChatAssistantContent
+      key={`${session?.user.id ?? 'visitante'}:${id ?? 'nova'}:${mensagem ?? ''}:${salvarHistorico}`}
+      salvarHistorico={salvarHistorico}
+      conversaId={id}
+      mensagemId={mensagem}
+      rascunho={rascunho}
+      pontoDoMapa={ponto}
+      conversas={
+        salvarHistorico
+          ? ({ acoes, rodape }) => (
+              <ConversasDoChat
+                conversaAtual={id}
+                aoAbrir={abrir}
+                aoNovaConversa={nova}
+                acoes={acoes}
+                rodape={rodape}
+                className="h-full"
+              />
+            )
+          : null
+      }
+      gavetaAberta={gavetaAberta}
+      aoMudarGaveta={setGavetaAberta}
+      aoAbrirConversa={(conversa) => {
+        if (conversa !== id || mensagem)
+          router.replace(
+            conversa
+              ? `/chat?conversa=${encodeURIComponent(conversa)}`
+              : '/chat',
+            { scroll: false }
+          );
+      }}
+    />
   );
 }
 
@@ -128,7 +95,13 @@ export default function ChatPage() {
   }
 
   return (
-    <AppShell ajustarAoViewport={chatEnabled} contentClassName="py-3 md:py-4">
+    // Sem o convite de apresentação no chat (tarefa 237): a conversa
+    // ocupa o topo; o convite segue nas demais páginas.
+    <AppShell
+      ajustarAoViewport={chatEnabled}
+      mostrarApresentacao={!chatEnabled}
+      contentClassName="py-3 md:py-4"
+    >
       {chatEnabled ? (
         <Suspense fallback={<p role="status">Carregando conversa…</p>}>
           <ConversaSelecionada />

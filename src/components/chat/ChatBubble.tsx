@@ -5,7 +5,6 @@ import { LeituraDaResposta } from './LeituraDaResposta';
 import { Check, Copy, RotateCw, Star } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { MarcaLyra } from '@/components/marca/MarcaLyra';
 import { cn } from '@/lib/utils';
 import { RespostaMarkdown } from './RespostaMarkdown';
 
@@ -20,9 +19,9 @@ interface ChatBubbleProps {
 }
 
 /**
- * Mensagem do chat (redesenho da tarefa 52): a pergunta da pessoa num balão
- * à direita; a resposta da Lyra como texto corrido, com a marca ao lado,
- * sem caixa, como nas interfaces de conversa de 2026. Copiar e refazer
+ * Mensagem do chat (tarefas 52 e 237): a pergunta da pessoa num balão suave
+ * à direita; a resposta da Lyra como texto corrido na largura da coluna,
+ * sem avatar nem caixa. Copiar, ouvir, refazer e favoritar são ícones que
  * aparecem no hover, no foco do teclado e sempre nas telas de toque.
  */
 export function ChatBubble({
@@ -48,11 +47,12 @@ export function ChatBubble({
   };
 
   const actionClassName =
-    // 40 px de altura no toque (antes 32 px) e foco no padrão dos controles.
-    'inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring md:min-h-8 md:px-2.5';
+    // Tarefa 237: ícones sem moldura; o texto do botão fica só para o
+    // leitor de tela. Alvo de 40 px no toque e 32 px com mouse.
+    'inline-flex size-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 md:size-8 [&>span]:sr-only [&_svg]:size-4';
 
   const acoes = !emFluxo ? (
-    <div className="flex flex-wrap items-center gap-0.5 opacity-0 focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+    <div className="-ml-2 flex flex-wrap items-center gap-0.5 opacity-0 focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
       <button
         type="button"
         onClick={() => void handleCopy()}
@@ -134,10 +134,11 @@ export function ChatBubble({
 
   if (isUser) {
     return (
-      <div className="group ml-auto flex min-w-0 max-w-[min(36rem,88%)] flex-col items-end gap-1">
+      <div className="group ml-auto flex min-w-0 max-w-[min(36rem,85%)] flex-col items-end gap-1">
         <p className="sr-only">Você disse:</p>
-        <div className="min-w-0 max-w-full rounded-3xl rounded-br-lg bg-primary px-4 py-2.5 text-primary-foreground">
-          <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm leading-relaxed">
+        {/* Balão suave, sem borda, raio de 24 px (tarefa 237). */}
+        <div className="min-w-0 max-w-full rounded-[24px] bg-foreground/[0.06] px-5 py-3 text-foreground">
+          <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-[0.96875rem] leading-relaxed">
             {message}
           </p>
         </div>
@@ -147,9 +148,9 @@ export function ChatBubble({
   }
 
   return (
-    <div className="group flex items-start gap-3">
-      <MarcaLyra tamanho="1.75rem" className="mt-0.5" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+    // Resposta na largura da coluna, sem avatar (tarefa 237).
+    <div className="group flex min-w-0 flex-col gap-1">
+      <div className="flex min-w-0 flex-col gap-1">
         {/* Leitor de tela (tarefa 62): a revelação aos poucos ficava dentro
             da região ao vivo e era anunciada em pedaços. O texto animado fica
             oculto para a tecnologia assistiva e a resposta inteira entra uma

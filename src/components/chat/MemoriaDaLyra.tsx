@@ -51,7 +51,12 @@ const data = (valor: string) =>
     new Date(valor)
   );
 
-export function MemoriaDaLyra() {
+export function MemoriaDaLyra({
+  variante = 'botao',
+}: {
+  /** "linha": item do rodapé da lateral de conversas (tarefa 237). */
+  variante?: 'botao' | 'linha';
+} = {}) {
   const [aberto, setAberto] = useState(false);
   const [estado, setEstado] = useState<EstadoDaMemoria | null>(null);
   const [carregando, setCarregando] = useState(false);
@@ -188,10 +193,20 @@ export function MemoriaDaLyra() {
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" aria-label="Memória da Lyra">
-          <Brain data-icon="inline-start" aria-hidden="true" />
-          <span className="hidden sm:inline">Memória</span>
-        </Button>
+        {variante === 'linha' ? (
+          <Button
+            variant="ghost"
+            className="w-full justify-start gap-2.5 px-2 font-normal"
+          >
+            <Brain aria-hidden="true" />
+            Memória da Lyra
+          </Button>
+        ) : (
+          <Button variant="ghost" size="sm" aria-label="Memória da Lyra">
+            <Brain data-icon="inline-start" aria-hidden="true" />
+            <span className="hidden sm:inline">Memória</span>
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent className="gap-5">
         <DialogHeader>

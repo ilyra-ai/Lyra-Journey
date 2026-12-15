@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import TextareaAutosize from 'react-textarea-autosize';
 import { Button } from '@/components/ui/button';
-import { Send, Mic, MicOff, ArrowUp } from 'lucide-react';
+import { Mic, MicOff, ArrowUp } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
@@ -67,6 +67,10 @@ interface ChatInputProps {
   placeholder?: string;
   /** Texto já escrito ao abrir (ex.: pergunta vinda do mapa, tarefa 187). */
   textoInicial?: string;
+  /** Botão "+" do campo (tarefa 237): anexos e dados no chat. */
+  inicio?: React.ReactNode;
+  /** Contexto discreto à direita do campo, só no desktop (tarefa 237). */
+  contexto?: React.ReactNode;
 }
 
 // ===== Defaults =====
@@ -80,6 +84,8 @@ function ChatInput({
   maxLength = DEFAULT_MAX_LENGTH,
   placeholder = 'Digite ou fale sua mensagem...',
   textoInicial = '',
+  inicio,
+  contexto,
 }: ChatInputProps) {
   // Só preenche: a pessoa revisa e envia quando quiser.
   const [text, setText] = useState(textoInicial.slice(0, maxLength));
@@ -192,18 +198,23 @@ function ChatInput({
   const showCounter = charProgress >= HIGH_CHAR_THRESHOLD;
   const isCritical = charProgress >= CRITICAL_CHAR_THRESHOLD;
 
+  const temTexto = text.trim().length > 0;
   return (
     <div className="relative mx-auto w-full">
+      {/* Pílula única (tarefa 237): "+" à esquerda, campo, contexto,
+          microfone para ditar e o botão dourado de enviar. */}
       <div
         className={cn(
-          'relative flex items-end gap-2 rounded-3xl border border-input bg-card py-1.5 pl-4 pr-2 shadow-sm transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/25',
-          disabled && 'cursor-not-allowed opacity-50'
+          'relative flex items-end gap-1 rounded-[28px] border border-border/70 bg-card p-1.5 shadow-[0_6px_24px_-12px_hsl(var(--foreground)/0.25)] transition-[border-color,box-shadow] focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-ring/25',
+          disabled && 'opacity-60'
         )}
         role="group"
         aria-labelledby={helperId}
       >
-        {/* Textarea */}
-        <div className="min-w-0 flex-1">
+        {inicio ? (
+          <div className="flex shrink-0 items-center">{inicio}</div>
+        ) : null}
+        <div className={cn('min-w-0 flex-1', !inicio && 'pl-3')}>
           <TextareaAutosize
             ref={inputRef}
             id={inputId}
@@ -214,61 +225,47 @@ function ChatInput({
             disabled={disabled}
             maxLength={maxLength}
             minRows={1}
-            maxRows={5}
+            maxRows={6}
             aria-label="Campo de mensagem"
             aria-describedby={`${helperId} ${statusId}`}
-            className="w-full resize-none border-0 bg-transparent px-1 py-2 text-sm leading-6 text-foreground placeholder:text-muted-foreground focus:outline-hidden"
+            className="block w-full resize-none border-0 bg-transparent px-1.5 py-[0.6875rem] text-base leading-6 text-foreground placeholder:text-muted-foreground focus:outline-hidden disabled:cursor-not-allowed"
           />
         </div>
 
-        {/* Botões de ação */}
-        <div className="flex shrink-0 items-center gap-1.5 pb-0.5">
-          {/* Botão de voz */}
-          {text.trim().length === 0 && (
-            <Button
-              onClick={toggleVoice}
-              variant="ghost"
-              size="icon"
-              disabled={disabled}
-              aria-label={
-                isListening
-                  ? 'Parar gravação de voz'
-                  : 'Iniciar gravação de voz'
-              }
-              aria-pressed={isListening}
-              className={cn(
-                'size-11 rounded-full disabled:cursor-not-allowed disabled:opacity-50',
-                isListening
-                  ? 'bg-destructive text-destructive-foreground hover:bg-destructive-hover hover:text-destructive-foreground'
-                  : 'border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground'
-              )}
-            >
-              {isListening ? (
-                <MicOff className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Mic className="h-4 w-4" aria-hidden="true" />
-              )}
-            </Button>
-          )}
-
-          {/* Botão enviar */}
+        <div className="flex shrink-0 items-center gap-1">
+          {contexto ? (
+            <div className="hidden items-center md:flex">{contexto}</div>
+          ) : null}
           <Button
-            onClick={send}
-            disabled={disabled || !text.trim()}
+            onClick={toggleVoice}
+            variant="ghost"
             size="icon"
-            aria-label="Enviar mensagem"
+            disabled={disabled}
+            aria-label={
+              isListening ? 'Parar gravação de voz' : 'Ditar a mensagem por voz'
+            }
+            aria-pressed={isListening}
             className={cn(
               'size-11 rounded-full disabled:cursor-not-allowed',
-              !disabled && text.trim()
-                ? 'bg-primary text-primary-foreground hover:bg-primary-hover'
-                : 'border border-border bg-background text-muted-foreground disabled:opacity-100'
+              isListening
+                ? 'bg-destructive text-destructive-foreground hover:bg-destructive-hover hover:text-destructive-foreground'
+                : 'text-muted-foreground hover:bg-foreground/5 hover:text-foreground'
             )}
           >
-            {!disabled && text.trim() ? (
-              <ArrowUp className="h-4 w-4" aria-hidden="true" />
+            {isListening ? (
+              <MicOff className="size-5" aria-hidden="true" />
             ) : (
-              <Send className="h-4 w-4" aria-hidden="true" />
+              <Mic className="size-5" aria-hidden="true" />
             )}
+          </Button>
+          <Button
+            onClick={send}
+            disabled={disabled || !temTexto}
+            size="icon"
+            aria-label="Enviar mensagem"
+            className="size-11 rounded-full bg-primary text-primary-foreground hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            <ArrowUp className="size-5" aria-hidden="true" />
           </Button>
         </div>
       </div>

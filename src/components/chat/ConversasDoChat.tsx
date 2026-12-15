@@ -1,11 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useState, type ReactNode } from 'react';
 import {
   Check,
   ChevronDown,
   Ellipsis,
-  MessageSquare,
   Pencil,
   SquarePen,
   Trash2,
@@ -40,6 +39,8 @@ import {
 import { buscarJson } from '@/lib/http/transporte';
 import { cn } from '@/lib/utils';
 
+import { agruparConversas } from './grupos-de-conversas';
+
 /** O título é criado pelo modelo depois da resposta (tarefa 231). */
 const ESPERA_PELO_TITULO_MS = 8000;
 const POR_PAGINA = 20;
@@ -66,11 +67,17 @@ export function ConversasDoChat({
   aoAbrir,
   aoNovaConversa,
   className,
+  acoes,
+  rodape,
 }: {
   conversaAtual: string | null;
   aoAbrir: (id: string) => void;
   aoNovaConversa: () => void;
   className?: string;
+  /** Linhas logo abaixo de "Nova conversa", como a busca (tarefa 237). */
+  acoes?: ReactNode;
+  /** Rodapé da lateral: memória e "Como a Lyra responde" (tarefa 237). */
+  rodape?: ReactNode;
 }) {
   const idDaLista = useId();
   // Primeira página pelo padrão do projeto (sem setState síncrono no
@@ -93,6 +100,8 @@ export function ConversasDoChat({
   const [nome, setNome] = useState('');
   const [salvando, setSalvando] = useState(false);
   const [paraExcluir, setParaExcluir] = useState<ResumoDaConversa | null>(null);
+  // "Hoje" e "Esta semana" contam a partir de quando a lista abriu.
+  const [agora] = useState(() => new Date());
   const { refresh } = primeiraPagina;
 
   const atualizar = useCallback(() => {
@@ -203,130 +212,141 @@ export function ConversasDoChat({
   return (
     <nav
       aria-label="Conversas com a Lyra"
-      className={cn('flex min-h-0 min-w-0 flex-col gap-3', className)}
+      className={cn('flex min-h-0 min-w-0 flex-col gap-1', className)}
     >
+      {/* Tarefa 237: ações como linhas simples e conversas só em texto,
+          agrupadas pela data, sem molduras. */}
       <Button
         type="button"
-        variant="outline"
-        className="w-full justify-start gap-2"
+        variant="ghost"
+        className="w-full justify-start gap-2.5 px-2 font-normal"
         onClick={aoNovaConversa}
       >
         <SquarePen aria-hidden="true" />
         Nova conversa
       </Button>
-      <p className="px-1 text-xs font-medium text-muted-foreground">
-        Suas conversas
-      </p>
+      {acoes}
       <ul
         id={idDaLista}
         aria-busy={carregando}
-        className="-mx-1 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-1"
+        aria-label="Suas conversas"
+        className="-mx-1 mt-3 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1"
       >
-        {conversas.map((conversa) => {
-          const atual = conversa.id === conversaAtual;
-          if (editando === conversa.id)
-            return (
-              <li key={conversa.id}>
-                <form
-                  className="flex items-center gap-1 rounded-lg border border-border bg-card p-1"
-                  onSubmit={(evento) => {
-                    evento.preventDefault();
-                    void renomear(conversa);
-                  }}
-                >
-                  <Input
-                    autoFocus
-                    aria-label="Novo nome da conversa"
-                    value={nome}
-                    maxLength={120}
-                    onChange={(evento) => setNome(evento.target.value)}
-                    onKeyDown={(evento) => {
-                      if (evento.key === 'Escape') setEditando(null);
-                    }}
-                    className="h-8 min-w-0 flex-1 text-sm"
-                  />
-                  <Button
-                    type="submit"
-                    size="icon"
-                    variant="ghost"
-                    className="size-8 shrink-0"
-                    aria-label="Salvar o novo nome"
-                    disabled={salvando}
+        {agruparConversas(conversas, agora).map((grupo, indiceDoGrupo) => (
+          <li key={`${grupo.rotulo}-${indiceDoGrupo}`}>
+            <h3 className="px-2 pb-1 text-xs font-medium text-muted-foreground">
+              {grupo.rotulo}
+            </h3>
+            <ul className="flex flex-col gap-0.5">
+              {grupo.conversas.map((conversa) => {
+                const atual = conversa.id === conversaAtual;
+                if (editando === conversa.id)
+                  return (
+                    <li key={conversa.id}>
+                      <form
+                        className="flex items-center gap-1 rounded-lg border border-border bg-card p-1"
+                        onSubmit={(evento) => {
+                          evento.preventDefault();
+                          void renomear(conversa);
+                        }}
+                      >
+                        <Input
+                          autoFocus
+                          aria-label="Novo nome da conversa"
+                          value={nome}
+                          maxLength={120}
+                          onChange={(evento) => setNome(evento.target.value)}
+                          onKeyDown={(evento) => {
+                            if (evento.key === 'Escape') setEditando(null);
+                          }}
+                          className="h-8 min-w-0 flex-1 text-sm"
+                        />
+                        <Button
+                          type="submit"
+                          size="icon"
+                          variant="ghost"
+                          className="size-8 shrink-0"
+                          aria-label="Salvar o novo nome"
+                          disabled={salvando}
+                        >
+                          <Check aria-hidden="true" />
+                        </Button>
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          className="size-8 shrink-0"
+                          aria-label="Cancelar"
+                          onClick={() => setEditando(null)}
+                        >
+                          <X aria-hidden="true" />
+                        </Button>
+                      </form>
+                    </li>
+                  );
+                return (
+                  <li
+                    key={conversa.id}
+                    className={cn(
+                      'group flex min-w-0 items-center rounded-xl',
+                      atual
+                        ? 'bg-primary/12 text-foreground'
+                        : 'hover:bg-foreground/5'
+                    )}
                   >
-                    <Check aria-hidden="true" />
-                  </Button>
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    className="size-8 shrink-0"
-                    aria-label="Cancelar"
-                    onClick={() => setEditando(null)}
-                  >
-                    <X aria-hidden="true" />
-                  </Button>
-                </form>
-              </li>
-            );
-          return (
-            <li
-              key={conversa.id}
-              className={cn(
-                'group flex min-w-0 items-center rounded-lg',
-                atual ? 'bg-accent text-accent-foreground' : 'hover:bg-muted'
-              )}
-            >
-              <button
-                type="button"
-                onClick={() => aoAbrir(conversa.id)}
-                aria-current={atual ? 'page' : undefined}
-                title={conversa.titulo}
-                className="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                <MessageSquare
-                  className="size-3.5 shrink-0 opacity-70"
-                  aria-hidden="true"
-                />
-                <span
-                  className={cn('truncate', atual ? 'font-medium' : undefined)}
-                >
-                  {conversa.titulo}
-                </span>
-              </button>
-              <DropdownMenu modal={false}>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    className="size-8 shrink-0 opacity-70 hover:opacity-100 focus-visible:opacity-100"
-                    aria-label={`Opções da conversa ${conversa.titulo}`}
-                  >
-                    <Ellipsis aria-hidden="true" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem
-                    onSelect={() => {
-                      setNome(conversa.titulo);
-                      setEditando(conversa.id);
-                    }}
-                  >
-                    <Pencil aria-hidden="true" />
-                    Renomear
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    className="text-destructive focus:text-destructive"
-                    onSelect={() => setParaExcluir(conversa)}
-                  >
-                    <Trash2 aria-hidden="true" />
-                    Excluir
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </li>
-          );
-        })}
+                    <button
+                      type="button"
+                      onClick={() => aoAbrir(conversa.id)}
+                      aria-current={atual ? 'page' : undefined}
+                      title={conversa.titulo}
+                      className="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring"
+                    >
+                      <span
+                        className={cn(
+                          'truncate',
+                          atual ? 'font-medium' : undefined
+                        )}
+                      >
+                        {conversa.titulo}
+                      </span>
+                    </button>
+                    <DropdownMenu modal={false}>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          className="size-8 shrink-0 opacity-70 hover:opacity-100 focus-visible:opacity-100"
+                          aria-label={`Opções da conversa ${conversa.titulo}`}
+                        >
+                          <Ellipsis aria-hidden="true" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          onSelect={() => {
+                            setNome(conversa.titulo);
+                            setEditando(conversa.id);
+                          }}
+                        >
+                          <Pencil aria-hidden="true" />
+                          Renomear
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          className="text-destructive focus:text-destructive"
+                          onSelect={() => setParaExcluir(conversa)}
+                        >
+                          <Trash2 aria-hidden="true" />
+                          Excluir
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </li>
+                );
+              })}
+            </ul>
+          </li>
+        ))}
       </ul>
       {carregando && conversas.length === 0 ? (
         <p role="status" className="px-1 text-xs text-muted-foreground">
@@ -363,6 +383,12 @@ export function ConversasDoChat({
           <ChevronDown data-icon="inline-start" aria-hidden="true" />
           Ver mais
         </Button>
+      ) : null}
+
+      {rodape ? (
+        <div className="mt-auto flex shrink-0 flex-col gap-0.5 pt-2">
+          {rodape}
+        </div>
       ) : null}
 
       <AlertDialog

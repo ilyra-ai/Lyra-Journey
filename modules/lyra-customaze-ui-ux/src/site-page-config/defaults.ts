@@ -620,7 +620,7 @@ const defaultAppPageConfig: AppPageConfig = {
       'Olá, eu sou a Lyra. Posso te ajudar com sono, energia, o seu dia, o seu mapa e os próximos passos, com base nos seus dados reais.',
     quickRepliesTitle: 'Para começar',
     quickRepliesDescription: 'Escolha uma pergunta pronta ou escreva a sua.',
-    inputPlaceholder: 'Escreva ou fale com a Lyra...',
+    inputPlaceholder: 'Pergunte à Lyra',
     emptyStateHint:
       'A Lyra pode errar. Orientações de bem-estar e autoconhecimento: não substituem avaliação profissional de saúde.',
     quickReplies: [
