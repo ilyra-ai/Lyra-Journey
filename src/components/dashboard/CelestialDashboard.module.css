@@ -97,9 +97,8 @@
   grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
   gap: 16px;
 }
-/* Coluna ao lado do mapa (tarefa 213): resumo dos vínculos em cima do chat
-   compacto. O chat fica com a altura dele; os vínculos ocupam o resto e
-   rolam só na lista de parentes quando a linha do painel é mais baixa. */
+/* Coluna ao lado do mapa: os vínculos ocupam a coluna toda (tarefa 240) e
+   rolam por dentro quando a linha do painel é mais baixa. */
 .ladoDoMapa {
   display: flex;
   flex-direction: column;
@@ -110,10 +109,7 @@
 .ladoDoMapa > :first-child {
   flex: 1 1 auto;
   min-height: 0;
-  overflow: hidden;
-}
-.ladoDoMapa > :last-child {
-  flex-shrink: 0;
+  overflow-y: auto;
 }
 .mapCard {
   position: relative;
@@ -130,7 +126,7 @@
 }
 .mapLayout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   gap: 20px;
   min-width: 0;
@@ -144,8 +140,8 @@
 }
 .mapArt {
   width: 100%;
-  height: 280px;
-  object-fit: cover;
+  height: 340px;
+  object-fit: contain;
   border-radius: 12px;
 }
 .reading {
@@ -157,10 +153,10 @@
 }
 .tabs {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) repeat(
-      2,
-      minmax(0, 1fr)
-    );
+  /* Colunas automáticas: o espaço sobra igual entre as abas e, no
+     celular, elas encolhem até a palavra inteira, sem quebrar no meio
+     (antes saía "Quântic-o"); "Lyra DM Samādhi" vai a duas linhas. */
+  grid-template-columns: repeat(4, auto);
   width: 100%;
   height: auto;
   padding: 0;
@@ -172,6 +168,8 @@
 .tabs button {
   min-width: 0;
   white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
   padding: 10px 8px;
   border-radius: 0;
   font-family: var(--font-imprima), sans-serif;
@@ -196,6 +194,13 @@
 .summary p {
   font-size: 1.1rem;
   line-height: 1.5;
+}
+/* Mais da leitura de cada mapa (tarefa 240): o primeiro parágrafo em
+   destaque e os seguintes logo abaixo; o resumo rola por dentro. */
+.summary p + p:not(.readingLabel) {
+  margin-top: 10px;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.98rem;
 }
 .summary .readingLabel {
   color: hsl(var(--primary));
@@ -385,6 +390,15 @@
   font: inherit;
   font-size: 0.95rem;
 }
+/* O foco aparece no contorno do campo inteiro, não num retângulo
+   dentro dele. */
+.composer:focus-within {
+  border-color: hsl(var(--primary));
+  box-shadow: 0 0 0 3px hsl(var(--ring) / 0.35);
+}
+.composer textarea:focus-visible {
+  outline: none;
+}
 .composer button {
   display: grid;
   place-items: center;
@@ -404,7 +418,8 @@
 }
 .bottomGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  /* Seu signo à esquerda, linha temporal à direita (tarefa 240). */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
   gap: 16px;
   margin-top: 16px;
 }
@@ -728,13 +743,51 @@
     font-size: 1rem;
   }
 }
+/* Ilustração maior (tarefa 240): no desktop ela ocupa a coluna esquerda na
+   altura toda do cartão; título, abas e leitura ficam na coluna da direita. */
+@media (min-width: 1024px) {
+  .mapCard > .mapLayout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'arte cabeca'
+      'arte abas'
+      'arte leitura';
+    column-gap: 24px;
+    row-gap: 10px;
+    margin-top: 0;
+  }
+  .mapHeading {
+    grid-area: cabeca;
+  }
+  .mapLayout > .tabs {
+    grid-area: abas;
+  }
+  .mapArt {
+    grid-area: arte;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 520px;
+    justify-self: center;
+    /* Com a página rolando, a leitura pode ser longa: a arte fica no topo. */
+    align-self: start;
+    object-fit: contain;
+  }
+  .reading {
+    grid-area: leitura;
+  }
+}
 /* No desktop o painel ocupa a área útil; os detalhes permanecem nos modais. */
-@media (min-width: 1024px) and (min-height: 640px) {
+@media (min-width: 1024px) and (min-height: 820px) {
   .panel {
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-rows: auto auto minmax(0, 1.65fr) minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 2.1fr) minmax(0, 1fr) auto;
+    /* O botão flutuante da Lyra fica sobre a linha do rodapé "iLyra";
+       esta folga só garante que ele não encoste nos cartões. */
+    padding-bottom: 14px;
     gap: clamp(8px, 1.3vh, 14px);
   }
   .intro,
@@ -805,11 +858,9 @@
     margin-top: 8px;
   }
   .mapArt {
-    width: auto;
-    max-width: 100%;
-    justify-self: center;
     height: 100%;
     min-height: 0;
+    align-self: center;
   }
   .reading {
     min-height: 0;
@@ -833,7 +884,11 @@
   }
   .summary p {
     font-size: clamp(0.82rem, 1.85vh, 1rem);
-    line-height: 1.35;
+    line-height: 1.4;
+  }
+  .summary p + p:not(.readingLabel) {
+    margin-top: 8px;
+    font-size: clamp(0.78rem, 1.7vh, 0.92rem);
   }
   .summary .readingLabel {
     font-size: 0.8rem;
@@ -895,7 +950,7 @@
     font-size: 0.85rem;
   }
   .bottomGrid {
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
     min-height: 0;
     gap: 14px;
   }
@@ -967,7 +1022,7 @@
   .signCopy p {
     font-size: clamp(0.75rem, 1.7vh, 0.95rem);
     line-height: 1.3;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     min-height: 0;
     margin-top: 0;
   }
@@ -1007,4 +1062,156 @@
 .chatCard h2.tituloCompacto {
   font-size: clamp(1.3rem, 2.6vh, 1.6rem);
   line-height: 1.15;
+}
+
+/* Botão flutuante da Lyra (tarefa 240), no lugar do cartão "Converse com a
+   Lyra": pílula dourada no canto inferior direito, círculo no celular. */
+.fab {
+  position: fixed;
+  z-index: 40;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 24px 6px 6px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #f7e8a4, #f1d877);
+  color: #18191f;
+  font-family: var(--font-varela), sans-serif;
+  font-size: 1.05rem;
+  box-shadow:
+    0 12px 32px rgb(0 0 0 / 0.38),
+    0 0 0 6px rgb(241 223 148 / 0.14);
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+.fab:hover {
+  transform: translateY(-2px);
+}
+.fab:focus-visible {
+  outline: 3px solid hsl(var(--ring));
+  outline-offset: 4px;
+}
+.fab[hidden] {
+  display: none;
+}
+.fabIcone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(24 25 31 / 0.12);
+}
+.fabIcone > * {
+  width: 28px;
+  height: 28px;
+}
+:global(html.light) .fab {
+  background: #7a5512;
+  color: #fff;
+  box-shadow:
+    0 12px 28px rgb(84 58 22 / 0.3),
+    0 0 0 6px rgb(122 85 18 / 0.12);
+}
+:global(html.light) .fabIcone {
+  background: rgb(255 255 255 / 0.16);
+}
+/* Conversa aberta: painel no canto, acima de onde fica o botão. */
+.chatFlutuante.chatExpanded {
+  inset: auto max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom)) auto;
+  width: min(440px, calc(100vw - 40px));
+  height: min(660px, calc(100dvh - 40px));
+  margin: 0;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+}
+.chatFlutuante .chatHeading h2 {
+  font-size: clamp(1.6rem, 3.4vh, 2rem);
+  line-height: 1.1;
+  padding-right: 0;
+}
+.chatAcoes {
+  display: inline-flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.chatAcoes > * {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+}
+/* .chatCard p (0,1,1) ganharia de .chatSaudacao sozinho. */
+.chatCard .chatSaudacao {
+  font-family: var(--font-celestial-editorial), Georgia, serif;
+  font-size: 1.9rem;
+  line-height: 1.15;
+  color: hsl(var(--foreground));
+}
+.chatCard.chatFlutuante .chatShortcuts {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+/* Sugestões numa fileira que desliza para o lado, também no celular. */
+.chatCard.chatFlutuante .chatShortcuts button {
+  width: auto;
+  flex-shrink: 0;
+}
+@media (min-width: 1024px) and (min-height: 820px) {
+  .fab {
+    bottom: 8px;
+    min-height: 48px;
+    padding-block: 4px;
+  }
+  .fabIcone {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (max-width: 699px) {
+  .fab {
+    width: 60px;
+    height: 60px;
+    min-height: 60px;
+    padding: 0;
+    justify-content: center;
+  }
+  .fabTexto {
+    display: none;
+  }
+  .fabIcone {
+    background: transparent;
+  }
+  .chatFlutuante.chatExpanded {
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+    border: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fab {
+    transition: none;
+  }
+  .fab:hover {
+    transform: none;
+  }
+}
+
+/* No painel flutuante o campo é uma pílula, como no mockup aprovado. */
+.chatFlutuante .composer {
+  border-radius: 999px;
+  padding-inline: 10px;
+}
+.chatFlutuante .composer button {
+  border-radius: 999px;
 }

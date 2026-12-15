@@ -44,6 +44,7 @@ import {
   lerAbaDoMapa,
   parentescoPedido,
 } from './navegacao-do-painel';
+import { paragrafosDoMapa, paragrafosDoOcidental } from './leitura-do-cartao';
 import { arteDoSigno } from './signos';
 import { arteDoTema } from './temas-do-dia';
 import styles from './CelestialDashboard.module.css';
@@ -396,11 +397,13 @@ export function CelestialDashboard() {
                       <p className={styles.readingLabel}>
                         {item.nome} · sua leitura
                       </p>
-                      <p className={styles.excerpt}>
-                        {data.leitura
-                          ? resumo(data.leitura, item.id)
-                          : 'Complete seu perfil para calcular esta leitura.'}
-                      </p>
+                      {data.leitura ? (
+                        paragrafosDoMapa(data.leitura, item.id).map(
+                          (paragrafo) => <p key={paragrafo}>{paragrafo}</p>
+                        )
+                      ) : (
+                        <p>Complete seu perfil para calcular esta leitura.</p>
+                      )}
                     </TabsContent>
                   ))}
                   <TabsContent value="ocidental" className={styles.summary}>
@@ -411,11 +414,12 @@ export function CelestialDashboard() {
                       <p role="status">Calculando sua leitura ocidental…</p>
                     ) : ocidental.error instanceof Error ? (
                       <p role="alert">{ocidental.error.message}</p>
+                    ) : ocidental.data ? (
+                      paragrafosDoOcidental(ocidental.data).map((paragrafo) => (
+                        <p key={paragrafo}>{paragrafo}</p>
+                      ))
                     ) : (
-                      <p>
-                        {ocidental.data?.resumo ??
-                          'Informe sua data de nascimento no perfil.'}
-                      </p>
+                      <p>Informe sua data de nascimento no perfil.</p>
                     )}
                   </TabsContent>
                   {(tipo === 'ocidental' ? ocidental.data : data.mapa) ? (
@@ -445,7 +449,8 @@ export function CelestialDashboard() {
                 </div>
               </Tabs>
             </section>
-            {/* Vínculos em resumo, em cima do chat compacto (tarefa 213). */}
+            {/* Os vínculos ocupam a coluna toda; a conversa com a Lyra virou
+                o botão flutuante do canto (tarefa 240). */}
             <div className={styles.ladoDoMapa}>
               <VinculosFamiliares
                 dados={data.leitura?.vinculos ?? null}
@@ -453,10 +458,45 @@ export function CelestialDashboard() {
                 abrirTodos={parentescoPelaUrl}
                 aoFecharTodos={() => tirarDaUrl(PARAMETRO_DO_PARENTESCO)}
               />
-              <CelestialChat nome={profile?.first_name ?? null} />
             </div>
           </div>
           <div className={styles.bottomGrid}>
+            <section
+              className={cn(styles.card, styles.signCard)}
+              aria-labelledby="titulo-signo"
+            >
+              <h2 id="titulo-signo">Seu signo</h2>
+              {sol && imagemSigno ? (
+                <div className={styles.signBody}>
+                  <Image
+                    src={imagemSigno}
+                    alt={`Representação de ${sol.signo}`}
+                    className={styles.signArt}
+                    sizes="(max-width: 699px) 38vw, 240px"
+                  />
+                  <div className={styles.signCopy}>
+                    <h3>{sol.signo} · hoje</h3>
+                    <p className={styles.excerpt}>
+                      {data.leitura?.vedico.sol}{' '}
+                      {hoje?.dia?.pessoal
+                        ? `Hoje: ${hoje.dia.pessoal.tara.conselho}.`
+                        : ''}
+                    </p>
+                    <button
+                      type="button"
+                      className={styles.textLink}
+                      onClick={() => setModal('signo')}
+                    >
+                      Ver leitura do signo <ChevronRight aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <p>
+                  Seu signo será exibido após completar os dados de nascimento.
+                </p>
+              )}
+            </section>
             <section
               className={cn(styles.card, styles.timelineCard)}
               aria-labelledby="titulo-linha-temporal"
@@ -519,44 +559,9 @@ export function CelestialDashboard() {
                 </p>
               )}
             </section>
-            <section
-              className={cn(styles.card, styles.signCard)}
-              aria-labelledby="titulo-signo"
-            >
-              <h2 id="titulo-signo">Seu signo</h2>
-              {sol && imagemSigno ? (
-                <div className={styles.signBody}>
-                  <Image
-                    src={imagemSigno}
-                    alt={`Representação de ${sol.signo}`}
-                    className={styles.signArt}
-                    sizes="(max-width: 699px) 38vw, 240px"
-                  />
-                  <div className={styles.signCopy}>
-                    <h3>{sol.signo} · hoje</h3>
-                    <p className={styles.excerpt}>
-                      {data.leitura?.vedico.sol}{' '}
-                      {hoje?.dia?.pessoal
-                        ? `Hoje: ${hoje.dia.pessoal.tara.conselho}.`
-                        : ''}
-                    </p>
-                    <button
-                      type="button"
-                      className={styles.textLink}
-                      onClick={() => setModal('signo')}
-                    >
-                      Ver leitura do signo <ChevronRight aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <p>
-                  Seu signo será exibido após completar os dados de nascimento.
-                </p>
-              )}
-            </section>
           </div>
           <PrevencaoCard className={cn(styles.card, 'mt-6')} />
+          <CelestialChat nome={profile?.first_name ?? null} />
           <div className={styles.footer}>iLyra</div>
         </>
       ) : null}

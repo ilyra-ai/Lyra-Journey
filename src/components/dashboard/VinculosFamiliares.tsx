@@ -23,6 +23,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { useKeyedResource } from '@/hooks/use-keyed-resource';
 import { buscarJson } from '@/lib/http/transporte';
 import type {
   IdDoVinculo,
@@ -32,6 +33,18 @@ import type {
 import type { PlanoComDados } from '@/lib/prevencao/servico';
 import type { SituacaoDoExame } from '@/lib/prevencao/plano';
 import { cn } from '@/lib/utils';
+
+import {
+  AREA,
+  CENTRO,
+  NOME_NA_CONSTELACAO,
+  ROTULOS_DAS_FAMILIAS,
+  type Familia,
+  pontosDaConstelacao,
+  vinculoInicial,
+  vinculosDaFamilia,
+} from './constelacao-dos-vinculos';
+import estilo from './VinculosFamiliares.module.css';
 
 const TOM = {
   apoio: {
@@ -65,12 +78,15 @@ const SITUACAO: Record<SituacaoDoExame, { rotulo: string; ponto: string }> = {
   conversar: { rotulo: 'Conversar com o médico', ponto: 'bg-info' },
 };
 
-/** Nomes curtos nos botões do resumo; o detalhe mostra o nome completo. */
-const NOME_NO_BOTAO: Partial<Record<IdDoVinculo, string>> = {
-  conjuge: 'Cônjuge',
-};
-
 const ROTA_DA_PREVENCAO = '/api/prevencao';
+type Plano = PlanoComDados | null | 'indisponivel';
+
+async function lerPlanoDePrevencao(): Promise<Plano> {
+  const resposta = await buscarJson(ROTA_DA_PREVENCAO, { cache: 'no-store' });
+  return resposta.ok ? (resposta.corpo as PlanoComDados) : 'indisponivel';
+}
+const registrarErroDaPrevencao = (erro: unknown) =>
+  console.error('Falha ao carregar a prevenção:', erro);
 
 function Secao({
   icone: Icone,
@@ -212,10 +228,12 @@ function CuidarDeVoce({
 }
 
 /**
- * Vínculos familiares no painel principal (tarefas 208 e 213): um resumo
- * compacto com os parentes, que abre a tela completa; cada parente abre a
- * leitura simbólica do mapa védico e o cuidado com a prevenção. Sem
- * diagnóstico nem previsão.
+ * Vínculos familiares no painel principal (tarefas 208, 213 e 240): uma
+ * constelação com "Você" no centro e os parentes ao redor, coloridos pelo
+ * tom da leitura, em duas famílias. Tocar num parente mostra o resumo e a
+ * pergunta "Este vínculo pesa para você hoje?"; "Ver leitura completa" abre
+ * a leitura simbólica do mapa védico e o cuidado com a prevenção. Sem
+ * diagnóstico nem previsão, e sem relacionar conflito a doença.
  */
 export function VinculosFamiliares({
   dados,
@@ -232,10 +250,18 @@ export function VinculosFamiliares({
   const [todosPeloBotao, setTodosAbertos] = useState(false);
   const todosAbertos = todosPeloBotao || abrirTodos;
   const [aberto, setAberto] = useState<LeituraDoVinculo | null>(null);
-  const [plano, setPlano] = useState<PlanoComDados | null | 'indisponivel'>(
+  const [planoSalvo, setPlano] = useState<Plano>(null);
+  const [salvando, setSalvando] = useState(false);
+  const [familia, setFamilia] = useState<Familia>('origem');
+  const [escolhido, setEscolhido] = useState<IdDoVinculo | null>(null);
+  // A resposta "pesa?" aparece já no cartão, então a prevenção é lida junto.
+  const prevencao = useKeyedResource<Plano>(
+    dados ? 'prevencao' : null,
+    lerPlanoDePrevencao,
+    registrarErroDaPrevencao,
     null
   );
-  const [salvando, setSalvando] = useState(false);
+  const plano = planoSalvo ?? prevencao.data;
   // Sem referência confiável no mapa (sem hora e com a Lua mudando de
   // signo no dia), o cartão explica o que falta em vez de sumir: assim
   // "Parentesco" no menu (tarefa 239) sempre leva a uma resposta.
@@ -269,18 +295,19 @@ export function VinculosFamiliares({
     );
   }
 
-  async function lerPrevencao() {
-    if (plano !== null) return;
-    const resposta = await buscarJson(ROTA_DA_PREVENCAO, {
-      cache: 'no-store',
-    });
-    setPlano(resposta.ok ? (resposta.corpo as PlanoComDados) : 'indisponivel');
-  }
-
   function abrirVinculo(vinculo: LeituraDoVinculo) {
     setAberto(vinculo);
-    void lerPrevencao();
   }
+
+  const daFamilia = vinculosDaFamilia(dados.vinculos, familia);
+  const selecionado =
+    daFamilia.find((item) => item.id === escolhido) ??
+    vinculoInicial(daFamilia);
+  const pontos = pontosDaConstelacao(daFamilia.length);
+  const respostaDoSelecionado =
+    plano && plano !== 'indisponivel' && selecionado
+      ? (plano.vinculosRespondidos[selecionado.id] as Peso | undefined)
+      : undefined;
 
   async function responder(id: IdDoVinculo, peso: Peso) {
     setSalvando(true);
@@ -301,63 +328,164 @@ export function VinculosFamiliares({
 
   return (
     <section
-      className={cn('flex min-h-0 flex-col gap-3 p-5 sm:p-6', className)}
+      className={cn(estilo.cartao, className)}
       aria-labelledby="titulo-vinculos"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h2
-            id="titulo-vinculos"
-            className="flex items-center gap-2 font-display text-2xl font-semibold text-foreground"
-          >
-            <Users className="size-6 text-primary" aria-hidden="true" />
-            Vínculos familiares
+      <div className={estilo.topo}>
+        <div className="min-w-0">
+          <h2 id="titulo-vinculos" className={estilo.titulo}>
+            Seus vínculos
           </h2>
-          <p className="text-sm leading-6 text-muted-foreground">
-            Toque em um parente para ver a leitura do seu mapa.
+          <p className={cn(estilo.dica, estilo.dicaTopo)}>
+            Toque em uma pessoa para ver o que o seu mapa diz.
           </p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="shrink-0"
-          onClick={() => setTodosAbertos(true)}
+        <div
+          className={estilo.familias}
+          role="group"
+          aria-label="Qual família mostrar"
         >
-          Ver tudo
-          <ChevronRight aria-hidden="true" />
-        </Button>
+          {(Object.keys(ROTULOS_DAS_FAMILIAS) as Familia[]).map((chave) => (
+            <button
+              key={chave}
+              type="button"
+              aria-pressed={familia === chave}
+              onClick={() => {
+                setFamilia(chave);
+                setEscolhido(null);
+              }}
+            >
+              {ROTULOS_DAS_FAMILIAS[chave]}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Só a lista rola, se faltar altura: o título e as margens do cartão
-          ficam fixos e os botões não encostam nas bordas. */}
-      <ul
-        className="-mx-1 grid min-h-0 flex-1 grid-cols-2 content-start gap-1.5 overflow-y-auto px-1 py-1 sm:grid-cols-3"
-        aria-label="Parentes"
+      <div
+        className={estilo.constelacao}
+        role="group"
+        aria-label={`Parentes da ${ROTULOS_DAS_FAMILIAS[familia].toLowerCase()}`}
       >
-        {dados.vinculos.map((vinculo) => (
-          <li key={vinculo.id}>
-            <button
-              type="button"
-              onClick={() => abrirVinculo(vinculo)}
-              className="flex w-full min-w-0 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-xs text-foreground transition-colors hover:border-primary/60 hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-              aria-label={`${vinculo.nome}: ${TOM[vinculo.tom].rotulo}`}
-              title={vinculo.nome}
-            >
+        <svg
+          viewBox={`0 0 ${AREA.largura} ${AREA.altura}`}
+          aria-hidden="true"
+          preserveAspectRatio="none"
+          className={estilo.desenho}
+        >
+          <ellipse
+            cx={CENTRO.x}
+            cy={CENTRO.y}
+            rx={175}
+            ry={86}
+            className={estilo.orbita}
+          />
+          {daFamilia.map((vinculo, indice) => (
+            <line
+              key={vinculo.id}
+              x1={CENTRO.x}
+              y1={CENTRO.y}
+              x2={pontos[indice].x}
+              y2={pontos[indice].y}
+              className={cn(
+                estilo.linha,
+                estilo[vinculo.tom],
+                vinculo.id === selecionado?.id && estilo.linhaAtiva
+              )}
+            />
+          ))}
+        </svg>
+        <span className={estilo.voce} aria-hidden="true">
+          Você
+        </span>
+        {daFamilia.map((vinculo, indice) => (
+          <button
+            key={vinculo.id}
+            type="button"
+            className={cn(
+              estilo.no,
+              estilo[vinculo.tom],
+              pontos[indice].rotuloAoLado && estilo.rotuloAoLado
+            )}
+            style={{
+              left: `${pontos[indice].esquerda}%`,
+              top: `${pontos[indice].topo}%`,
+            }}
+            aria-pressed={vinculo.id === selecionado?.id}
+            aria-label={`${vinculo.nome}: ${TOM[vinculo.tom].rotulo}`}
+            onClick={() => setEscolhido(vinculo.id)}
+          >
+            <span className={estilo.ponto} aria-hidden="true" />
+            <span className={estilo.nome} aria-hidden="true">
+              {NOME_NA_CONSTELACAO[vinculo.id] ?? vinculo.nome}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <div className={estilo.rodape}>
+        <ul className={estilo.legenda} aria-label="Legenda das cores">
+          {(['apoio', 'equilibrio', 'atrito'] as const).map((tom) => (
+            <li key={tom}>
               <span
-                className={cn(
-                  'size-2 shrink-0 rounded-full',
-                  TOM[vinculo.tom].ponto
-                )}
+                className={cn(estilo.ponto, estilo[tom])}
                 aria-hidden="true"
               />
-              <span className="truncate">
-                {NOME_NO_BOTAO[vinculo.id] ?? vinculo.nome}
-              </span>
+              {TOM[tom].rotulo}
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          className={estilo.verTodos}
+          onClick={() => setTodosAbertos(true)}
+        >
+          Ver todos
+          <ChevronRight aria-hidden="true" />
+        </button>
+      </div>
+
+      {selecionado ? (
+        <div className={estilo.detalhe} aria-live="polite">
+          <div className={estilo.detalheTopo}>
+            <h3>{selecionado.nome}</h3>
+            <span className={cn(estilo.chip, estilo[selecionado.tom])}>
+              {TOM[selecionado.tom].rotulo}
+            </span>
+            <button
+              type="button"
+              className={estilo.leituraCompleta}
+              onClick={() => abrirVinculo(selecionado)}
+            >
+              Ver leitura completa
             </button>
-          </li>
-        ))}
-      </ul>
+          </div>
+          <p className={estilo.resumo}>{selecionado.resumo}</p>
+          {plano === 'indisponivel' ? null : (
+            <div
+              className={estilo.peso}
+              role="group"
+              aria-label="Este vínculo pesa para você hoje?"
+            >
+              <span aria-hidden="true">Pesa para você hoje?</span>
+              {PESO.map((opcao) => (
+                <button
+                  key={opcao.valor}
+                  type="button"
+                  aria-pressed={respostaDoSelecionado === opcao.valor}
+                  disabled={salvando || !plano}
+                  onClick={() => void responder(selecionado.id, opcao.valor)}
+                >
+                  {opcao.rotulo}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        <p className={estilo.dica}>
+          O seu mapa não trouxe leitura para esta família.
+        </p>
+      )}
 
       {/* Tela completa: todos os vínculos com o resumo de cada um. */}
       <Dialog

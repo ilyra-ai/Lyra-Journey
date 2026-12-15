@@ -1,0 +1,362 @@
+/* Cartão "Seus vínculos" (tarefa 240), conforme o mockup aprovado em
+   14/12/2026: constelação com "Você" no centro e os parentes ao redor. */
+.cartao {
+  --apoio: #7fd6b0;
+  --equilibrio: #f1df94;
+  --atrito: #f0a08c;
+  --fundo-no: #14120e;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: clamp(14px, 2vh, 24px) clamp(16px, 1.6vw, 26px);
+}
+:global(html.light) .cartao {
+  --apoio: #2f8a5f;
+  --equilibrio: #8a6a1c;
+  --atrito: #b5452a;
+  --fundo-no: #f7f1e3;
+}
+
+.topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.titulo {
+  font-size: clamp(1.9rem, 4.2vh, 2.6rem);
+  line-height: 1.05;
+}
+.dica {
+  margin-top: 4px;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.familias {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 4px;
+  border-radius: 999px;
+  background: hsl(var(--muted) / 0.6);
+}
+.familias button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: hsl(var(--foreground));
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.familias button[aria-pressed='true'] {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+.familias button:focus-visible,
+.no:focus-visible,
+.peso button:focus-visible,
+.leituraCompleta:focus-visible,
+.verTodos:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* A área mantém a proporção do desenho (500 x 236) e encolhe com a
+   altura do painel; os botões ficam por cima, em porcentagem. */
+.constelacao {
+  position: relative;
+  flex-shrink: 0;
+  width: min(100%, calc(30vh * 500 / 236));
+  aspect-ratio: 500 / 236;
+  margin: 6px auto 0;
+}
+.desenho {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.orbita {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+  stroke: hsl(var(--primary) / 0.28);
+  stroke-width: 1;
+  stroke-dasharray: 3 6;
+}
+.linha {
+  vector-effect: non-scaling-stroke;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  opacity: 0.5;
+}
+.linhaAtiva {
+  stroke-width: 2.4;
+  opacity: 1;
+}
+.voce {
+  position: absolute;
+  left: 50%;
+  top: calc(112 / 236 * 100%);
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: clamp(52px, 17%, 84px);
+  aspect-ratio: 1;
+  border: 1.5px solid hsl(var(--primary));
+  border-radius: 50%;
+  background: var(--fundo-no);
+  color: hsl(var(--primary));
+  font-family: var(--font-celestial-editorial), Georgia, serif;
+  font-size: clamp(1.1rem, 2.6vh, 1.6rem);
+}
+
+.no {
+  position: absolute;
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+}
+.no .ponto {
+  width: 18px;
+  height: 18px;
+  transition: box-shadow 160ms ease;
+}
+.no .nome {
+  font-size: clamp(0.78rem, 1.75vh, 0.95rem);
+  line-height: 1.15;
+  white-space: nowrap;
+  /* O nome desce abaixo do ponto sem tirar o ponto do lugar. */
+  position: absolute;
+  top: calc(100% - 2px);
+}
+.rotuloAoLado .nome {
+  top: 50%;
+  left: calc(100% + 2px);
+  translate: 0 -50%;
+}
+.no:hover .ponto,
+.no[aria-pressed='true'] .ponto {
+  box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 28%, transparent);
+}
+
+.ponto {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.apoio {
+  color: var(--apoio);
+}
+.equilibrio {
+  color: var(--equilibrio);
+}
+.atrito {
+  color: var(--atrito);
+}
+/* O ponto leva a cor do tom; o nome fica na cor do texto. */
+.no.apoio .nome,
+.no.equilibrio .nome,
+.no.atrito .nome {
+  color: hsl(var(--foreground));
+}
+
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 14px;
+}
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.82rem;
+}
+.legenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.detalhe {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: hsl(var(--muted) / 0.45);
+}
+:global(html.light) .detalhe {
+  background: hsl(0 0% 100% / 0.7);
+}
+.detalheTopo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.detalheTopo h3 {
+  font-size: 1.15rem;
+}
+.chip {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  font-size: 0.82rem;
+}
+.leituraCompleta {
+  margin-left: auto;
+  color: hsl(var(--primary));
+  font-size: 0.88rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.resumo {
+  color: hsl(var(--foreground) / 0.9);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.peso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.peso span {
+  margin-right: 4px;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.85rem;
+}
+.peso button {
+  min-height: 34px;
+  padding: 4px 14px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  color: hsl(var(--foreground));
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.peso button[aria-pressed='true'] {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary) / 0.16);
+  color: hsl(var(--primary));
+}
+.peso button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.verTodos {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: hsl(var(--primary));
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.verTodos svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Painel na altura da tela: constelação mais baixa e resumo em duas
+   linhas, para o detalhe do parente caber sem rolar. */
+@media (min-width: 1024px) and (min-height: 820px) {
+  .cartao {
+    gap: 8px;
+  }
+  .dicaTopo {
+    display: none;
+  }
+  /* A área usa a largura toda do cartão numa altura menor: a elipse se
+     alarga e os nomes ficam mais afastados uns dos outros. */
+  .constelacao {
+    width: 100%;
+    height: clamp(110px, 14vh, 230px);
+    aspect-ratio: auto;
+    margin-top: 0;
+  }
+  .voce {
+    width: clamp(48px, 8.5vh, 80px);
+  }
+  /* Sem a legenda aqui: a cor de cada parente vem escrita no detalhe
+     (chip) e no nome acessível do botão; "Ver todos" fica à direita. */
+  /* "Ver todos" sobe para o canto inferior direito da constelação, que
+     fica vazio, e não gasta uma linha. */
+  .rodape {
+    position: relative;
+    z-index: 1;
+    margin-top: -22px;
+    justify-content: flex-end;
+  }
+  .legenda {
+    display: none;
+  }
+  .peso {
+    gap: 6px;
+  }
+  .peso span {
+    font-size: 0.8rem;
+  }
+  .peso button {
+    padding-inline: 10px;
+    font-size: 0.8rem;
+  }
+  .titulo {
+    font-size: clamp(1.7rem, 3.6vh, 2.4rem);
+  }
+  .detalhe {
+    gap: 6px;
+    padding: 10px 14px;
+  }
+  .resumo {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  .peso button {
+    min-height: 30px;
+    padding-block: 2px;
+  }
+}
+@media (min-width: 1024px) and (min-height: 1000px) {
+  .dicaTopo {
+    display: block;
+  }
+}
+@media (max-width: 699px) {
+  .topo {
+    flex-direction: column;
+  }
+  .constelacao {
+    width: 100%;
+  }
+  .no .nome {
+    font-size: 0.72rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .no .ponto {
+    transition: none;
+  }
+}

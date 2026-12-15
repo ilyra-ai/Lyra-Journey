@@ -6,11 +6,11 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import {
   ChevronRight,
-  MessageCircle,
-  Minimize2,
+  Maximize2,
   Paperclip,
   Send,
   Sparkles,
+  X,
 } from 'lucide-react';
 import { usePlanFeatureAccess } from '@/hooks/use-plan-feature-access';
 import { useConversaLyra } from '@/hooks/use-conversa-lyra';
@@ -23,7 +23,6 @@ import {
   DialogTitle,
   DialogDescription,
   DialogPortal,
-  DialogOverlay,
 } from '@/components/ui/dialog';
 import identidade from '@/components/public/CelestialIdentity.module.css';
 import { SimboloILyra } from '@/components/marca/ilyra/SimboloILyra';
@@ -41,8 +40,10 @@ const ChatCompleto = dynamic(
 );
 
 /**
- * Conversa com a Lyra no painel. Fechada, ocupa só o título e um botão de
- * ícone (pedido do titular em 17/11/2026, tarefa 213); aberta, traz as
+ * Conversa com a Lyra no painel. Fechada, é o botão flutuante dourado do
+ * canto inferior direito (pedido do titular em 14/12/2026, tarefa 240: "o
+ * card converse com Lyra transformar ele em um botao ... e quando clicar ai
+ * abre o chat"); aberta, é um painel no canto (tela cheia no celular) com as
  * sugestões, as mensagens e o campo de texto, com o mesmo transporte,
  * privacidade e histórico do chat.
  */
@@ -55,9 +56,9 @@ export function CelestialChat({ nome }: { nome?: string | null }) {
   const [texto, setTexto] = useState('');
   const [anexosAberto, setAnexosAberto] = useState(false);
   const [ampliado, setAmpliado] = useState(false);
-  // Começo da conversa no cartão fechado; null mantém a saudação com o nome.
-  const [inicio, setInicio] = useState<string | null>(null);
-  const saudacao = nome?.trim() ? `Oi Lyra, sou ${nome.trim()}` : 'Oi Lyra';
+  const saudacao = nome?.trim()
+    ? `Oi, ${nome.trim()}. Como posso te ajudar hoje?`
+    : 'Oi! Como posso te ajudar hoje?';
   const campo = useRef<HTMLTextAreaElement>(null);
   const conversa = useConversaLyra(null, undefined, salvar);
   useLayoutEffect(() => {
@@ -84,81 +85,42 @@ export function CelestialChat({ nome }: { nome?: string | null }) {
   };
   const conteudo = (
     <>
-      <span className={styles.chatOrb}>
-        <SimboloILyra detalhe="simples" />
-      </span>
       <div className={styles.chatHeading}>
-        {ampliado ? (
-          <DialogTitle>Converse com a Lyra</DialogTitle>
-        ) : (
-          <h2 id="titulo-lyra-painel" className={styles.tituloCompacto}>
-            Converse com a Lyra
-          </h2>
-        )}
-        <button
-          type="button"
-          className={styles.expandChat}
-          onClick={() => setAmpliado((atual) => !atual)}
-          aria-label={ampliado ? 'Reduzir conversa' : 'Abrir conversa'}
-          aria-expanded={ampliado}
-          title={ampliado ? 'Reduzir conversa' : 'Abrir conversa'}
-        >
-          {ampliado ? (
-            <Minimize2 aria-hidden="true" />
-          ) : (
-            <MessageCircle aria-hidden="true" />
-          )}
-        </button>
+        <DialogTitle>Converse com a Lyra</DialogTitle>
+        <span className={styles.chatAcoes}>
+          <Link
+            href="/chat"
+            className={styles.expandChat}
+            aria-label="Abrir a conversa em tela cheia"
+            title="Abrir a conversa em tela cheia"
+          >
+            <Maximize2 aria-hidden="true" />
+          </Link>
+          <button
+            type="button"
+            className={styles.expandChat}
+            onClick={() => setAmpliado(false)}
+            aria-label="Fechar conversa"
+            title="Fechar conversa"
+          >
+            <X aria-hidden="true" />
+          </button>
+        </span>
       </div>
-      {ampliado ? (
-        <DialogDescription className="sr-only">
-          Conversa ampliada. Use Reduzir conversa para voltar ao painel.
-        </DialogDescription>
-      ) : null}
+      <DialogDescription className="sr-only">
+        Conversa com a Lyra. Use Fechar conversa ou Esc para voltar ao painel.
+      </DialogDescription>
       {loading ? (
         <p role="status">Conferindo seu acesso…</p>
       ) : !enabled ? (
         <Link href="/planos" className={styles.outlineButton}>
           Conhecer os planos <ChevronRight aria-hidden="true" />
         </Link>
-      ) : !ampliado ? (
-        // Cartão fechado: só a primeira mensagem. Enviar abre a conversa
-        // completa já com ela, e a pessoa continua dali.
-        <form
-          className={styles.composer}
-          onSubmit={(evento) => {
-            evento.preventDefault();
-            const mensagem = (inicio ?? saudacao).trim();
-            if (!mensagem || conversa.enviando) return;
-            setAmpliado(true);
-            void conversa
-              .enviar(mensagem, privacyMode ? '' : (chave ?? ''))
-              .then((sucesso) => {
-                if (sucesso) setInicio(null);
-              });
-          }}
-        >
-          <label className="sr-only" htmlFor="inicio-lyra-painel">
-            Primeira mensagem para a Lyra
-          </label>
-          <textarea
-            id="inicio-lyra-painel"
-            rows={1}
-            value={inicio ?? saudacao}
-            maxLength={2000}
-            onChange={(evento) => setInicio(evento.target.value)}
-            required
-          />
-          <button
-            type="submit"
-            aria-label="Enviar e abrir a conversa com a Lyra"
-            disabled={conversa.enviando || !(inicio ?? saudacao).trim()}
-          >
-            <Send aria-hidden="true" />
-          </button>
-        </form>
       ) : (
         <>
+          {conversa.turnos.length === 0 ? (
+            <p className={styles.chatSaudacao}>{saudacao}</p>
+          ) : null}
           <div className={styles.chatShortcuts}>
             <button
               type="button"
@@ -237,6 +199,17 @@ export function CelestialChat({ nome }: { nome?: string | null }) {
               }
             >
               Coragem de mudar
+            </button>
+            <button
+              type="button"
+              className={styles.outlineButton}
+              onClick={() =>
+                sugerir(
+                  'O que o meu mapa diz sobre os meus vínculos familiares? Use só a leitura simbólica disponível, sem diagnóstico e sem relacionar conflitos a doenças, e me faça uma pergunta de reflexão.'
+                )
+              }
+            >
+              Meus vínculos
             </button>
           </div>
           <div
@@ -334,16 +307,15 @@ export function CelestialChat({ nome }: { nome?: string | null }) {
     <Dialog open={ampliado} onOpenChange={setAmpliado}>
       {ampliado ? (
         <DialogPortal>
-          <DialogOverlay />
           <DialogPrimitive.Content
             className={cn(
               identidade.theme,
               styles.chatExpanded,
+              styles.chatFlutuante,
               styles.chatCard
             )}
             onPointerDownOutside={(evento) => evento.preventDefault()}
-            onEscapeKeyDown={(evento) => evento.preventDefault()}
-            onCloseAutoFocus={(evento) => {
+            onOpenAutoFocus={(evento) => {
               evento.preventDefault();
               campo.current?.focus();
             }}
@@ -351,14 +323,23 @@ export function CelestialChat({ nome }: { nome?: string | null }) {
             {conteudo}
           </DialogPrimitive.Content>
         </DialogPortal>
-      ) : (
-        <section
-          className={cn(styles.card, styles.chatCard)}
-          aria-labelledby="titulo-lyra-painel"
-        >
-          {conteudo}
-        </section>
-      )}
+      ) : null}
+      {/* O botão continua no lugar (escondido) com o painel aberto, para o
+          foco voltar a ele ao fechar. */}
+      <button
+        type="button"
+        className={styles.fab}
+        onClick={() => setAmpliado(true)}
+        aria-haspopup="dialog"
+        aria-expanded={ampliado}
+        aria-label="Converse com a Lyra"
+        hidden={ampliado}
+      >
+        <span className={styles.fabIcone} aria-hidden="true">
+          <SimboloILyra detalhe="simples" />
+        </span>
+        <span className={styles.fabTexto}>Converse com a Lyra</span>
+      </button>
     </Dialog>
   );
 }
