@@ -152,6 +152,52 @@
   max-height: calc(100svh - 110px);
   overflow-y: auto;
 }
+/* "Mapas" no menu principal (tarefa 239). */
+.chevron {
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  transition: transform 160ms ease;
+}
+.primaryLink[data-state='open'] {
+  background: hsl(var(--muted));
+}
+.primaryLink[data-state='open'] .chevron {
+  transform: rotate(180deg);
+}
+.mapasMenu {
+  width: min(340px, calc(100vw - 24px));
+  padding: 8px;
+  border-radius: 18px;
+}
+.mapaItem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mapaItem img {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+.mapaItem strong {
+  display: block;
+  font-family: var(--font-varela), sans-serif;
+  font-weight: 400;
+  font-size: 0.98rem;
+  color: hsl(var(--foreground));
+}
+.mapaItem small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.82rem;
+  color: hsl(var(--muted-foreground));
+}
 .plansDialog {
   width: min(1120px, calc(100vw - 40px));
   max-width: none;
@@ -290,6 +336,7 @@
 }
 :global(html.light) .adminMenu,
 :global(html.light) .mobileMenu,
+:global(html.light) .mapasMenu,
 :global(html.light) .plansDialog,
 :global(html.light) .command {
   --foreground: 30 22% 13%;

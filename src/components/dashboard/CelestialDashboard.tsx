@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
+import { useSearchParams } from 'next/navigation';
 import {
   ChevronRight,
   RefreshCw,
@@ -37,6 +38,12 @@ import { cn } from '@/lib/utils';
 import { CelestialChat } from './CelestialChat';
 import { PrevencaoCard } from './PrevencaoCard';
 import { VinculosFamiliares } from './VinculosFamiliares';
+import {
+  PARAMETRO_DO_MAPA,
+  PARAMETRO_DO_PARENTESCO,
+  lerAbaDoMapa,
+  parentescoPedido,
+} from './navegacao-do-painel';
 import { arteDoSigno } from './signos';
 import { arteDoTema } from './temas-do-dia';
 import styles from './CelestialDashboard.module.css';
@@ -113,6 +120,17 @@ function ResumosDoDia({ dia }: { dia: Dia }) {
 }
 
 const semAssinatura = () => () => undefined;
+/** Tira um atalho do menu da URL sem recarregar (Next sincroniza a busca). */
+function tirarDaUrl(parametro: string) {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has(parametro)) return;
+  url.searchParams.delete(parametro);
+  window.history.replaceState(
+    window.history.state,
+    '',
+    url.pathname + url.search + url.hash
+  );
+}
 /** Só identificadores de planeta; qualquer outro valor é ignorado. */
 const lerPontoDoLink = () => {
   const valor = new URLSearchParams(window.location.search).get('ponto');
@@ -124,7 +142,15 @@ export function CelestialDashboard() {
   const { profile } = useProfile();
   const acesso = usePlanFeatureAccess('vedic_insights');
   const [versao, setVersao] = useState(0);
-  const [tipo, setTipo] = useState<Aba>('vedico');
+  const busca = useSearchParams();
+  // "Mapas" no menu principal (tarefa 239) abre o painel na aba escolhida;
+  // trocar de aba depois tira o atalho da URL.
+  const abaPelaUrl = lerAbaDoMapa(busca.get(PARAMETRO_DO_MAPA));
+  const parentescoPelaUrl = parentescoPedido(
+    busca.get(PARAMETRO_DO_PARENTESCO)
+  );
+  const [tipoEscolhido, setTipo] = useState<Aba>('vedico');
+  const tipo = abaPelaUrl ?? tipoEscolhido;
   const [modal, setModal] = useState<
     'mapa' | 'ocidental' | 'dia' | 'signo' | null
   >(null);
@@ -169,6 +195,21 @@ export function CelestialDashboard() {
     null
   );
   useEffect(() => ouvirMapaAtualizado(() => setVersao((v) => v + 1)), []);
+  const temPainel = Boolean(data);
+  useEffect(() => {
+    if (!abaPelaUrl || !temPainel) return;
+    document
+      .getElementById('titulo-meus-mapas')
+      ?.closest('section')
+      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [abaPelaUrl, temPainel]);
+  useEffect(() => {
+    if (!parentescoPelaUrl || !temPainel) return;
+    document
+      .getElementById('titulo-vinculos')
+      ?.closest('section')
+      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [parentescoPelaUrl, temPainel]);
   useEffect(() => {
     if (!data?.fuso || !data.hoje) return;
     const conferir = () => {
@@ -312,7 +353,10 @@ export function CelestialDashboard() {
                 className={styles.mapLayout}
                 value={tipo}
                 activationMode="manual"
-                onValueChange={(valor) => setTipo(valor as Aba)}
+                onValueChange={(valor) => {
+                  setTipo(valor as Aba);
+                  tirarDaUrl(PARAMETRO_DO_MAPA);
+                }}
               >
                 <div className={styles.mapHeading}>
                   <h2 id="titulo-meus-mapas">
@@ -406,6 +450,8 @@ export function CelestialDashboard() {
               <VinculosFamiliares
                 dados={data.leitura?.vinculos ?? null}
                 className={styles.card}
+                abrirTodos={parentescoPelaUrl}
+                aoFecharTodos={() => tirarDaUrl(PARAMETRO_DO_PARENTESCO)}
               />
               <CelestialChat nome={profile?.first_name ?? null} />
             </div>

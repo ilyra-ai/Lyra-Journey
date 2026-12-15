@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import {
   ChevronRight,
   HeartHandshake,
@@ -219,17 +220,54 @@ function CuidarDeVoce({
 export function VinculosFamiliares({
   dados,
   className,
+  abrirTodos = false,
+  aoFecharTodos,
 }: {
   dados: Vinculos | null;
   className?: string;
+  /** "Parentesco" no menu principal abre a tela completa (tarefa 239). */
+  abrirTodos?: boolean;
+  aoFecharTodos?: () => void;
 }) {
-  const [todosAbertos, setTodosAbertos] = useState(false);
+  const [todosPeloBotao, setTodosAbertos] = useState(false);
+  const todosAbertos = todosPeloBotao || abrirTodos;
   const [aberto, setAberto] = useState<LeituraDoVinculo | null>(null);
   const [plano, setPlano] = useState<PlanoComDados | null | 'indisponivel'>(
     null
   );
   const [salvando, setSalvando] = useState(false);
-  if (!dados) return null;
+  // Sem referência confiável no mapa (sem hora e com a Lua mudando de
+  // signo no dia), o cartão explica o que falta em vez de sumir: assim
+  // "Parentesco" no menu (tarefa 239) sempre leva a uma resposta.
+  if (!dados) {
+    return (
+      <section
+        className={cn('flex min-h-0 flex-col gap-3 p-5 sm:p-6', className)}
+        aria-labelledby="titulo-vinculos"
+        data-vinculos="indisponiveis"
+      >
+        <h2
+          id="titulo-vinculos"
+          className="flex items-center gap-2 font-display text-2xl font-semibold text-foreground"
+        >
+          <Users className="size-6 text-primary" aria-hidden="true" />
+          Vínculos familiares
+        </h2>
+        <p className="text-sm leading-6 text-muted-foreground">
+          Para ler os vínculos com a sua família, a Lyra precisa da hora de
+          nascimento: no dia em que você nasceu a Lua mudou de signo, e sem a
+          hora o mapa não tem uma referência segura.
+        </p>
+        <Link
+          href="/profile"
+          className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-primary underline underline-offset-4 hover:text-primary/80 focus-visible:rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Informar a hora no perfil
+          <ChevronRight className="size-4" aria-hidden="true" />
+        </Link>
+      </section>
+    );
+  }
 
   async function lerPrevencao() {
     if (plano !== null) return;
@@ -322,7 +360,13 @@ export function VinculosFamiliares({
       </ul>
 
       {/* Tela completa: todos os vínculos com o resumo de cada um. */}
-      <Dialog open={todosAbertos} onOpenChange={setTodosAbertos}>
+      <Dialog
+        open={todosAbertos}
+        onOpenChange={(valor) => {
+          setTodosAbertos(valor);
+          if (!valor) aoFecharTodos?.();
+        }}
+      >
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-5xl">
           <div className="space-y-4">
             <div className="space-y-1 pr-6">

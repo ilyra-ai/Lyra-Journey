@@ -42,6 +42,8 @@ import {
   CommandShortcut,
 } from '@/components/ui/command';
 import { PlanBadge } from '@/components/subscription/PlanBadge';
+import { HREF_DO_PARENTESCO } from '@/components/dashboard/navegacao-do-painel';
+import { MenuDosMapas } from './MenuDosMapas';
 import { MobileSidebar } from './MobileSidebar';
 import { NotificationsMenu } from './NotificationsMenu';
 import { ThemeToggleButton } from '@/components/theme/ThemeControls';
@@ -93,6 +95,12 @@ export function Header() {
     );
     return item ? [item] : [];
   });
+  // Depois de "Lyra AI" (ou de "Hoje", se o construtor esconder a Lyra).
+  const posicaoDosMapas = Math.max(
+    principais.findIndex((item) => item.href === '/chat'),
+    principais.findIndex((item) => item.href === '/'),
+    0
+  );
   const complementares = groupNavigation(
     itens.filter(
       (item) =>
@@ -224,15 +232,29 @@ export function Header() {
             className={styles.primary}
             style={{ fontSize: scaleRem(0.9, appConfig.typography.navLabel) }}
           >
-            {principais.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={pathname === item.href ? 'page' : undefined}
-                className={styles.primaryLink}
-              >
-                {rotuloPrincipal(item.href, item.label)}
-              </Link>
+            {principais.map((item, indice) => (
+              <React.Fragment key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={pathname === item.href ? 'page' : undefined}
+                  className={styles.primaryLink}
+                >
+                  {rotuloPrincipal(item.href, item.label)}
+                </Link>
+                {/* Mapas e Parentesco logo depois de Hoje e Lyra AI
+                    (tarefa 239); os dois abrem partes do painel. */}
+                {indice === posicaoDosMapas ? (
+                  <>
+                    <MenuDosMapas />
+                    <Link
+                      href={HREF_DO_PARENTESCO}
+                      className={styles.primaryLink}
+                    >
+                      Parentesco
+                    </Link>
+                  </>
+                ) : null}
+              </React.Fragment>
             ))}
             <button
               type="button"

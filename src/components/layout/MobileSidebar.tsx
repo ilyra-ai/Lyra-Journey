@@ -1,7 +1,8 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
-import { Menu, Gem } from 'lucide-react';
+import { Menu, Gem, Users } from 'lucide-react';
 import identidade from '@/components/public/CelestialIdentity.module.css';
 import styles from './CelestialNavigation.module.css';
 import { cn } from '@/lib/utils';
@@ -15,6 +16,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  HREF_DO_PARENTESCO,
+  MAPAS_DO_MENU,
+  hrefDoMapa,
+} from '@/components/dashboard/navegacao-do-painel';
 import { getVisibleNavigation, groupNavigation } from './navigation';
 import { useIsAdmin } from '@/hooks/use-is-admin';
 import { useRotaLiberada } from '@/hooks/use-rota-liberada';
@@ -55,6 +61,30 @@ export function MobileSidebar({
         <DropdownMenuLabel className="text-primary">
           Seu espaço iLyra
         </DropdownMenuLabel>
+        {/* Os mesmos atalhos do menu principal (tarefa 239). */}
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="text-primary">Mapas</DropdownMenuLabel>
+          {MAPAS_DO_MENU.map((mapa) => (
+            <DropdownMenuItem asChild key={mapa.aba}>
+              <Link href={hrefDoMapa(mapa.aba)}>
+                <Image
+                  src={mapa.arte}
+                  alt=""
+                  width={20}
+                  height={20}
+                  className="size-5 object-contain"
+                />
+                {mapa.nome}
+              </Link>
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuItem asChild>
+            <Link href={HREF_DO_PARENTESCO}>
+              <Users aria-hidden="true" />
+              Parentesco
+            </Link>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
         {Object.entries(grupos).map(([titulo, itens]) => (
           <DropdownMenuGroup key={titulo}>
             <DropdownMenuLabel className="text-primary">
