@@ -7,13 +7,13 @@ import type { Verbete } from './tipos';
  * Os quatro tipos de mapa que a Lyra lê, separados de forma explícita (tarefas
  * 55 e 156, pedidos do usuário). Fontes: os documentos do usuário "Mapa Lyra
  * DM Samādhi" (66 páginas), "LIVRO MAPA LYRA DM SAMADHI" (37 páginas) e
- * "Mapa Quantum (Lyra e Arkático)" (6 páginas, versão 1.0 de 24/09/2025); o
+ * "Mapa Quântico (Lyra e Arkático)" (6 páginas, versão 1.0 de 24/09/2025); o
  * mapa ocidental tropical vem do motor próprio em `astrology/tropical.ts`.
  *
  * Regra de verdade herdada dos próprios documentos: o que é calculável é
  * calculado; o que é simbólico é dito como simbólico; o que falta é dito como
  * "indisponível", sem inferência ("Quando faltar dado, marcar explicitamente
- * como indisponível; não inferir", Mapa Quantum §2.3).
+ * como indisponível; não inferir", Mapa Quântico §2.3).
  */
 
 export type TipoDeMapa = 'vedico' | 'samadhi' | 'quantum' | 'ocidental';
@@ -83,7 +83,7 @@ export const TIPOS_DE_MAPA: Record<TipoDeMapa, DefinicaoDoMapa> = {
   },
   quantum: {
     tipo: 'quantum',
-    nome: 'Mapa Quantum (Lyra e Arkático)',
+    nome: 'Mapa Quântico (Lyra e Arkático)',
     definicao:
       '"Um protocolo técnico-operacional" que funde o Desenho Humano (HD), o Mapa Lyra DM Samādhi e o Mapa Arkático para transformar leituras em decisões práticas com métricas simples de coerência.',
     finalidade:
@@ -102,7 +102,7 @@ export const TIPOS_DE_MAPA: Record<TipoDeMapa, DefinicaoDoMapa> = {
     ],
     diferenca:
       'É a evolução do Samādhi para a prática: em vez de uma leitura ampla, entrega uma ação de 5 a 15 minutos com Score de Ação, critério de parada e registro.',
-    fonte: 'Documento do usuário "Mapa Quantum (Lyra e Arkático)", v1.0',
+    fonte: 'Documento do usuário "Mapa Quântico (Lyra e Arkático)", v1.0',
   },
   ocidental: {
     tipo: 'ocidental',
@@ -238,7 +238,7 @@ export const LINHAGENS_ESTELARES = [
 ] as const;
 
 /**
- * Score de Ação do Mapa Quantum (§3.4 e §9.2):
+ * Score de Ação do Mapa Quântico (§3.4 e §9.2):
  * SA = clamp(0, 100, 100 × (HD×0,5 + LA×0,5) × (0,4×corpo + 0,3×pressão + 0,3×tempo)),
  * com corpo = min(1, energia/8), pressão = 1 − min(1, pressão/10) e
  * tempo = min(1, minutos/30). HD e LA são aderências de 0 a 1 da ação aos
@@ -272,7 +272,7 @@ export const VERBETES_DOS_MAPAS: readonly Verbete[] = [
     area: 'mapa',
     titulo: 'Os quatro mapas da Lyra',
     resumo:
-      'A Lyra lê quatro mapas diferentes: o mapa védico tradicional (Jyotish), o Mapa Lyra DM Samādhi, o Mapa Quantum e o mapa ocidental tropical, cada um com o seu método e o seu limite.',
+      'A Lyra lê quatro mapas diferentes: o mapa védico tradicional (Jyotish), o Mapa Lyra DM Samādhi, o Mapa Quântico e o mapa ocidental tropical, cada um com o seu método e o seu limite.',
     pontos: [
       `${TIPOS_DE_MAPA.vedico.nome}: ${TIPOS_DE_MAPA.vedico.definicao}`,
       `${TIPOS_DE_MAPA.samadhi.nome}: ${TIPOS_DE_MAPA.samadhi.diferenca}`,
@@ -281,7 +281,7 @@ export const VERBETES_DOS_MAPAS: readonly Verbete[] = [
       'O que é calculado é dito como calculado; o que é simbólico, como simbólico; e o que falta, como indisponível.',
     ],
     pratica:
-      'Use o mapa védico para entender tendências, o Samādhi para integrar o sentido, o Quantum para escolher a próxima ação e o ocidental para a leitura tradicional do Ocidente.',
+      'Use o mapa védico para entender tendências, o Samādhi para integrar o sentido, o Quântico para escolher a próxima ação e o ocidental para a leitura tradicional do Ocidente.',
     palavrasChave: [
       'tipos de mapa',
       'diferenca entre os mapas',
@@ -325,7 +325,7 @@ export const VERBETES_DOS_MAPAS: readonly Verbete[] = [
   {
     id: 'mapa-quantum',
     area: 'mapa',
-    titulo: 'Mapa Quantum (Lyra e Arkático)',
+    titulo: 'Mapa Quântico (Lyra e Arkático)',
     resumo: TIPOS_DE_MAPA.quantum.definicao,
     pontos: [
       'Três camadas: Desenho Humano (mecânica energética, autoridade e ritmo), Lyra DM Samādhi (leitura simbólica) e Arkático (narrativas, dons e sombras).',
@@ -348,6 +348,6 @@ export const VERBETES_DOS_MAPAS: readonly Verbete[] = [
       'micro passo',
       'ciclo 5 15',
     ],
-    fonte: 'Documento do usuário "Mapa Quantum (Lyra e Arkático)", v1.0',
+    fonte: 'Documento do usuário "Mapa Quântico (Lyra e Arkático)", v1.0',
   },
 ];

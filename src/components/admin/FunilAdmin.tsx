@@ -35,7 +35,7 @@ const NOMES_DOS_DETALHES: Record<string, string> = {
   outro_preco: 'Preço fora das opções',
   'landing-feature-1': 'Védico',
   'landing-feature-2': 'Lyra DM Samādhi',
-  'landing-feature-3': 'Quantum',
+  'landing-feature-3': 'Quântico',
 };
 
 function nomeDoDetalhe(detalhe: string) {

@@ -12,7 +12,7 @@ O cálculo usa o zodíaco tropical, longitudes geocêntricas na eclíptica verda
 
 ## Leitura própria
 
-`leitura-tropical.ts` interpreta as posições tropicais, casas e aspectos efetivamente calculados. O vocabulário editorial de signos, planetas e casas é uma base simbólica explícita. Não incorpora nakshatras, dashas, doshas, correspondências Samādhi ou Score de Ação Quantum. A leitura natal não é apresentada como previsão individual do dia.
+`leitura-tropical.ts` interpreta as posições tropicais, casas e aspectos efetivamente calculados. O vocabulário editorial de signos, planetas e casas é uma base simbólica explícita. Não incorpora nakshatras, dashas, doshas, correspondências Samādhi ou Score de Ação Quântico. A leitura natal não é apresentada como previsão individual do dia.
 
 ## Consulta privada
 

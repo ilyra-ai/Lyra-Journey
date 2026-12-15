@@ -45,7 +45,7 @@ describe('Radicais das palavras', () => {
       radicaisDoTexto('alimentar')
     );
     expect(radicaisDoTexto('camadas')).toEqual(radicaisDoTexto('camada'));
-    // "quantos" é palavra de pergunta e não se confunde com "Quantum".
+    // "quantos" é palavra de pergunta e não se confunde com "Quântico".
     expect(radicaisDoTexto('quantos passos dei ontem')).toEqual([
       'passo',
       'dei',
@@ -197,7 +197,7 @@ describe('Chat do motor com a busca por termos', () => {
     }
   });
 
-  it('a leitura dos mapas não muda: Ascendente, casa, dasha, Samādhi e Quantum', () => {
+  it('a leitura dos mapas não muda: Ascendente, casa, dasha, Samādhi e Quântico', () => {
     const mapa = calcularMapaNatal(
       {
         data: '1990-12-01',

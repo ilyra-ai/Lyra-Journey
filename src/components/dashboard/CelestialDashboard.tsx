@@ -52,7 +52,7 @@ const MapaCompleto = dynamic(
 const TIPOS = [
   { id: 'vedico', nome: 'Védico', arte: ceu },
   { id: 'samadhi', nome: 'Lyra DM Samādhi', arte: lotus },
-  { id: 'quantum', nome: 'Quantum', arte: esfera },
+  { id: 'quantum', nome: 'Quântico', arte: esfera },
 ] as const;
 const ABAS = [
   ...TIPOS,
@@ -322,7 +322,7 @@ export function CelestialDashboard() {
                         ? 'Meu mapa Lyra DM Samādhi'
                         : tipo === 'ocidental'
                           ? 'Meu mapa ocidental'
-                          : 'Meu mapa Quantum'}
+                          : 'Meu mapa Quântico'}
                   </h2>
                   <p className={styles.subtitle}>
                     Seu céu de nascimento, novas perspectivas.

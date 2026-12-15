@@ -31,7 +31,7 @@ A iLyra (antes chamada Lyra MetaCare) reúne leituras pessoais, inteligência ar
 
 ### ✦ Seus mapas, novas perspectivas
 
-Explore leituras pessoais e seus contextos. Na experiência aprovada, **Védico**, **Lyra DM Samādhi** e **Quantum** compartilham um card central: cada seleção apresenta seu próprio resumo, com **Védico como ponto de partida**. Os cálculos e as leituras devem usar os dados reais do perfil.
+Explore leituras pessoais e seus contextos. Na experiência aprovada, **Védico**, **Lyra DM Samādhi** e **Quântico** compartilham um card central: cada seleção apresenta seu próprio resumo, com **Védico como ponto de partida**. Os cálculos e as leituras devem usar os dados reais do perfil.
 
 ### ✧ Lyra AI — o que vamos explorar hoje?
 
@@ -56,7 +56,7 @@ O painel foi pensado para apresentar primeiro o essencial e permitir aprofundar 
 | ☾ **Lua de hoje**             | Fase lunar e signo da Lua, com representação visual e contexto da data.                                                                                   |
 | ✦ **Seu período atual**       | Período e subperíodo do mapa, acompanhados de uma explicação acessível.                                                                                   |
 | ✧ **Destaque do dia**         | Um tema da leitura diária, com imagem relacionada ao seu significado.                                                                                     |
-| **Meus mapas**                | Resumo do mapa selecionado, abas Védico, Lyra DM Samādhi e Quantum e acesso à leitura detalhada.                                                          |
+| **Meus mapas**                | Resumo do mapa selecionado, abas Védico, Lyra DM Samādhi e Quântico e acesso à leitura detalhada.                                                         |
 | **Lyra AI**                   | Conversas e perguntas em um espaço integrado ao painel.                                                                                                   |
 | **Linha temporal**            | Hoje e os próximos seis dias, com ilustrações positivas relacionadas às leituras; ao selecionar uma data, resumo dos três mapas em um diálogo responsivo. |
 | **Signo · seu nome completo** | Imagem do signo e resumo da leitura do dia, com acesso aos detalhes.                                                                                      |

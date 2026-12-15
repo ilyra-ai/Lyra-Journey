@@ -29,7 +29,7 @@ import type { LeituraDaLyra } from '@/lib/lyra/leitura-do-mapa';
 
 /**
  * Leitura do motor da Lyra (tarefa 55), em três abas, uma por tipo de mapa:
- * o védico tradicional, o Lyra DM Samādhi e o Quantum. O que não é
+ * o védico tradicional, o Lyra DM Samādhi e o Quântico. O que não é
  * calculável aparece como indisponível, nunca inventado.
  */
 function LeituraDaLyraPainel({ leitura }: { leitura: LeituraDaLyra }) {
@@ -65,7 +65,7 @@ function LeituraDaLyraPainel({ leitura }: { leitura: LeituraDaLyra }) {
             Lyra DM Samādhi
           </TabsTrigger>
           <TabsTrigger value="quantum" className="whitespace-normal">
-            Quantum
+            Quântico
           </TabsTrigger>
         </TabsList>
         <TabsContent

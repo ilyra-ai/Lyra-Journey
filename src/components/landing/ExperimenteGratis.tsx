@@ -116,7 +116,7 @@ export function ExperimenteGratis({
         <DialogDescription>
           O gratuito inclui somente o{' '}
           <strong>mapa astrológico tradicional ocidental</strong>. Os mapas
-          Védico, Lyra DM Samādhi e Quantum fazem parte da assinatura.
+          Védico, Lyra DM Samādhi e Quântico fazem parte da assinatura.
         </DialogDescription>
 
         {estado.fase === 'resultado' ? (

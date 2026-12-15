@@ -66,7 +66,7 @@ interface ChatContext {
   // perfil tem cidade: o chat responde sobre o dia com os mesmos horários.
   seuDia?: BriefingDoDia | null;
   // Mapa natal da pessoa para o motor da Lyra (tarefa 55): leitura védica,
-  // Mapa Lyra DM Samādhi, Mapa Quantum e a base de saberes védicos.
+  // Mapa Lyra DM Samādhi, Mapa Quântico e a base de saberes védicos.
   lyra?: Omit<ContextoDaLyra, 'nome'>;
   memorias?: readonly string[];
   /** Forma de tratamento já resolvida no servidor; ausência usa o padrão afetivo. */

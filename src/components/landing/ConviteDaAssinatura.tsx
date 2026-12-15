@@ -73,7 +73,7 @@ export function ConviteDaAssinatura({
         <DialogDescription>
           {recurso ? `O ${recurso} faz parte` : 'Este mapa faz parte'} do{' '}
           {plano?.name ?? 'plano da Lyra'}, com os mapas Védico, Lyra DM
-          Samādhi, Quantum e Ocidental completo.
+          Samādhi, Quântico e Ocidental completo.
         </DialogDescription>
         <p className="leading-relaxed">
           O acesso é o mesmo nos dois valores. Você escolhe com quanto quer

@@ -6,7 +6,7 @@ Criada em 2026-11-06 com a skill `imagegen`, a partir dos mockups aprovados pelo
 | -------------------- | ----------------------------------------------------------- |
 | `ceu-vedico.png`     | Arte principal, destaque e apresentação do Védico.          |
 | `lotus-samadhi.png`  | Apresentação do Lyra DM Samādhi e ilustração do plano Care. |
-| `esfera-quantum.png` | Apresentação do Quantum, conversa com a Lyra e plano Meta.  |
+| `esfera-quantum.png` | Apresentação do Quântico, conversa com a Lyra e plano Meta. |
 | `caminho-lunar.png`  | Destaque do ritmo pessoal e ilustração do plano Free.       |
 | `horizonte.png`      | Fundo decorativo da faixa final.                            |
 

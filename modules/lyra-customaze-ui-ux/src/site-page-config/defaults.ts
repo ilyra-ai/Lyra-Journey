@@ -62,7 +62,7 @@ const defaultLandingPageConfig: LandingPageConfig = {
       {
         id: 'landing-preview-1',
         title: 'Seus mapas',
-        description: 'Védico, Lyra DM Samādhi, Quantum e Ocidental.',
+        description: 'Védico, Lyra DM Samādhi, Quântico e Ocidental.',
         icon: 'moonStar',
         tone: 'cosmic',
       },
@@ -106,7 +106,7 @@ const defaultLandingPageConfig: LandingPageConfig = {
       },
       {
         id: 'landing-feature-3',
-        title: 'Quantum',
+        title: 'Quântico',
         description:
           'Uma perspectiva de reflexão e ação que relaciona as leituras da Lyra às escolhas que você deseja experimentar, respeitando seu contexto e seu ritmo.',
         icon: 'brain',
@@ -182,7 +182,7 @@ const defaultLandingPageConfig: LandingPageConfig = {
         step: '02',
         title: 'Conheça seus mapas',
         description:
-          'Explore as perspectivas do Védico, Lyra DM Samādhi, Quantum e Ocidental.',
+          'Explore as perspectivas do Védico, Lyra DM Samādhi, Quântico e Ocidental.',
         icon: 'heartPulse',
       },
       {
@@ -278,7 +278,7 @@ const defaultLoginPageConfig: LoginPageConfig = {
         id: 'login-highlight-1',
         title: 'Três perspectivas, seu universo',
         description:
-          'Védico, Lyra DM Samādhi, Quantum e Ocidental para ampliar seu olhar.',
+          'Védico, Lyra DM Samādhi, Quântico e Ocidental para ampliar seu olhar.',
         icon: 'sun',
         tone: 'primary',
       },

@@ -88,7 +88,7 @@ describe('base de conhecimento da Lyra', () => {
     expect(TIPOS_DE_MAPA.quantum.simbolico.join(' ')).toMatch(/Desenho Humano/);
   });
 
-  it('Score de Ação segue a fórmula do Mapa Quantum', () => {
+  it('Score de Ação segue a fórmula do Mapa Quântico', () => {
     // corpo 6/8 = 0,75; pressão 1 − 0,4 = 0,6; tempo 20/30 ≈ 0,667:
     // moduladores = 0,3 + 0,18 + 0,2 = 0,68.
     expect(
@@ -163,7 +163,7 @@ describe('leitura do mapa pelo motor da Lyra', () => {
     expect(leitura.percepcoes.length).toBeLessThanOrEqual(5);
   });
 
-  it('Samādhi e Quantum declaram o que não é calculado', () => {
+  it('Samādhi e Quântico declaram o que não é calculado', () => {
     expect(leitura.samadhi.terrestre).toMatch(/Roda de Cura/);
     expect(leitura.samadhi.indisponivel.join(' ')).toMatch(/estágio alquímico/);
     expect(leitura.quantum.indisponivel.join(' ')).toMatch(/Desenho Humano/);
@@ -261,6 +261,10 @@ describe('respostas da Lyra sem IA', () => {
     expect(
       responderComoLyra('o que é o mapa quantum?', contexto)?.texto
     ).toMatch(/Desenho Humano/);
+    // Nome em português (tarefa 238); o nome antigo continua reconhecido.
+    const quantico = responderComoLyra('o que é o mapa quântico?', contexto);
+    expect(quantico?.assunto).toBe('mapa-quantum');
+    expect(quantico?.texto).toMatch(/Mapa Quântico/);
   });
 
   it('fora do domínio, devolve null para o chat seguir', () => {

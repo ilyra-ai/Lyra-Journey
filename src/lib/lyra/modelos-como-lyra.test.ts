@@ -46,7 +46,7 @@ describe('modelos de IA agem como a Lyra (tarefa 56)', () => {
     expect(texto).toContain('Conhecimento da Lyra ligado à pergunta');
     expect(texto).toContain('Prasthana Traya');
     expect(texto).toContain('Mapa Lyra DM Samādhi');
-    expect(texto).toContain('Mapa Quantum');
+    expect(texto).toContain('Mapa Quântico');
     expect(texto).toContain('HABILIDADES, SKILLS E TREINAMENTOS CONFIGURADOS');
     expect(texto).not.toMatch(/undefined|\bnull\b/);
   });

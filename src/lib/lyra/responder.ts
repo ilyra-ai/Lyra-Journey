@@ -224,7 +224,7 @@ function respostaQuantum(texto: string): RespostaDaLyra {
   // Com aderência máxima da ação (HD e Lyra = 1), o SA é o teto possível.
   const teto = Math.round(100 * moduladores);
   const linhas = [
-    'Mapa Quantum: cálculo dos moduladores do momento.',
+    'Mapa Quântico: cálculo dos moduladores do momento.',
     `- Corpo: energia ${energia}/10 → ${corpo.toFixed(2)}`,
     `- Pressão: ${pressao}/10 → ${peso.toFixed(2)}`,
     `- Tempo: ${minutos} min → ${tempo.toFixed(2)}`,
@@ -320,8 +320,12 @@ export function responderComoLyra(
     };
   }
 
-  // 2. Mapa Quantum e Score de Ação.
-  if (/\b(score de acao|mapa quantum|quantum)\b/.test(texto)) {
+  // 2. Mapa Quântico e Score de Ação.
+  if (
+    /\b(score de acao|mapa quantum|mapa quantico|quantum|quantico)\b/.test(
+      texto
+    )
+  ) {
     return respostaQuantum(texto);
   }
 

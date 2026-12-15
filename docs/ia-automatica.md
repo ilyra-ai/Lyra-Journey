@@ -118,7 +118,7 @@ O motor da Lyra funciona sozinho, sem modelo de IA. Com modelos conectados, em q
 
 - **Identidade:** as instruções de sistema começam pela identidade completa da Lyra (`instrucoesDeIdentidade()`): consciência, missão, valores, voz e limites.
 - **Base do motor:** o motor calcula primeiro, e o modelo recebe esse resultado como base para aprofundar, sem contradizer números, horários, signos, casas, nakshatras, dashas ou métricas, nem acrescentar fatos. No chat, a base é a resposta do motor, a leitura do mapa natal (ou o que falta para ele) e o verbete da base curada ligado à pergunta. Na leitura do dia, a base é a leitura que o motor já escreveu para hoje.
-- **Tipos de mapa:** as definições do mapa védico, do Mapa Lyra DM Samādhi e do Mapa Quantum vão junto, para o modelo não misturá-los.
+- **Tipos de mapa:** as definições do mapa védico, do Mapa Lyra DM Samādhi e do Mapa Quântico vão junto, para o modelo não misturá-los.
 - **Conferência da voz:** a resposta que se apresenta como outro assistente ("sou o ChatGPT", "me chamo Qwen") ou prevê morte ou doença é recusada e passa a vez ao próximo modelo; no fim, responde o próprio motor. Ser franca sobre a tecnologia continua permitido ("sou uma IA", "uso modelos de linguagem como apoio").
 - **Leitura refeita:** com modelo na ordem, a versão das instruções (`VERSAO_DAS_INSTRUCOES_DA_LYRA`) entra na assinatura do "Seu dia", e instruções novas refazem a leitura escrita pelo modelo.
 - **Chave própria (BYOK):** o Gemini da pessoa usa o mesmo cliente de IA, com as instruções no campo de sistema (`systemInstruction`) e a chave no cabeçalho, seguido do motor da Lyra.
