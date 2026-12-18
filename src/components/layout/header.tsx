@@ -57,7 +57,10 @@ import { useIsAdmin } from '@/hooks/use-is-admin';
 import { useRotaLiberada } from '@/hooks/use-rota-liberada';
 import { usePerfilDoCabecalho } from '@/hooks/use-perfil-do-cabecalho';
 import { toast } from 'sonner';
-import { organizarNavegacaoLateral } from './sidebar-structure';
+import {
+  ABAS_FINANCEIRAS,
+  organizarNavegacaoLateral,
+} from './sidebar-structure';
 
 const PlansContent = dynamic(
   () =>
@@ -294,7 +297,14 @@ export function Header() {
                   <div className={styles.adminGrid}>
                     {[
                       { titulo: 'Visão geral', itens: administracao.itens },
-                      ...administracao.submenus,
+                      ...administracao.submenus.map((submenu) =>
+                        submenu.id === 'financeiro'
+                          ? {
+                              ...submenu,
+                              itens: [...submenu.itens, ...ABAS_FINANCEIRAS],
+                            }
+                          : submenu
+                      ),
                     ]
                       .filter((grupo) => grupo.itens.length > 0)
                       .map((grupo) => (

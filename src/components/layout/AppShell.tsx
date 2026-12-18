@@ -1,4 +1,5 @@
 'use client';
+import { AreaAdministrativa } from '@/components/admin/AreaAdministrativa';
 import { ApresentacaoOpcional } from '@/components/apresentacao/ApresentacaoOpcional';
 import { EstadoDoDescanso } from '@/components/descanso/EstadoDoDescanso';
 import { GrupoFuncionalGate } from '@/components/plataforma/GrupoFuncionalGate';
@@ -45,6 +46,13 @@ export function AppShell({
   const { config: appConfig } = usePublicSitePageConfig('app');
   const pathname = usePathname();
   const { cardScale, tableScale, buttonScale } = appConfig.sizing;
+  // As páginas `/admin` só montam o shell depois de confirmar o papel.
+  const administracao = pathname === '/admin' || pathname.startsWith('/admin/');
+  const conteudo = (
+    <PlanFeatureGate features={recursosDaRota(pathname)}>
+      {children}
+    </PlanFeatureGate>
+  );
   return (
     <div
       // Escalas do construtor de UI (tarefa 53): cards, tabelas e botões de
@@ -86,13 +94,17 @@ export function AppShell({
               contentClassName
             )}
           >
-            {mostrarApresentacao ? <ApresentacaoOpcional /> : null}
+            {mostrarApresentacao && !administracao ? (
+              <ApresentacaoOpcional />
+            ) : null}
             <GrupoFuncionalGate grupos={['lembretes_descanso']}>
               <EstadoDoDescanso />
             </GrupoFuncionalGate>
-            <PlanFeatureGate features={recursosDaRota(pathname)}>
-              {children}
-            </PlanFeatureGate>
+            {administracao ? (
+              <AreaAdministrativa>{conteudo}</AreaAdministrativa>
+            ) : (
+              conteudo
+            )}
           </div>
         </main>
         {mostrarRodape ? <MadeWithIlyra /> : null}

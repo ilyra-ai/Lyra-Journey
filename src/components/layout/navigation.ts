@@ -34,6 +34,7 @@ import {
   UsersRound,
   Utensils,
   Wind,
+  ToggleRight,
 } from 'lucide-react';
 
 import type { AppPageConfig } from '@/lib/site-page-config/schema';
@@ -340,6 +341,16 @@ export const navigationItems: NavigationDefinition[] = [
     label: 'Saúde dos Dados',
     description: 'Integridade, latência e confiabilidade dos dados.',
     icon: HeartPulse,
+    section: 'Administração',
+    sectionKey: 'admin',
+    adminOnly: true,
+  },
+  {
+    href: '/admin/funcionalidades',
+    label: 'Funcionalidades do app',
+    description:
+      'Ativa ou desativa cada grupo de funções para toda a plataforma, com histórico das alterações.',
+    icon: ToggleRight,
     section: 'Administração',
     sectionKey: 'admin',
     adminOnly: true,

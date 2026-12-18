@@ -3,6 +3,7 @@ import { getDefaultPageConfig } from '@/lib/site-page-config/defaults';
 import { rotaLiberadaNoPlano } from '@/lib/plans/rotas';
 import { getVisibleNavigation } from './navigation';
 import {
+  ABAS_FINANCEIRAS,
   destinoLateralAtivo,
   organizarNavegacaoLateral,
   type SecaoLateral,
@@ -115,5 +116,39 @@ describe('categorias reais da navegação lateral', () => {
     expect(destinoLateralAtivo('/planos', '/plan')).toBe(false);
     expect(destinoLateralAtivo('/dia', '/')).toBe(false);
     expect(destinoLateralAtivo('/', '/')).toBe(true);
+  });
+});
+
+describe('áreas da administração (tarefa 142)', () => {
+  it('organiza todas as páginas do admin nas seis áreas', () => {
+    const config = getDefaultPageConfig('app');
+    const itens = getVisibleNavigation(true, config).filter(
+      (item) => item.adminOnly
+    );
+    const administracao = organizarNavegacaoLateral(itens, config).find(
+      (secao) => secao.id === 'administracao'
+    );
+    expect(administracao?.itens.map((item) => item.href)).toEqual([
+      '/admin/dashboard',
+    ]);
+    expect(administracao?.submenus.map((submenu) => submenu.titulo)).toEqual([
+      'Pessoas',
+      'Financeiro',
+      'Conteúdo e experiência',
+      'Inteligência artificial',
+      'Operação e dados',
+    ]);
+    expect(
+      administracao?.submenus.find((s) => s.id === 'conteudo-experiencia')
+        ?.itens[0].href
+    ).toBe('/admin/funcionalidades');
+  });
+
+  it('aponta a área Financeiro para as abas que existem na visão geral', () => {
+    expect(ABAS_FINANCEIRAS.map((aba) => aba.href)).toEqual([
+      '/admin/dashboard?aba=faturamento',
+      '/admin/dashboard?aba=fiscal',
+      '/admin/dashboard?aba=pagamentos',
+    ]);
   });
 });

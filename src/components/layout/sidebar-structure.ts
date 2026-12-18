@@ -1,9 +1,14 @@
 import {
-  BarChart3,
   CalendarRange,
-  ClipboardList,
+  CreditCard,
+  Database,
   History,
+  Landmark,
+  PenLine,
+  Receipt,
+  Sparkles,
   UsersRound,
+  Wallet,
   Wind,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -102,37 +107,79 @@ const SECOES: DefinicaoDeSecao[] = [
     chave: 'admin',
     rotuloAnterior: 'Administração',
     destinos: ['/admin/dashboard'],
+    // As seis áreas da administração (tarefa 142): a mesma divisão aparece
+    // no menu da engrenagem e no menu lateral dentro de `/admin`.
     submenus: [
       {
-        id: 'pessoas-planos',
-        titulo: 'Pessoas e planos',
+        id: 'pessoas',
+        titulo: 'Pessoas',
         icone: UsersRound,
-        destinos: ['/admin/users', '/admin/plans', '/admin/login-social'],
+        destinos: ['/admin/users', '/admin/login-social'],
       },
       {
-        id: 'conteudo-ia',
-        titulo: 'Conteúdo e IA',
-        icone: ClipboardList,
+        id: 'financeiro',
+        titulo: 'Financeiro',
+        icone: CreditCard,
+        destinos: ['/admin/plans', '/admin/funil'],
+      },
+      {
+        id: 'conteudo-experiencia',
+        titulo: 'Conteúdo e experiência',
+        icone: PenLine,
         destinos: [
+          '/admin/funcionalidades',
           '/admin/content',
           '/admin/publicacao',
-          '/admin/lyra-verbetes',
-          '/admin/exames-medicos',
-          '/admin/ai-config',
         ],
       },
       {
-        id: 'dados-relatorios',
-        titulo: 'Dados e relatórios',
-        icone: BarChart3,
+        id: 'inteligencia-artificial',
+        titulo: 'Inteligência artificial',
+        icone: Sparkles,
         destinos: [
-          '/admin/data-health',
-          '/admin/reports',
-          '/admin/funil',
+          '/admin/ai-config',
+          '/admin/lyra-verbetes',
+          '/admin/exames-medicos',
           '/admin/qualidade',
         ],
       },
+      {
+        id: 'operacao-dados',
+        titulo: 'Operação e dados',
+        icone: Database,
+        destinos: ['/admin/data-health', '/admin/reports'],
+      },
     ],
+  },
+];
+
+/**
+ * Faturamento, fiscal e pagamentos são abas da visão geral (tarefas 101 e
+ * 102). Continuam lá, e a área Financeiro aponta direto para cada aba.
+ */
+export const ABAS_FINANCEIRAS: {
+  href: string;
+  aba: string;
+  label: string;
+  icon: LucideIcon;
+}[] = [
+  {
+    href: '/admin/dashboard?aba=faturamento',
+    aba: 'faturamento',
+    label: 'Faturamento',
+    icon: Receipt,
+  },
+  {
+    href: '/admin/dashboard?aba=fiscal',
+    aba: 'fiscal',
+    label: 'Registros fiscais',
+    icon: Landmark,
+  },
+  {
+    href: '/admin/dashboard?aba=pagamentos',
+    aba: 'pagamentos',
+    label: 'Meios de pagamento',
+    icon: Wallet,
   },
 ];
 
