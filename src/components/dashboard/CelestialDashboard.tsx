@@ -26,6 +26,7 @@ import { PlanUpgradeNotice } from '@/components/subscription/PlanUpgradeNotice';
 import { useAuth } from '@/context/AuthContext';
 import { useProfile } from '@/hooks/use-profile';
 import { useKeyedResource } from '@/hooks/use-keyed-resource';
+import { faseDaLua } from '@/lib/astrology/fase-da-lua';
 import { usePlanFeatureAccess } from '@/hooks/use-plan-feature-access';
 import { buscarJson } from '@/lib/http/transporte';
 import { ouvirMapaAtualizado } from '@/lib/astrology/evento-do-mapa';
@@ -301,7 +302,7 @@ export function CelestialDashboard() {
                   <strong>Lua de hoje</strong>
                   <small>
                     {hoje.dia
-                      ? `${hoje.dia.tithi.nome === 'Purnima' ? 'Cheia' : hoje.dia.tithi.nome === 'Amavasya' ? 'Nova' : hoje.dia.tithi.paksha === 'Shukla Paksha' ? 'Crescente' : 'Minguante'} · em ${hoje.dia.signoDaLua}`
+                      ? `${faseDaLua(hoje.dia.tithi)} · em ${hoje.dia.signoDaLua}`
                       : 'Consultar leitura do dia'}
                   </small>
                 </span>

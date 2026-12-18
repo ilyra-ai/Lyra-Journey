@@ -4,6 +4,7 @@ import { criarUsuario } from '../../../../tests/integration/fixtures';
 import { executeStatement } from '@/lib/mysql/pool';
 import { concluirTurno, iniciarTurno, lerConversa } from '@/lib/chat/servico';
 import { montarProximosDiasDoChat } from '@/lib/chat/proximos-dias';
+import { montarLuaDeHojeDoChat } from '@/lib/chat/lua-de-hoje';
 import type { ParteDoChat } from '@/lib/chat/partes';
 import { excluirConta } from '@/lib/lgpd/conta';
 
@@ -13,7 +14,7 @@ function dias(parte: ParteDoChat | undefined) {
   return parte;
 }
 
-describe('próximos dias no chat com persistência real (tarefa 147.CHAT.03)', () => {
+describe('próximos dias e Lua de hoje com persistência real (tarefa 147.CHAT.03)', () => {
   it('monta os dias do titular, grava, reabre e ignora parte desconhecida', async () => {
     const dono = await criarUsuario('admin');
     await executeStatement(
@@ -69,6 +70,16 @@ describe('próximos dias no chat com persistência real (tarefa 147.CHAT.03)', (
     expect(
       (await lerConversa(dono.id, pedido.conversationId)).turnos[0].partes
     ).toEqual(partes);
+    // A Lua de hoje usa o mesmo primeiro dia do painel.
+    const [lua] = await montarLuaDeHojeDoChat(
+      dono.id,
+      new Date('2026-12-18T15:00:00Z')
+    );
+    if (lua?.tipo !== 'lua-de-hoje') throw new Error('Esperava a Lua de hoje.');
+    expect(lua.dia?.data).toBe('2026-12-18');
+    expect(lua.dia?.signo).toBe(
+      bloco.dias[0].lua?.match(/^Lua em ([^·]+) ·/)?.[1].trim()
+    );
     await excluirConta(dono.id);
   });
 
@@ -84,6 +95,12 @@ describe('próximos dias no chat com persistência real (tarefa 147.CHAT.03)', (
     const bloco = dias((await montarProximosDiasDoChat(sem.id))[0]);
     expect(bloco.indisponivel).toBe('sem-local');
     expect(bloco.dias).toEqual([]);
+    const [lua] = await montarLuaDeHojeDoChat(sem.id);
+    expect(lua).toMatchObject({
+      tipo: 'lua-de-hoje',
+      indisponivel: 'sem-local',
+      dia: null,
+    });
     await excluirConta(sem.id);
   });
 });

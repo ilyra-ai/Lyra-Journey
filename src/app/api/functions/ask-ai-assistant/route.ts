@@ -6,6 +6,7 @@ import {
 import { lerComModelo } from '@/lib/anexos/leitura';
 import { createUIMessageStream, createUIMessageStreamResponse } from 'ai';
 import { montarPainelDoChat } from '@/lib/chat/painel';
+import { montarLuaDeHojeDoChat, pedeLuaDeHoje } from '@/lib/chat/lua-de-hoje';
 import {
   montarProximosDiasDoChat,
   pedeProximosDias,
@@ -580,10 +581,13 @@ export async function POST(request: Request) {
       const partes = [
         ...(painel ? await montarPainelDoChat(session.user.id) : []),
         ...(ponto ? await montarPontoDoChat(session.user.id, ponto) : []),
-        // Próximos dias (tarefa 147.CHAT.03): os dias calculados do titular,
-        // sem passar pelo modelo de IA.
+        // Próximos dias e Lua de hoje (tarefa 147.CHAT.03): os dias
+        // calculados do titular, sem passar pelo modelo de IA.
         ...(pedeProximosDias(query)
           ? await montarProximosDiasDoChat(session.user.id)
+          : []),
+        ...(pedeLuaDeHoje(query)
+          ? await montarLuaDeHojeDoChat(session.user.id)
           : []),
       ];
       let imagem = null;

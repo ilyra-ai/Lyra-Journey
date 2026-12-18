@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { FASES_DA_LUA } from '@/lib/astrology/fase-da-lua';
 
 const numero = z.number().finite().nullable();
 export const diaDoPainelSchema = z
@@ -97,10 +98,56 @@ export const proximosDiasSchema = z
   })
   .strict();
 
+/**
+ * Lua de hoje (tarefa 147.CHAT.03): o mesmo dia do card "Lua de hoje" do
+ * painel, com fase, signo, tithi e nakshatra e até quando cada um vale.
+ */
+const horario = z
+  .object({
+    nome: z.string().min(1).max(40),
+    ate: z.string().min(1).max(40),
+  })
+  .strict();
+export const luaDeHojeSchema = z
+  .object({
+    tipo: z.literal('lua-de-hoje'),
+    versao: z.literal(1),
+    geradoEm: z.iso.datetime(),
+    indisponivel: z.enum(['plano', 'sem-local']).nullable(),
+    dia: z
+      .object({
+        data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        local: z.string().min(1).max(120),
+        fuso: z.string().min(1).max(64),
+        fase: z.enum(FASES_DA_LUA),
+        signo: z.string().min(1).max(40),
+        paksha: z.string().min(1).max(40),
+        tithi: horario,
+        nakshatra: horario,
+        nascerDoSol: z.string().min(1).max(10),
+        porDoSol: z.string().min(1).max(10),
+        pessoal: z
+          .object({
+            casa: z.number().int().min(1).max(12),
+            chandrashtama: z.boolean(),
+            tema: texto(80),
+            sentido: texto(500),
+            conselho: texto(300),
+          })
+          .strict()
+          .nullable(),
+        faltaHora: z.boolean(),
+      })
+      .strict()
+      .nullable(),
+  })
+  .strict();
+
 export const parteDoChatSchema = z.discriminatedUnion('tipo', [
   painelDoChatSchema,
   pontoDoMapaSchema,
   proximosDiasSchema,
+  luaDeHojeSchema,
 ]);
 export const LIMITE_DE_PARTES = 4;
 export const partesDoChatSchema = z
@@ -109,6 +156,7 @@ export const partesDoChatSchema = z
 export type PainelDoChat = z.infer<typeof painelDoChatSchema>;
 export type PontoDoMapaNoChat = z.infer<typeof pontoDoMapaSchema>;
 export type ProximosDiasNoChat = z.infer<typeof proximosDiasSchema>;
+export type LuaDeHojeNoChat = z.infer<typeof luaDeHojeSchema>;
 export type ParteDoChat = z.infer<typeof parteDoChatSchema>;
 
 /**
