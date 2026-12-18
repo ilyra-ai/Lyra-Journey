@@ -62,7 +62,7 @@ function Conteudo({ painel }: { painel: PainelDoChat }) {
           {(Object.keys(campos) as Campo[]).map((chave) => (
             <div
               key={chave}
-              className="min-w-0 rounded-lg border border-border bg-background p-3"
+              className="min-w-0 rounded-2xl bg-foreground/[0.04] p-3"
             >
               <dt className="text-xs text-muted-foreground">
                 {campos[chave].nome}
@@ -119,18 +119,24 @@ function Conteudo({ painel }: { painel: PainelDoChat }) {
               <CartesianGrid
                 strokeDasharray="3 3"
                 vertical={false}
-                stroke="var(--border)"
+                stroke="hsl(var(--border))"
               />
               <XAxis
                 dataKey="data"
                 tickFormatter={dataCurta}
-                tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
+                tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
               />
               <YAxis
                 width={48}
-                tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
+                tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
               />
               <Tooltip
+                contentStyle={{
+                  background: 'hsl(var(--popover))',
+                  border: '1px solid hsl(var(--border))',
+                  borderRadius: 12,
+                  color: 'hsl(var(--popover-foreground))',
+                }}
                 labelFormatter={(valor) => dataCurta(String(valor))}
                 formatter={(valor) => [
                   numero.format(Number(valor)),
@@ -141,9 +147,9 @@ function Conteudo({ painel }: { painel: PainelDoChat }) {
                 dataKey={campo}
                 name={campos[campo].nome}
                 type="linear"
-                stroke="var(--primary)"
+                stroke="hsl(var(--primary))"
                 strokeWidth={2}
-                dot={{ r: 3 }}
+                dot={{ r: 3, fill: 'hsl(var(--primary))' }}
                 connectNulls={false}
                 isAnimationActive={false}
               />
@@ -204,11 +210,11 @@ export function PainelDaConversa({ painel }: { painel: PainelDoChat }) {
   return (
     <section
       aria-label={painel.titulo}
-      className="my-4 min-w-0 max-w-full space-y-4 rounded-xl border border-border bg-card p-3 sm:p-5 [overflow-wrap:anywhere]"
+      className="mt-3 min-w-0 max-w-full space-y-4 rounded-[20px] border border-border/70 bg-foreground/[0.03] p-4 [overflow-wrap:anywhere]"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="font-display text-lg font-semibold">
+          <h3 className="text-base font-semibold text-foreground">
             {painel.titulo}
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -246,8 +252,11 @@ export function PainelDaConversa({ painel }: { painel: PainelDoChat }) {
       <p className="text-xs leading-relaxed text-muted-foreground">
         Fonte: seus registros de métricas. Disposição é um índice calculado pela
         Lyra, não uma medição. Painel gerado em{' '}
-        {new Date(painel.geradoEm).toLocaleString('pt-BR', { timeZone: 'UTC' })}{' '}
-        (UTC); não se atualiza sozinho.
+        {new Date(painel.geradoEm).toLocaleString('pt-BR', {
+          dateStyle: 'short',
+          timeStyle: 'short',
+        })}
+        , no horário deste aparelho; não se atualiza sozinho.
       </p>
       <div className="flex flex-wrap gap-2">
         <BotaoRegistroDoDia variant="outline" />
