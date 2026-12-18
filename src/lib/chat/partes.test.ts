@@ -42,3 +42,58 @@ describe('catálogo fechado de partes do chat (tarefa 180)', () => {
     ).toBe(false);
   });
 });
+
+describe('leitura tolerante das partes (tarefa 147.CHAT.03)', () => {
+  const DIAS = {
+    tipo: 'proximos-dias',
+    versao: 1,
+    geradoEm: '2026-12-18T15:00:00.000Z',
+    fuso: 'America/Sao_Paulo',
+    indisponivel: null,
+    faltaNascimento: false,
+    dias: [
+      {
+        data: '2026-12-18',
+        tema: 'Sampat',
+        lua: 'Lua em Peixes · Shukla Navami · Shukla',
+        sentido: 'Dia de colher.',
+        conselho: 'Agradeça',
+        mapas: [
+          { id: 'vedico', nome: 'Védico', resumo: 'Período de Júpiter.' },
+        ],
+        erro: null,
+      },
+    ],
+  };
+
+  it('aceita o bloco próximos dias e recusa campos e mapas fora do contrato', () => {
+    expect(partesDoChatSchema.parse([DIAS])).toEqual([DIAS]);
+    for (const parte of [
+      { ...DIAS, html: '<b>x</b>' },
+      { ...DIAS, versao: 2 },
+      { ...DIAS, dias: Array.from({ length: 8 }, () => DIAS.dias[0]) },
+      {
+        ...DIAS,
+        dias: [
+          { ...DIAS.dias[0], mapas: [{ id: 'tarot', nome: 'x', resumo: 'y' }] },
+        ],
+      },
+    ])
+      expect(partesDoChatSchema.safeParse([parte]).success).toBe(false);
+  });
+
+  it('descarta só a parte desconhecida e mantém o resto da resposta', () => {
+    const gravado = JSON.stringify([
+      { tipo: 'grafico-3d', versao: 9 },
+      PONTO,
+      { ...DIAS, versao: 2 },
+      DIAS,
+    ]);
+    expect(partesDoBanco(gravado)).toEqual([PONTO, DIAS]);
+    expect(partesDoBanco('{não é json')).toEqual([]);
+    expect(partesDoBanco({ tipo: 'painel' })).toEqual([]);
+    expect(partesDoBanco(Array.from({ length: 9 }, () => PONTO))).toHaveLength(
+      4
+    );
+  });
+});

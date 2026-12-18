@@ -14,6 +14,11 @@ const PontoDoMapaNaConversa = dynamic(() =>
     (modulo) => modulo.PontoDoMapaNaConversa
   )
 );
+const ProximosDiasNaConversa = dynamic(() =>
+  import('./ProximosDiasNaConversa').then(
+    (modulo) => modulo.ProximosDiasNaConversa
+  )
+);
 const PainelDaConversa = dynamic(
   () => import('./PainelDaConversa').then((modulo) => modulo.PainelDaConversa),
   { loading: () => <p role="status">Abrindo seus registros…</p> }
@@ -92,6 +97,8 @@ export function MensagemDaConversa({
       {partes?.map((parte, indice) =>
         parte.tipo === 'painel' ? (
           <PainelDaConversa key={indice} painel={parte} />
+        ) : parte.tipo === 'proximos-dias' ? (
+          <ProximosDiasNaConversa key={indice} parte={parte} />
         ) : (
           <PontoDoMapaNaConversa
             key={indice}

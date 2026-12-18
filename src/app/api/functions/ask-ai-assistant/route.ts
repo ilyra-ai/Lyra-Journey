@@ -6,6 +6,10 @@ import {
 import { lerComModelo } from '@/lib/anexos/leitura';
 import { createUIMessageStream, createUIMessageStreamResponse } from 'ai';
 import { montarPainelDoChat } from '@/lib/chat/painel';
+import {
+  montarProximosDiasDoChat,
+  pedeProximosDias,
+} from '@/lib/chat/proximos-dias';
 import { GRAHAS_DO_CHAT } from '@/lib/chat/partes';
 import { montarPontoDoChat } from '@/lib/chat/ponto-do-mapa';
 import { corteDoHistorico } from '@/lib/plans/historico';
@@ -576,6 +580,11 @@ export async function POST(request: Request) {
       const partes = [
         ...(painel ? await montarPainelDoChat(session.user.id) : []),
         ...(ponto ? await montarPontoDoChat(session.user.id, ponto) : []),
+        // Próximos dias (tarefa 147.CHAT.03): os dias calculados do titular,
+        // sem passar pelo modelo de IA.
+        ...(pedeProximosDias(query)
+          ? await montarProximosDiasDoChat(session.user.id)
+          : []),
       ];
       let imagem = null;
       if (turno) {

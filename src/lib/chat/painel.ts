@@ -46,7 +46,8 @@ export async function montarPainelDoChat(
 /**
  * A leitura de partes antigas também respeita o plano vigente: o painel
  * segue o histórico de métricas e o ponto do mapa (tarefa 180) some se a
- * conta perdeu o recurso de mapas.
+ * conta perdeu o recurso de mapas; os próximos dias (tarefa 147.CHAT.03)
+ * viram o aviso do plano.
  */
 export async function filtrarPaineisDoChat(
   usuario: string,
@@ -54,7 +55,9 @@ export async function filtrarPaineisDoChat(
 ): Promise<ParteDoChat[]> {
   if (!partes.length) return partes;
   const temPainel = partes.some((p) => p.tipo === 'painel');
-  const temPonto = partes.some((p) => p.tipo === 'ponto-do-mapa');
+  const temMapa = partes.some(
+    (p) => p.tipo === 'ponto-do-mapa' || p.tipo === 'proximos-dias'
+  );
   const metricasAtivas =
     temPainel && (await recursoAtivoNaPlataforma('metrics_history_days'));
   const limite = metricasAtivas ? await limiteDeMetricasDaConta(usuario) : 0;
@@ -62,11 +65,25 @@ export async function filtrarPaineisDoChat(
   const comEscores = metricasAtivas
     ? await contaTemRecurso(usuario, 'ai_scores')
     : false;
-  const comMapa = temPonto
+  const comMapa = temMapa
     ? await contaTemRecurso(usuario, 'vedic_insights')
     : false;
   return partes.flatMap((parte): ParteDoChat[] => {
     if (parte.tipo === 'ponto-do-mapa') return comMapa ? [parte] : [];
+    // Sem o recurso de mapas, os dias guardados deixam de aparecer e o
+    // bloco diz que o plano não inclui a leitura (tarefa 147.CHAT.03).
+    if (parte.tipo === 'proximos-dias')
+      return [
+        comMapa
+          ? parte
+          : {
+              ...parte,
+              dias: [],
+              fuso: null,
+              faltaNascimento: false,
+              indisponivel: 'plano',
+            },
+      ];
     if (!metricasAtivas) return [];
     const dias =
       limite === 0

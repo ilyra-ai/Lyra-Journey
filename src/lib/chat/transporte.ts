@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { mensagemDaFalha } from '@/lib/http/transporte';
-import { partesDoChatSchema } from './partes';
+import { partesConhecidas } from './partes';
 import { eventosSse } from './eventos-sse';
 import type { RespostaDoChat } from './tipos';
 
@@ -8,7 +8,9 @@ const resultadoSchema = z.object({
   response: z.string().min(1),
   conversationId: z.uuid().optional(),
   turnId: z.uuid().optional(),
-  partes: partesDoChatSchema.optional(),
+  // Tolerante: uma parte nova que este navegador não conhece some sozinha
+  // em vez de derrubar a resposta inteira (tarefa 147.CHAT.03).
+  partes: z.unknown().transform(partesConhecidas).optional(),
   imagem: z
     .object({
       turnoId: z.uuid(),
