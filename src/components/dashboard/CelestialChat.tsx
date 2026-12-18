@@ -27,6 +27,7 @@ import {
 import identidade from '@/components/public/CelestialIdentity.module.css';
 import { SimboloILyra } from '@/components/marca/ilyra/SimboloILyra';
 import { cn } from '@/lib/utils';
+import { MensagemDaConversa } from '@/components/chat/MensagemDaConversa';
 import styles from './CelestialDashboard.module.css';
 
 const ChatCompleto = dynamic(
@@ -79,6 +80,10 @@ export function CelestialChat({ nome }: { nome?: string | null }) {
     if (elemento.parentElement) observador.observe(elemento.parentElement);
     return () => observador.disconnect();
   }, [texto, ampliado]);
+  const chaveDoEnvio = privacyMode ? '' : (chave ?? '');
+  const ocupada = conversa.enviando || conversa.carregando;
+  const perguntar = (pergunta: string) =>
+    void conversa.enviar(pergunta, chaveDoEnvio);
   const sugerir = (pergunta: string) => {
     setTexto(pergunta);
     campo.current?.focus();
@@ -219,14 +224,42 @@ export function CelestialChat({ nome }: { nome?: string | null }) {
             aria-live="polite"
           >
             {conversa.turnos.map((turno) => (
-              <article key={turno.id}>
-                <p>
-                  <strong>Você:</strong> {turno.pergunta}
-                </p>
+              <article key={turno.id} aria-label="Pergunta e resposta">
+                <MensagemDaConversa
+                  densidade="compacto"
+                  texto={turno.pergunta}
+                  daPessoa
+                  aoPerguntar={perguntar}
+                  ocupada={ocupada}
+                />
                 {turno.resposta ? (
-                  <p>
-                    <strong>Lyra:</strong> {turno.resposta}
-                  </p>
+                  <MensagemDaConversa
+                    densidade="compacto"
+                    texto={turno.resposta}
+                    daPessoa={false}
+                    emFluxo={turno.estado === 'processando'}
+                    incompleta={turno.estado === 'erro'}
+                    favorita={turno.favorita}
+                    partes={turno.partes}
+                    imagem={turno.imagem}
+                    aoPerguntar={perguntar}
+                    ocupada={ocupada}
+                    aoFavoritar={
+                      salvar && turno.estado === 'concluido'
+                        ? (valor) => conversa.definirFavorita(turno.id, valor)
+                        : undefined
+                    }
+                    aoRefazer={
+                      ocupada
+                        ? undefined
+                        : () =>
+                            void conversa.enviar(
+                              turno.pergunta,
+                              chaveDoEnvio,
+                              turno
+                            )
+                    }
+                  />
                 ) : null}
               </article>
             ))}
@@ -236,11 +269,9 @@ export function CelestialChat({ nome }: { nome?: string | null }) {
             onSubmit={(evento) => {
               evento.preventDefault();
               if (!texto.trim() || conversa.enviando) return;
-              void conversa
-                .enviar(texto, privacyMode ? '' : (chave ?? ''))
-                .then((sucesso) => {
-                  if (sucesso) setTexto('');
-                });
+              void conversa.enviar(texto, chaveDoEnvio).then((sucesso) => {
+                if (sucesso) setTexto('');
+              });
             }}
           >
             <button

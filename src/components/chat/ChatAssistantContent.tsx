@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { interromperLeituraDoChat } from '@/lib/voz/controlador';
 import { AnexosDaConversa, type ControleDosAnexos } from './AnexosDaConversa';
 import { PlanFeatureGate } from '@/components/subscription/PlanFeatureGate';
-import { ImagemDaConversa } from './ImagemDaConversa';
 import type { ImagemDoTurno } from '@/lib/chat/tipos';
 
 import React, {
@@ -57,8 +56,7 @@ import { usePublicSitePageConfig } from '@/hooks/use-public-site-page-config';
 import { usePrivacyMode } from '@/hooks/use-privacy-mode';
 import { useLocalStorageValue } from '@/hooks/use-local-storage-value';
 import { scaleRem } from '@/lib/site-page-config/runtime';
-import { ChatBubble } from './ChatBubble';
-import dynamic from 'next/dynamic';
+import { MensagemDaConversa } from './MensagemDaConversa';
 import type { ParteDoChat } from '@/lib/chat/partes';
 import { ChatInput } from './ChatInput';
 import { TypingIndicator } from './TypingIndicator';
@@ -70,16 +68,6 @@ import {
   ControleDeTreinamento,
   useTreinamentoDoChat,
 } from './TreinamentoDoChat';
-
-const PontoDoMapaNaConversa = dynamic(() =>
-  import('./PontoDoMapaNaConversa').then(
-    (modulo) => modulo.PontoDoMapaNaConversa
-  )
-);
-const PainelDaConversa = dynamic(
-  () => import('./PainelDaConversa').then((modulo) => modulo.PainelDaConversa),
-  { loading: () => <p role="status">Abrindo seus registros…</p> }
-);
 
 /**
  * Chat com a Lyra: uma coluna que aproveita a área disponível do app, no
@@ -724,12 +712,17 @@ export function ChatAssistantContent({
                 tabIndex={msg.turnoId === mensagemId ? -1 : undefined}
                 className="animate-in fade-in-50 slide-in-from-bottom-2 motion-reduce:animate-none focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-ring"
               >
-                <ChatBubble
-                  message={msg.text}
-                  isUser={msg.sender === 'user'}
+                <MensagemDaConversa
+                  densidade="completo"
+                  texto={msg.text}
+                  daPessoa={msg.sender === 'user'}
                   emFluxo={msg.emFluxo}
                   incompleta={msg.incompleta}
                   favorita={msg.favorita}
+                  partes={msg.partes}
+                  imagem={msg.imagem}
+                  aoPerguntar={(texto) => void handleSendMessage(texto)}
+                  ocupada={isTyping || historico.carregando}
                   aoFavoritar={
                     salvarHistorico &&
                     msg.sender === 'ai' &&
@@ -740,7 +733,7 @@ export function ChatAssistantContent({
                           historico.definirFavorita(msg.turnoId!, valor)
                       : undefined
                   }
-                  onRegenerate={
+                  aoRefazer={
                     msg.sender === 'ai' &&
                     index > 0 &&
                     !isTyping &&
@@ -748,55 +741,33 @@ export function ChatAssistantContent({
                       ? () => void handleRegenerate(msg.turnoId)
                       : undefined
                   }
-                />
-                {treino.ativo &&
-                msg.sender === 'ai' &&
-                msg.turnoId &&
-                !msg.emFluxo &&
-                !msg.incompleta ? (
-                  <AvaliacaoDaResposta turnoId={msg.turnoId} treino={treino} />
-                ) : null}
-                {msg.anexos?.length ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="mt-2"
-                    disabled={isTyping}
-                    onClick={() => {
-                      setAnexos(msg.anexos ?? []);
-                      setConsentimentoAnexos(false);
-                    }}
-                  >
-                    Selecionar os {msg.anexos.length} anexos deste envio
-                  </Button>
-                ) : null}
-                {msg.incompleta && (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Resposta incompleta. Tente novamente para concluir.
-                  </p>
-                )}
-                {msg.partes?.map((parte, indice) =>
-                  parte.tipo === 'painel' ? (
-                    <PainelDaConversa key={indice} painel={parte} />
-                  ) : (
-                    <PontoDoMapaNaConversa
-                      key={indice}
-                      ponto={parte}
-                      aoPerguntar={(texto) => void handleSendMessage(texto)}
-                      desabilitado={isTyping || historico.carregando}
+                >
+                  {treino.ativo &&
+                  msg.sender === 'ai' &&
+                  msg.turnoId &&
+                  !msg.emFluxo &&
+                  !msg.incompleta ? (
+                    <AvaliacaoDaResposta
+                      turnoId={msg.turnoId}
+                      treino={treino}
                     />
-                  )
-                )}
-                {msg.imagem ? (
-                  <PlanFeatureGate features={['chat_images']} ocultar>
-                    {' '}
-                    <ImagemDaConversa
-                      key={`${msg.imagem.turnoId}:${msg.imagem.estado}`}
-                      imagem={msg.imagem}
-                    />
-                  </PlanFeatureGate>
-                ) : null}
+                  ) : null}
+                  {msg.anexos?.length ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="mt-2 self-start"
+                      disabled={isTyping}
+                      onClick={() => {
+                        setAnexos(msg.anexos ?? []);
+                        setConsentimentoAnexos(false);
+                      }}
+                    >
+                      Selecionar os {msg.anexos.length} anexos deste envio
+                    </Button>
+                  ) : null}
+                </MensagemDaConversa>
               </div>
             ))}
 

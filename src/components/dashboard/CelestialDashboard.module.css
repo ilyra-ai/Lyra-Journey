@@ -294,17 +294,22 @@
   width: 17px;
   height: 17px;
 }
+/* Mensagens do chat do painel (tarefa 147.CHAT.01): o mesmo núcleo do
+   /chat. As quebras de linha ficam com o Markdown e o balão da pergunta. */
 .chatMessages {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: 20px;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overflow-wrap: anywhere;
-  white-space: pre-wrap;
 }
-.chatMessages article + article {
-  border-top: 1px solid hsl(var(--border) / 0.4);
-  padding-top: 12px;
-  margin-top: 12px;
+.chatMessages article {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 .chatExpanded {
   position: fixed;
