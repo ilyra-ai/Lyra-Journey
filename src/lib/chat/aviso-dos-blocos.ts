@@ -19,6 +19,14 @@ function descrever(parte: ParteDoChat): string {
         : parte.indisponivel === 'sem-local'
           ? '"Seus próximos 7 dias": pede a cidade no perfil para calcular os dias.'
           : `"Seus próximos 7 dias": uma aba por dia, de ${curta(parte.dias[0].data)} a ${curta(parte.dias.at(-1)!.data)}, com tema, Lua e os três mapas de cada dia.`;
+    case 'periodo-atual':
+      return parte.mahadasha
+        ? `"Seu período atual": Mahadasha de ${parte.mahadasha.nome}, subperíodo de ${parte.antardasha?.nome ?? 'não calculado'}${parte.mahadasha.inicio ? ', com as datas de início e fim' : ', sem datas porque a hora de nascimento não foi informada com exatidão'}.`
+        : parte.indisponivel === 'plano'
+          ? '"Seu período atual": avisa que o plano atual não inclui essa leitura.'
+          : parte.possiveis.length
+            ? `"Seu período atual": sem a hora de nascimento, o período não é único; os possíveis são ${parte.possiveis.join(' ou ')}.`
+            : '"Seu período atual": pede os dados de nascimento no perfil.';
     case 'lua-de-hoje':
       return parte.dia
         ? `"Lua de hoje": Lua ${parte.dia.fase.toLowerCase()} em ${parte.dia.signo}, tithi ${parte.dia.tithi.nome}, nakshatra ${parte.dia.nakshatra.nome}, em ${curta(parte.dia.data)}.`

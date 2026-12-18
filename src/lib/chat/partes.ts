@@ -143,11 +143,39 @@ export const luaDeHojeSchema = z
   })
   .strict();
 
+/**
+ * Seu período atual (tarefa 147.CHAT.03): o dasha do card do painel.
+ * Datas só com a hora informada; com hora estimada ou desconhecida o motor
+ * não as mostra, e o bloco também não.
+ */
+const iso = z.iso.datetime().nullable();
+const periodo = z
+  .object({ nome: z.string().min(1).max(40), inicio: iso, fim: iso })
+  .strict();
+export const periodoAtualSchema = z
+  .object({
+    tipo: z.literal('periodo-atual'),
+    versao: z.literal(1),
+    geradoEm: z.iso.datetime(),
+    indisponivel: z.enum(['plano', 'sem-nascimento']).nullable(),
+    fuso: texto(64),
+    precisaoDaHora: z
+      .enum(['informada', 'estimada', 'desconhecida'])
+      .nullable(),
+    mahadasha: periodo.nullable(),
+    antardasha: periodo.nullable(),
+    proxima: periodo.nullable(),
+    possiveis: z.array(z.string().min(1).max(40)).max(9),
+    leitura: texto(1500),
+  })
+  .strict();
+
 export const parteDoChatSchema = z.discriminatedUnion('tipo', [
   painelDoChatSchema,
   pontoDoMapaSchema,
   proximosDiasSchema,
   luaDeHojeSchema,
+  periodoAtualSchema,
 ]);
 export const LIMITE_DE_PARTES = 4;
 export const partesDoChatSchema = z
@@ -157,6 +185,7 @@ export type PainelDoChat = z.infer<typeof painelDoChatSchema>;
 export type PontoDoMapaNoChat = z.infer<typeof pontoDoMapaSchema>;
 export type ProximosDiasNoChat = z.infer<typeof proximosDiasSchema>;
 export type LuaDeHojeNoChat = z.infer<typeof luaDeHojeSchema>;
+export type PeriodoAtualNoChat = z.infer<typeof periodoAtualSchema>;
 export type ParteDoChat = z.infer<typeof parteDoChatSchema>;
 
 /**

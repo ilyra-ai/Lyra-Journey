@@ -7,6 +7,10 @@ import { lerComModelo } from '@/lib/anexos/leitura';
 import { createUIMessageStream, createUIMessageStreamResponse } from 'ai';
 import { montarPainelDoChat } from '@/lib/chat/painel';
 import { avisoDosBlocos } from '@/lib/chat/aviso-dos-blocos';
+import {
+  montarPeriodoAtualDoChat,
+  pedePeriodoAtual,
+} from '@/lib/chat/periodo-atual';
 import { montarLuaDeHojeDoChat, pedeLuaDeHoje } from '@/lib/chat/lua-de-hoje';
 import {
   montarProximosDiasDoChat,
@@ -426,7 +430,7 @@ export async function POST(request: Request) {
       // responde o próprio motor.
       // Blocos montados antes do modelo (tarefa 147.CHAT.03): ele precisa
       // saber o que o app mostra abaixo do texto para não contradizer.
-      // Próximos dias e Lua de hoje são os dias calculados do titular.
+      // Próximos dias, Lua de hoje e período atual vêm do painel do titular.
       const partes = [
         ...(painel ? await montarPainelDoChat(session.user.id) : []),
         ...(ponto ? await montarPontoDoChat(session.user.id, ponto) : []),
@@ -435,6 +439,9 @@ export async function POST(request: Request) {
           : []),
         ...(pedeLuaDeHoje(query)
           ? await montarLuaDeHojeDoChat(session.user.id)
+          : []),
+        ...(pedePeriodoAtual(query)
+          ? await montarPeriodoAtualDoChat(session.user.id)
           : []),
       ];
       const blocos = avisoDosBlocos(partes);

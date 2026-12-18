@@ -46,8 +46,8 @@ export async function montarPainelDoChat(
 /**
  * A leitura de partes antigas também respeita o plano vigente: o painel
  * segue o histórico de métricas e o ponto do mapa (tarefa 180) some se a
- * conta perdeu o recurso de mapas; os próximos dias e a Lua de hoje
- * (tarefa 147.CHAT.03) viram o aviso do plano.
+ * conta perdeu o recurso de mapas; os próximos dias, a Lua de hoje e o
+ * período atual (tarefa 147.CHAT.03) viram o aviso do plano.
  */
 export async function filtrarPaineisDoChat(
   usuario: string,
@@ -59,7 +59,8 @@ export async function filtrarPaineisDoChat(
     (p) =>
       p.tipo === 'ponto-do-mapa' ||
       p.tipo === 'proximos-dias' ||
-      p.tipo === 'lua-de-hoje'
+      p.tipo === 'lua-de-hoje' ||
+      p.tipo === 'periodo-atual'
   );
   const metricasAtivas =
     temPainel && (await recursoAtivoNaPlataforma('metrics_history_days'));
@@ -75,6 +76,22 @@ export async function filtrarPaineisDoChat(
     if (parte.tipo === 'ponto-do-mapa') return comMapa ? [parte] : [];
     // Sem o recurso de mapas, os dias guardados deixam de aparecer e o
     // bloco diz que o plano não inclui a leitura (tarefa 147.CHAT.03).
+    if (parte.tipo === 'periodo-atual')
+      return [
+        comMapa
+          ? parte
+          : {
+              ...parte,
+              indisponivel: 'plano',
+              fuso: null,
+              precisaoDaHora: null,
+              mahadasha: null,
+              antardasha: null,
+              proxima: null,
+              possiveis: [],
+              leitura: null,
+            },
+      ];
     if (parte.tipo === 'lua-de-hoje')
       return [comMapa ? parte : { ...parte, dia: null, indisponivel: 'plano' }];
     if (parte.tipo === 'proximos-dias')

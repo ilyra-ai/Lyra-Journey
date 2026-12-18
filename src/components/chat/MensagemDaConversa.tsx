@@ -14,6 +14,11 @@ const PontoDoMapaNaConversa = dynamic(() =>
     (modulo) => modulo.PontoDoMapaNaConversa
   )
 );
+const PeriodoAtualNaConversa = dynamic(() =>
+  import('./PeriodoAtualNaConversa').then(
+    (modulo) => modulo.PeriodoAtualNaConversa
+  )
+);
 const LuaDeHojeNaConversa = dynamic(() =>
   import('./LuaDeHojeNaConversa').then((modulo) => modulo.LuaDeHojeNaConversa)
 );
@@ -104,6 +109,8 @@ export function MensagemDaConversa({
           <ProximosDiasNaConversa key={indice} parte={parte} />
         ) : parte.tipo === 'lua-de-hoje' ? (
           <LuaDeHojeNaConversa key={indice} parte={parte} />
+        ) : parte.tipo === 'periodo-atual' ? (
+          <PeriodoAtualNaConversa key={indice} parte={parte} />
         ) : (
           <PontoDoMapaNaConversa
             key={indice}

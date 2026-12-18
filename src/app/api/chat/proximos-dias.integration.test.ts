@@ -5,6 +5,7 @@ import { executeStatement } from '@/lib/mysql/pool';
 import { concluirTurno, iniciarTurno, lerConversa } from '@/lib/chat/servico';
 import { montarProximosDiasDoChat } from '@/lib/chat/proximos-dias';
 import { montarLuaDeHojeDoChat } from '@/lib/chat/lua-de-hoje';
+import { montarPeriodoAtualDoChat } from '@/lib/chat/periodo-atual';
 import type { ParteDoChat } from '@/lib/chat/partes';
 import { excluirConta } from '@/lib/lgpd/conta';
 
@@ -80,6 +81,15 @@ describe('próximos dias e Lua de hoje com persistência real (tarefa 147.CHAT.0
     expect(lua.dia?.signo).toBe(
       bloco.dias[0].lua?.match(/^Lua em ([^·]+) ·/)?.[1].trim()
     );
+    // O período atual vem do mesmo mapa gravado do titular.
+    const [periodo] = await montarPeriodoAtualDoChat(
+      dono.id,
+      new Date('2026-12-18T15:00:00Z')
+    );
+    if (periodo?.tipo !== 'periodo-atual')
+      throw new Error('Esperava o período atual.');
+    expect(periodo.indisponivel).toBeNull();
+    expect(periodo.mahadasha?.inicio).toMatch(/^\d{4}-/);
     await excluirConta(dono.id);
   });
 
