@@ -29,6 +29,8 @@ export function useConversaLyra(
   const ocupado = useRef(false);
   const montado = useRef(false);
   const [recarregar, setRecarregar] = useState(0);
+  // A conversa pedida não existe mais ou não é desta conta (404).
+  const [indisponivel, setIndisponivel] = useState(false);
 
   useEffect(() => {
     montado.current = true;
@@ -53,12 +55,17 @@ export function useConversaLyra(
       if (resultado.ok) {
         const pagina = resultado.corpo as PaginaDaConversa;
         setTurnos(pagina.turnos);
+        setIndisponivel(false);
         setAntes(pagina.antes);
         setDepois(pagina.depois ?? null);
         setErro(
           pagina.turnos.findLast((turno) => turno.estado === 'erro')?.erro ??
             null
         );
+      } else if (resultado.status === 404) {
+        conversa.current = null;
+        setTurnos([]);
+        setIndisponivel(true);
       } else setErro(resultado.falha.message);
       setCarregando(false);
     });
@@ -235,7 +242,20 @@ export function useConversaLyra(
     setDepois(null);
     alvo.current = null;
     setErro(null);
+    setIndisponivel(false);
     aoAbrir?.(null);
+  };
+
+  /** Troca para outra conversa sem remontar quem usa o hook. */
+  const abrir = (id: string) => {
+    if (ocupado.current) return;
+    cancelamento.current?.abort();
+    conversa.current = id;
+    alvo.current = null;
+    setErro(null);
+    setIndisponivel(false);
+    setCarregando(true);
+    setRecarregar((valor) => valor + 1);
   };
 
   return {
@@ -245,6 +265,8 @@ export function useConversaLyra(
     },
     conversaAtual: () => conversa.current,
     turnos,
+    indisponivel,
+    abrir,
     carregando,
     enviando,
     erro,

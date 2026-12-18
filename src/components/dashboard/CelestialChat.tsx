@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -10,8 +10,15 @@ import {
   Paperclip,
   Send,
   Sparkles,
+  SquarePen,
   X,
 } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import {
+  entregarRascunho,
+  guardarConversaAtiva,
+  lerConversaAtiva,
+} from '@/lib/chat/conversa-ativa';
 import { usePlanFeatureAccess } from '@/hooks/use-plan-feature-access';
 import { useConversaLyra } from '@/hooks/use-conversa-lyra';
 import { usePrivacyMode } from '@/hooks/use-privacy-mode';
@@ -49,6 +56,22 @@ const ChatCompleto = dynamic(
  * privacidade e histórico do chat.
  */
 export function CelestialChat({ nome }: { nome?: string | null }) {
+  const { session } = useAuth();
+  const usuario = session?.user.id ?? null;
+  // A chave recria o chat ao trocar de conta: nada da conversa de uma conta
+  // passa para a outra (tarefa 147.CHAT.02).
+  return (
+    <ChatDoPainel key={usuario ?? 'sem-conta'} nome={nome} usuario={usuario} />
+  );
+}
+
+function ChatDoPainel({
+  nome,
+  usuario,
+}: {
+  nome?: string | null;
+  usuario: string | null;
+}) {
   const { enabled, loading, subscription } =
     usePlanFeatureAccess('ai_chat_messages');
   const salvar = isPlanFeatureEnabled(subscription, 'chat_history');
@@ -61,7 +84,23 @@ export function CelestialChat({ nome }: { nome?: string | null }) {
     ? `Oi, ${nome.trim()}. Como posso te ajudar hoje?`
     : 'Oi! Como posso te ajudar hoje?';
   const campo = useRef<HTMLTextAreaElement>(null);
-  const conversa = useConversaLyra(null, undefined, salvar);
+  // Conversa ativa desta aba (tarefa 147.CHAT.02): a mesma no painel, na
+  // janela de anexos e no /chat, e retomada ao recarregar a página.
+  const [ativa, setAtiva] = useState(() =>
+    usuario ? lerConversaAtiva(usuario) : null
+  );
+  const enviouNaJanela = useRef(false);
+  const lembrar = (id: string | null) => {
+    setAtiva(id);
+    if (usuario) guardarConversaAtiva(usuario, id);
+  };
+  const conversa = useConversaLyra(ativa, lembrar, salvar);
+  const conversaAtiva = conversa.indisponivel ? null : ativa;
+  useEffect(() => {
+    // Apagada em outra aba ou já não é desta conta: a próxima mensagem
+    // começa outra conversa.
+    if (conversa.indisponivel && usuario) guardarConversaAtiva(usuario, null);
+  }, [conversa.indisponivel, usuario]);
   useLayoutEffect(() => {
     const elemento = campo.current;
     if (!elemento) return;
@@ -93,14 +132,49 @@ export function CelestialChat({ nome }: { nome?: string | null }) {
       <div className={styles.chatHeading}>
         <DialogTitle>Converse com a Lyra</DialogTitle>
         <span className={styles.chatAcoes}>
-          <Link
-            href="/chat"
-            className={styles.expandChat}
-            aria-label="Abrir a conversa em tela cheia"
-            title="Abrir a conversa em tela cheia"
-          >
-            <Maximize2 aria-hidden="true" />
-          </Link>
+          {conversa.turnos.length > 0 ? (
+            <button
+              type="button"
+              className={styles.expandChat}
+              onClick={() => {
+                conversa.novaConversa();
+                campo.current?.focus();
+              }}
+              disabled={ocupada}
+              aria-label="Começar uma nova conversa"
+              title="Começar uma nova conversa"
+            >
+              <SquarePen aria-hidden="true" />
+            </button>
+          ) : null}
+          {conversa.enviando ? (
+            // Sair agora interromperia a resposta que está chegando.
+            <button
+              type="button"
+              className={styles.expandChat}
+              disabled
+              aria-label="Abrir a conversa em tela cheia (espere a Lyra terminar de responder)"
+              title="Espere a Lyra terminar de responder"
+            >
+              <Maximize2 aria-hidden="true" />
+            </button>
+          ) : (
+            <Link
+              href={
+                salvar && conversaAtiva
+                  ? `/chat?conversa=${encodeURIComponent(conversaAtiva)}`
+                  : '/chat'
+              }
+              className={styles.expandChat}
+              onClick={() => {
+                if (usuario) entregarRascunho(usuario, texto);
+              }}
+              aria-label="Abrir a conversa em tela cheia"
+              title="Abrir a conversa em tela cheia"
+            >
+              <Maximize2 aria-hidden="true" />
+            </Link>
+          )}
           <button
             type="button"
             className={styles.expandChat}
@@ -125,6 +199,12 @@ export function CelestialChat({ nome }: { nome?: string | null }) {
         <>
           {conversa.turnos.length === 0 ? (
             <p className={styles.chatSaudacao}>{saudacao}</p>
+          ) : null}
+          {conversa.indisponivel ? (
+            <p role="status" className={styles.chatAviso}>
+              A conversa anterior não está mais disponível. A sua próxima
+              mensagem começa uma nova.
+            </p>
           ) : null}
           <div className={styles.chatShortcuts}>
             <button
@@ -322,14 +402,39 @@ export function CelestialChat({ nome }: { nome?: string | null }) {
           ) : null}
         </>
       )}
-      <Dialog open={anexosAberto} onOpenChange={setAnexosAberto}>
+      <Dialog
+        open={anexosAberto}
+        onOpenChange={(aberto) => {
+          setAnexosAberto(aberto);
+          if (aberto) {
+            enviouNaJanela.current = false;
+            return;
+          }
+          // O que foi enviado na janela entra na conversa do painel, e o
+          // rascunho que foi junto não fica repetido no campo.
+          if (enviouNaJanela.current) {
+            setTexto('');
+            const id = usuario ? lerConversaAtiva(usuario) : null;
+            if (id) conversa.abrir(id);
+          }
+        }}
+      >
         <DialogContent className={cn(identidade.theme, styles.dialog)}>
           <DialogTitle>Converse com a Lyra</DialogTitle>
           <DialogDescription>
             Use Anexos na conversa para selecionar arquivos e autorizar a
             leitura.
           </DialogDescription>
-          <ChatCompleto salvarHistorico={salvar} />
+          <ChatCompleto
+            salvarHistorico={salvar}
+            conversaId={salvar ? conversaAtiva : null}
+            rascunho={texto || null}
+            aoAbrirConversa={(id) => {
+              if (!id) return;
+              enviouNaJanela.current = true;
+              lembrar(id);
+            }}
+          />
         </DialogContent>
       </Dialog>
     </>

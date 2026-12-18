@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { ConversasDoChat } from '@/components/chat/ConversasDoChat';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AppShell } from '@/components/layout/AppShell';
@@ -13,6 +13,11 @@ import { useAccountSubscription } from '@/hooks/use-account-subscription';
 import { PlanUpgradeNotice } from '@/components/subscription/PlanUpgradeNotice';
 import { perguntaDaBusca, pontoDaBusca } from '@/lib/astrology/ponto-do-mapa';
 import { PLANO_DE_BASE } from '@/types/subscription';
+import {
+  descartarRascunho,
+  guardarConversaAtiva,
+  lerRascunho,
+} from '@/lib/chat/conversa-ativa';
 
 function ConversaSelecionada() {
   const { session } = useAuth();
@@ -25,7 +30,21 @@ function ConversaSelecionada() {
   // Pergunta vinda de um ponto do mapa (tarefa 187): só o texto da pergunta
   // e o identificador do planeta, nunca dados de nascimento.
   const ponto = pontoDaBusca(busca.get('ponto'));
-  const rascunho = ponto ? perguntaDaBusca(busca.get('pergunta')) : null;
+  const usuario = session?.user.id ?? null;
+  // Rascunho trazido do chat do painel ao ampliar (tarefa 147.CHAT.02).
+  const [rascunhoDoPainel] = useState(() =>
+    usuario ? lerRascunho(usuario) : null
+  );
+  useEffect(() => {
+    if (usuario) descartarRascunho(usuario);
+  }, [usuario]);
+  const rascunho = ponto
+    ? perguntaDaBusca(busca.get('pergunta'))
+    : rascunhoDoPainel;
+  // A conversa aberta aqui é a mesma que o painel retoma.
+  const lembrar = (conversa: string | null) => {
+    if (usuario && salvarHistorico) guardarConversaAtiva(usuario, conversa);
+  };
   const [gavetaAberta, setGavetaAberta] = useState(false);
   if (loading) return <p role="status">Carregando conversa…</p>;
   // Histórico dentro do próprio chat (tarefas 231 a 233): coluna no desktop
@@ -33,12 +52,14 @@ function ConversaSelecionada() {
   // URL, e a chave do chat recria a conversa certa.
   const abrir = (conversa: string) => {
     setGavetaAberta(false);
+    lembrar(conversa);
     router.push(`/chat?conversa=${encodeURIComponent(conversa)}`, {
       scroll: false,
     });
   };
   const nova = () => {
     setGavetaAberta(false);
+    lembrar(null);
     router.push('/chat', { scroll: false });
   };
   return (
@@ -66,6 +87,7 @@ function ConversaSelecionada() {
       gavetaAberta={gavetaAberta}
       aoMudarGaveta={setGavetaAberta}
       aoAbrirConversa={(conversa) => {
+        lembrar(conversa);
         if (conversa !== id || mensagem)
           router.replace(
             conversa

@@ -1220,3 +1220,12 @@
 .chatFlutuante .composer button {
   border-radius: 999px;
 }
+
+/* Aviso de conversa que não existe mais (tarefa 147.CHAT.02). */
+.chatAviso {
+  border-radius: 14px;
+  background: hsl(var(--foreground) / 0.06);
+  padding: 10px 14px;
+  font-size: 0.875rem;
+  color: hsl(var(--muted-foreground));
+}

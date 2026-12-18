@@ -632,6 +632,17 @@ export function ChatAssistantContent({
             Carregando conversa…
           </p>
         ) : null}
+        {historico.indisponivel ? (
+          // Conversa apagada ou de outra conta (tarefa 147.CHAT.02): a
+          // próxima mensagem começa uma conversa nova.
+          <p
+            role="status"
+            className="mx-auto mb-4 max-w-[760px] rounded-2xl bg-foreground/[0.05] px-4 py-3 text-sm text-muted-foreground"
+          >
+            Essa conversa não está mais disponível. A sua próxima mensagem
+            começa uma conversa nova.
+          </p>
+        ) : null}
         {historico.erro ? (
           <Alert variant="destructive" className="mb-4">
             <AlertDescription>{historico.erro}</AlertDescription>
