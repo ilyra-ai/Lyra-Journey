@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { SplashScreen } from '@/components/SplashScreen';
 import { useIsAdmin } from '@/hooks/use-is-admin';
 import { AdminDashboardContent } from '@/components/admin/AdminDashboardContent';
+import { PedeSuaAtencao } from '@/components/admin/PedeSuaAtencao';
 
 export default function AdminDashboardPage() {
   const { session } = useAuth();
@@ -26,6 +27,7 @@ export default function AdminDashboardPage() {
         title="Visão geral"
         description="O que mudou na plataforma e o que pede a sua atenção."
       />
+      <PedeSuaAtencao />
       <AdminDashboardContent />
     </AppShell>
   );
