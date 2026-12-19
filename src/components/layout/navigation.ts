@@ -60,7 +60,7 @@ type NavigationDefinition = NavigationItem & {
 export const navigationItems: NavigationDefinition[] = [
   {
     href: '/chat',
-    label: 'Lyra AI',
+    label: 'Lyra',
     description:
       'Converse com a Lyra sobre o seu dia, o seu sono e o seu mapa.',
     icon: BrainCircuit,
@@ -469,9 +469,9 @@ function getSectionLabel(
   }[sectionKey];
 }
 
-/** Atualiza o nome padrão antigo sem substituir escolhas do construtor. */
+/** Atualiza os nomes padrão antigos sem substituir escolhas do construtor. */
 export function rotuloDaLyra(rotulo: string): string {
-  return /^chat (?:ia|ai)$/iu.test(rotulo.trim()) ? 'Lyra AI' : rotulo;
+  return /^(?:chat (?:ia|ai)|lyra ai)$/iu.test(rotulo.trim()) ? 'Lyra' : rotulo;
 }
 
 function buildConfiguredNavigation(appConfig?: AppPageConfig) {

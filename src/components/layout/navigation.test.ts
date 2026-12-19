@@ -78,12 +78,13 @@ describe('navegação com configuração salva', () => {
       (destino) => destino.href === '/chat'
     );
     expect(item).toMatchObject({
-      label: 'Lyra AI',
+      label: 'Lyra',
       href: '/chat',
       shortcut: 'G C',
     });
-    expect(getPageMeta('/chat', config).title).toBe('Lyra AI');
-    expect(rotuloDaLyra(' Chat AI ')).toBe('Lyra AI');
+    expect(getPageMeta('/chat', config).title).toBe('Lyra');
+    expect(rotuloDaLyra(' Chat AI ')).toBe('Lyra');
+    expect(rotuloDaLyra('Lyra AI')).toBe('Lyra');
     expect(
       getVisibleNavigation(false, config, (href) => href !== '/chat')
     ).not.toContainEqual(item);
@@ -98,14 +99,14 @@ describe('navegação com configuração salva', () => {
   it('mantém o nome personalizado do construtor e o padrão novo', () => {
     const config = getDefaultPageConfig('app');
     const chat = config.sidebar.items.find((item) => item.href === '/chat')!;
-    expect(chat.label).toBe('Lyra AI');
-    expect(config.header.assistantLabel).toBe('Lyra AI');
+    expect(chat.label).toBe('Lyra');
+    expect(config.header.assistantLabel).toBe('Lyra');
     chat.label = 'Minha companhia';
     expect(getPageMeta('/chat', config).title).toBe('Minha companhia');
     expect(rotuloDaLyra('Minha companhia')).toBe('Minha companhia');
   });
 
-  it('a configuração padrão começa por Lyra AI, Painel, Meu dia e Sua semana', () => {
+  it('a configuração padrão começa por Lyra, Painel, Meu dia e Sua semana', () => {
     const config: AppPageConfig = getDefaultPageConfig('app');
     expect(config.sidebar.items.map((i) => i.href).slice(0, 6)).toEqual(
       INICIO_DA_NAVEGACAO
@@ -134,7 +135,7 @@ describe('navegação com configuração salva', () => {
       'Respiração'
     );
   });
-  it('fixa Lyra AI antes do Painel em configurações antigas sem reordenar os demais', () => {
+  it('fixa Lyra antes do Painel em configurações antigas sem reordenar os demais', () => {
     const config = getDefaultPageConfig('app');
     const chat = config.sidebar.items.find((item) => item.href === '/chat')!;
     config.sidebar.items = [

@@ -352,7 +352,7 @@ const defaultAppPageConfig: AppPageConfig = {
     items: [
       {
         href: '/chat',
-        label: 'Lyra AI',
+        label: 'Lyra',
         description:
           'Converse com a Lyra sobre o seu dia, o seu sono e o seu mapa.',
         visible: true,
@@ -478,7 +478,7 @@ const defaultAppPageConfig: AppPageConfig = {
   header: {
     commandPlaceholder: 'Buscar páginas e ações',
     commandShortcutLabel: 'Ctrl K',
-    assistantLabel: 'Lyra AI',
+    assistantLabel: 'Lyra',
     profileMenuLabel: 'Meu perfil',
   },
   dashboard: {

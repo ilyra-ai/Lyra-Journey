@@ -100,7 +100,7 @@ export function Header() {
     );
     return item ? [item] : [];
   });
-  // Depois de "Lyra AI" (ou de "Hoje", se o construtor esconder a Lyra).
+  // Depois de "Lyra" (ou de "Hoje", se o construtor esconder a Lyra).
   const posicaoDosMapas = Math.max(
     principais.findIndex((item) => item.href === '/chat'),
     principais.findIndex((item) => item.href === '/'),
@@ -246,7 +246,7 @@ export function Header() {
                 >
                   {rotuloPrincipal(item.href, item.label)}
                 </Link>
-                {/* Mapas e Parentesco logo depois de Hoje e Lyra AI
+                {/* Mapas e Parentesco logo depois de Hoje e Lyra
                     (tarefa 239); os dois abrem partes do painel. */}
                 {indice === posicaoDosMapas ? (
                   <>

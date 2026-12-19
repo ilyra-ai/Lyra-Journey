@@ -69,7 +69,7 @@ function Memoria({ estado }: { estado: Relato['memoria'] }) {
       <span className="text-xs text-muted-foreground">
         Memória desligada.{' '}
         <Link href="/chat" className="font-medium text-primary underline">
-          Ativar em Lyra AI → Memória
+          Ativar em Lyra → Memória
         </Link>
       </span>
     );

@@ -40,7 +40,7 @@ export const conteudoDoPasso: Record<
   conversa: {
     titulo: 'Converse com a Lyra no seu ritmo',
     texto:
-      'Em Lyra AI, escreva no campo de mensagem e escolha Enviar. Conte só o que quiser. A resposta depende do modelo conectado e dos limites do plano; um modelo indisponível deve ser informado, sem inventar resposta. Você pode voltar à ajuda a qualquer momento.',
+      'Em Lyra, escreva no campo de mensagem e escolha Enviar. Conte só o que quiser. A resposta depende do modelo conectado e dos limites do plano; um modelo indisponível deve ser informado, sem inventar resposta. Você pode voltar à ajuda a qualquer momento.',
     acao: 'Abrir conversa com a Lyra',
     href: '/chat',
   },
