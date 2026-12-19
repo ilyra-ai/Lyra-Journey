@@ -194,9 +194,15 @@
   gap: 6px;
 }
 
+.quantosPedem {
+  display: none;
+}
+
 .detalhe {
   position: relative;
   display: flex;
+  /* Nunca encolhe: com vários cartões, é o conjunto que rola. */
+  flex-shrink: 0;
   flex-direction: column;
   gap: 10px;
   overflow: hidden;
@@ -355,6 +361,7 @@
   .constelacao {
     width: 100%;
     height: clamp(110px, 14vh, 230px);
+    flex-shrink: 0;
     aspect-ratio: auto;
     margin-top: 0;
   }
@@ -370,6 +377,13 @@
     z-index: 1;
     margin-top: -22px;
     justify-content: flex-end;
+  }
+  /* Avisa quantos são, porque os de baixo só aparecem rolando. */
+  .quantosPedem {
+    display: block;
+    margin-right: auto;
+    color: var(--atrito);
+    font-size: 0.82rem;
   }
   .legenda {
     display: none;
@@ -402,6 +416,13 @@
   .peso button {
     min-height: 30px;
     padding-block: 2px;
+  }
+}
+/* Em telas baixas o tema fica só na leitura completa: assim a pergunta
+   "Pesa para você hoje?" cabe inteira e o próximo cartão já aparece. */
+@media (min-width: 1024px) and (min-height: 820px) and (max-height: 999px) {
+  .detalhe .resumo {
+    display: none;
   }
 }
 @media (min-width: 1024px) and (min-height: 1000px) {

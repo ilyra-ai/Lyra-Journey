@@ -84,3 +84,25 @@ export function vinculoInicial(
 ): LeituraDoVinculo | null {
   return vinculos.find((item) => item.tom === 'atrito') ?? vinculos[0] ?? null;
 }
+
+/**
+ * Cartões do painel (tarefa 278): primeiro a pessoa em foco e, em seguida,
+ * todas as outras que pedem atenção, das duas famílias, começando pela que
+ * está na tela. Antes só a primeira aparecia.
+ */
+export function vinculosEmDestaque(
+  vinculos: readonly LeituraDoVinculo[],
+  familia: Familia,
+  escolhido: IdDoVinculo | null
+): LeituraDoVinculo[] {
+  const daFamilia = vinculosDaFamilia(vinculos, familia);
+  const foco =
+    daFamilia.find((item) => item.id === escolhido) ??
+    vinculoInicial(daFamilia);
+  const outraFamilia = familia === 'origem' ? 'sua' : 'origem';
+  const outros = [
+    ...daFamilia,
+    ...vinculosDaFamilia(vinculos, outraFamilia),
+  ].filter((item) => item.tom === 'atrito' && item.id !== foco?.id);
+  return foco ? [foco, ...outros] : outros;
+}

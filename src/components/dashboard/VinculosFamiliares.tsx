@@ -61,7 +61,7 @@ import {
   ROTULOS_DAS_FAMILIAS,
   type Familia,
   pontosDaConstelacao,
-  vinculoInicial,
+  vinculosEmDestaque,
   vinculosDaFamilia,
 } from './constelacao-dos-vinculos';
 import identidade from '@/components/public/CelestialIdentity.module.css';
@@ -533,13 +533,13 @@ export function VinculosFamiliares({
   }
 
   const daFamilia = vinculosDaFamilia(dados.vinculos, familia);
-  const selecionado =
-    daFamilia.find((item) => item.id === escolhido) ??
-    vinculoInicial(daFamilia);
+  const emDestaque = vinculosEmDestaque(dados.vinculos, familia, escolhido);
+  const selecionado = daFamilia.find((item) => item.id === emDestaque[0]?.id);
+  const pedemAtencao = dados.vinculos.filter((v) => v.tom === 'atrito').length;
   const pontos = pontosDaConstelacao(daFamilia.length);
-  const respostaDoSelecionado =
-    plano && plano !== 'indisponivel' && selecionado
-      ? (plano.vinculosRespondidos[selecionado.id] as Peso | undefined)
+  const respostaDe = (id: IdDoVinculo) =>
+    plano && plano !== 'indisponivel'
+      ? (plano.vinculosRespondidos[id] as Peso | undefined)
       : undefined;
 
   async function responder(id: IdDoVinculo, peso: Peso) {
@@ -667,6 +667,9 @@ export function VinculosFamiliares({
             </li>
           ))}
         </ul>
+        {pedemAtencao > 1 ? (
+          <p className={estilo.quantosPedem}>{pedemAtencao} pedem atenção</p>
+        ) : null}
         <button
           type="button"
           className={estilo.verTodos}
@@ -677,54 +680,58 @@ export function VinculosFamiliares({
         </button>
       </div>
 
-      {selecionado ? (
-        <div
-          className={cn(estilo.detalhe, estilo[`tom-${selecionado.tom}`])}
-          aria-live="polite"
-        >
-          <div className={estilo.detalheTopo}>
-            <Avatar vinculo={selecionado} pequeno />
-            <div className={estilo.detalheNome}>
-              <h3>{selecionado.nome}</h3>
-              <span className={estilo.palavra}>
-                {JEITO_DO_VINCULO[selecionado.id].palavra}
-              </span>
-              <SeloDoTom tom={selecionado.tom} />
+      {emDestaque.length ? (
+        emDestaque.map((vinculo) => (
+          <div
+            key={vinculo.id}
+            className={cn(estilo.detalhe, estilo[`tom-${vinculo.tom}`])}
+            data-vinculo={vinculo.id}
+          >
+            <div className={estilo.detalheTopo}>
+              <Avatar vinculo={vinculo} pequeno />
+              <div className={estilo.detalheNome}>
+                <h3>{vinculo.nome}</h3>
+                <span className={estilo.palavra}>
+                  {JEITO_DO_VINCULO[vinculo.id].palavra}
+                </span>
+                <SeloDoTom tom={vinculo.tom} />
+              </div>
+              <button
+                type="button"
+                className={estilo.leituraCompleta}
+                onClick={() => abrirVinculo(vinculo)}
+              >
+                Ver leitura completa
+                <span className="sr-only"> de {vinculo.nome}</span>
+                <ArrowRight aria-hidden="true" />
+              </button>
             </div>
-            <button
-              type="button"
-              className={estilo.leituraCompleta}
-              onClick={() => abrirVinculo(selecionado)}
-            >
-              Ver leitura completa
-              <ArrowRight aria-hidden="true" />
-            </button>
+            <p className={cn(estilo.resumo, 'line-clamp-2')}>
+              Fala de {vinculo.tema}.
+            </p>
+            <Contagem vinculo={vinculo} />
+            {plano === 'indisponivel' ? null : (
+              <div
+                className={estilo.peso}
+                role="group"
+                aria-label={`${vinculo.nome}: este vínculo pesa para você hoje?`}
+              >
+                <span aria-hidden="true">Pesa para você hoje?</span>
+                {PESO.map((opcao) => (
+                  <button
+                    key={opcao.valor}
+                    type="button"
+                    aria-pressed={respostaDe(vinculo.id) === opcao.valor}
+                    disabled={salvando || !plano}
+                    onClick={() => void responder(vinculo.id, opcao.valor)}
+                  >
+                    {opcao.rotulo}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-          <p className={cn(estilo.resumo, 'line-clamp-2')}>
-            Fala de {selecionado.tema}.
-          </p>
-          <Contagem vinculo={selecionado} />
-          {plano === 'indisponivel' ? null : (
-            <div
-              className={estilo.peso}
-              role="group"
-              aria-label="Este vínculo pesa para você hoje?"
-            >
-              <span aria-hidden="true">Pesa para você hoje?</span>
-              {PESO.map((opcao) => (
-                <button
-                  key={opcao.valor}
-                  type="button"
-                  aria-pressed={respostaDoSelecionado === opcao.valor}
-                  disabled={salvando || !plano}
-                  onClick={() => void responder(selecionado.id, opcao.valor)}
-                >
-                  {opcao.rotulo}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+        ))
       ) : (
         <p className={estilo.dica}>
           O seu mapa não trouxe leitura para esta família.

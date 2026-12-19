@@ -11,6 +11,7 @@ import {
   FAMILIAS,
   pontosDaConstelacao,
   vinculoInicial,
+  vinculosEmDestaque,
   vinculosDaFamilia,
 } from './constelacao-dos-vinculos';
 
@@ -50,6 +51,38 @@ describe('constelação dos vínculos (tarefa 240)', () => {
       'pai',
     ]);
     expect(vinculosDaFamilia(lidos, 'sua')).toEqual([]);
+  });
+
+  it('mostra todos os que pedem atenção, das duas famílias (tarefa 278)', () => {
+    const lidos = [
+      vinculo('filhos', 'atrito'),
+      vinculo('conjuge', 'apoio'),
+      vinculo('avos-paternos', 'atrito'),
+      vinculo('pai', 'equilibrio'),
+      vinculo('mae', 'atrito'),
+    ];
+    const ids = (...args: Parameters<typeof vinculosEmDestaque>) =>
+      vinculosEmDestaque(...args).map((v) => v.id);
+    expect(ids(lidos, 'origem', null)).toEqual([
+      'mae',
+      'avos-paternos',
+      'filhos',
+    ]);
+    // Quem a pessoa tocou vem primeiro, sem repetir nem esconder os outros.
+    expect(ids(lidos, 'origem', 'pai')).toEqual([
+      'pai',
+      'mae',
+      'avos-paternos',
+      'filhos',
+    ]);
+    expect(ids(lidos, 'origem', 'avos-paternos')).toEqual([
+      'avos-paternos',
+      'mae',
+      'filhos',
+    ]);
+    expect(ids(lidos, 'sua', null)).toEqual(['filhos', 'mae', 'avos-paternos']);
+    expect(ids([vinculo('mae', 'apoio')], 'origem', null)).toEqual(['mae']);
+    expect(ids([], 'origem', null)).toEqual([]);
   });
 
   it('começa pelo vínculo que pede atenção', () => {
