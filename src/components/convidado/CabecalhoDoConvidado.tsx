@@ -3,9 +3,9 @@
 import { Fragment } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Lock } from 'lucide-react';
 
 import navegacao from '@/components/layout/CelestialNavigation.module.css';
+import { CadeadoDoMenu } from '@/components/layout/ItemBloqueado';
 import { MenuDoParentesco } from '@/components/layout/MenuDoParentesco';
 import { MenuDosMapas } from '@/components/layout/MenuDosMapas';
 import { MobileSidebar } from '@/components/layout/MobileSidebar';
@@ -68,11 +68,7 @@ export function CabecalhoDoConvidado() {
                   className={navegacao.primaryLink}
                 >
                   {item.label}
-                  <Lock
-                    className="ml-1.5 size-3.5 opacity-70"
-                    aria-hidden="true"
-                  />
-                  <span className="sr-only">(bloqueado: abre os planos)</span>
+                  <CadeadoDoMenu />
                 </Link>
               )}
               {item.href === '/chat' ? (

@@ -3,6 +3,7 @@ import { tropicalDoTitular } from '@/lib/astrology/tropical-do-perfil';
 import { respostaDeErro } from '@/lib/http/api';
 import { HttpError } from '@/lib/http-error';
 import { requireServerSession } from '@/lib/mysql/server-auth';
+import { requireFeatureEnabled } from '@/lib/plans/service';
 
 export const runtime = 'nodejs';
 
@@ -10,6 +11,7 @@ export const runtime = 'nodejs';
 export async function GET(request: Request) {
   try {
     const session = await requireServerSession();
+    await requireFeatureEnabled(session, 'vedic_insights');
     const parametro = new URL(request.url).searchParams.get('ocorrencia');
     if (
       parametro !== null &&

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { NextResponse } from 'next/server';
-import { requireServerSession } from '@/lib/mysql/server-auth';
+import { requireAppSession } from '@/lib/plans/sessao-do-app';
 import { lerJson, respostaDeErro } from '@/lib/http/api';
 import { acaoSchema, percepcaoSchema } from '@/lib/foco/esquema';
 import { agirNoFoco, perceberFoco, excluirFoco } from '@/lib/foco/servico';
@@ -14,7 +14,7 @@ export async function POST(r: Request, c: Contexto) {
   try {
     return NextResponse.json(
       await agirNoFoco(
-        await requireServerSession(),
+        await requireAppSession(),
         await id(c),
         await lerJson(r, acaoSchema)
       ),
@@ -28,7 +28,7 @@ export async function PUT(r: Request, c: Contexto) {
   try {
     return NextResponse.json(
       await perceberFoco(
-        await requireServerSession(),
+        await requireAppSession(),
         await id(c),
         await lerJson(r, percepcaoSchema)
       ),
@@ -40,7 +40,7 @@ export async function PUT(r: Request, c: Contexto) {
 }
 export async function DELETE(r: Request, c: Contexto) {
   try {
-    const s = await requireServerSession(),
+    const s = await requireAppSession(),
       v = await lerJson(
         r,
         z.object({ versao: z.number().int().positive() }).strict()

@@ -18,6 +18,8 @@ interface Props {
   /** Nome e data digitados, só na memória da janela (tarefa 188). */
   visitante: DadosDaLeitura;
   destinoDaAssinatura: string;
+  /** Quem já tem conta não precisa levar os dados ao cadastro (282). */
+  comConta?: boolean;
   classeDoBotaoPrincipal: string;
   aoRefazer: () => void;
 }
@@ -52,6 +54,7 @@ export function ResultadoGratuito({
   descoberta,
   visitante,
   destinoDaAssinatura,
+  comConta = false,
   classeDoBotaoPrincipal,
   aoRefazer,
 }: Props) {
@@ -247,34 +250,38 @@ export function ResultadoGratuito({
 
       <CompartilharDescoberta signo={gratuita.signo} />
 
-      <div className="grid gap-2 rounded-lg border border-border p-3">
-        <p className="font-medium">Quer guardar esta leitura e aprofundar?</p>
-        <label className="flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={levar}
-            onChange={(e) => setLevar(e.target.checked)}
-            className="mt-1 size-4 accent-primary"
-          />
-          <span>
-            Levar meu nome e minha data de nascimento para o cadastro. Eles
-            ficam só nesta janela até eu criar a conta e somem se eu fechar ou
-            recarregar a página.
-          </span>
-        </label>
-        <button
-          type="button"
-          disabled={!levar}
-          onClick={guardarNaConta}
-          className="inline-flex min-h-11 w-fit items-center rounded-md border border-border px-4 disabled:opacity-60"
-        >
-          Criar conta e guardar a leitura
-        </button>
-      </div>
+      {comConta ? null : (
+        <div className="grid gap-2 rounded-lg border border-border p-3">
+          <p className="font-medium">Quer guardar esta leitura e aprofundar?</p>
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={levar}
+              onChange={(e) => setLevar(e.target.checked)}
+              className="mt-1 size-4 accent-primary"
+            />
+            <span>
+              Levar meu nome e minha data de nascimento para o cadastro. Eles
+              ficam só nesta janela até eu criar a conta e somem se eu fechar ou
+              recarregar a página.
+            </span>
+          </label>
+          <button
+            type="button"
+            disabled={!levar}
+            onClick={guardarNaConta}
+            className="inline-flex min-h-11 w-fit items-center rounded-md border border-border px-4 disabled:opacity-60"
+          >
+            Criar conta e guardar a leitura
+          </button>
+        </div>
+      )}
 
       <p className="text-sm text-muted-foreground">
         Interpretação simbólica para reflexão, sem diagnóstico nem previsão.
-        Seus dados não foram gravados.
+        {comConta
+          ? 'Esta leitura não foi gravada.'
+          : 'Seus dados não foram gravados.'}
       </p>
       <div className="flex flex-wrap gap-3">
         <Link

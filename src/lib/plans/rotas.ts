@@ -24,6 +24,9 @@ export const RECURSOS_DA_ROTA: Readonly<
   '/futuros': ['vedic_insights'],
   '/conexoes': ['vedic_insights'],
   '/semana': ['weekly_review', 'vedic_insights'],
+  // Sem recurso próprio na matriz: abrem junto com o app (tarefa 282).
+  '/foco': ['dashboard_access'],
+  '/descanso': ['dashboard_access'],
   '/respiracao': ['guided_breathing'],
   '/meditacoes': ['guided_breathing'],
   '/lembretes': ['personal_notifications'],

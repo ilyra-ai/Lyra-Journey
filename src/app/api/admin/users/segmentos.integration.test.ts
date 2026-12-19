@@ -26,8 +26,8 @@ const query = () => consultaUsuariosSchema.parse({ filters: {} });
 it('combina filtros e mantém contagem/paginação consistentes, sem ampliar marcador removido', async () => {
   const admin = await criarUsuario('admin');
   const prefix = `Filtro-${randomUUID().slice(0, 8)}`;
-  const a = await criarUsuario('patient', prefix + ' A'),
-    b = await criarUsuario('patient', prefix + ' B'),
+  const a = await criarUsuario('patient', prefix + ' A', null),
+    b = await criarUsuario('patient', prefix + ' B', null),
     c = await criarUsuario('admin', prefix + ' C');
   await ensureUserSubscription(a.id, 'free');
   await ensureUserSubscription(b.id, 'meta');

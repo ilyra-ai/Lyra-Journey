@@ -54,7 +54,10 @@ import {
   getPageMeta,
   getVisibleNavigation,
   groupNavigation,
+  navegacaoDoConvidado,
 } from './navigation';
+import { CadeadoDoMenu, ItemBloqueado } from './ItemBloqueado';
+import { useAppBloqueado } from '@/hooks/use-app-bloqueado';
 import { useIsAdmin } from '@/hooks/use-is-admin';
 import { useRotaLiberada } from '@/hooks/use-rota-liberada';
 import { usePerfilDoCabecalho } from '@/hooks/use-perfil-do-cabecalho';
@@ -87,6 +90,12 @@ export function Header() {
 
   const pageMeta = getPageMeta(pathname, appConfig);
   const itens = getVisibleNavigation(isAdmin, appConfig, rotaLiberada);
+  // Perfil Free (tarefa 282): os mesmos menus, com cadeado, como o convidado.
+  const bloqueado = useAppBloqueado();
+  const itensDoMenu = bloqueado ? navegacaoDoConvidado(appConfig) : itens;
+  const destinoBloqueado = bloqueado ? '/planos' : undefined;
+  const fechado = (href: string) =>
+    bloqueado && href !== '/' && !rotaLiberada(href);
   const rotasPrincipais = [
     '/',
     '/chat',
@@ -96,7 +105,7 @@ export function Header() {
     '/planos',
   ];
   const principais = rotasPrincipais.flatMap((href) => {
-    const item = itens.find(
+    const item = itensDoMenu.find(
       (candidato) => candidato.href === href && href !== '/planos'
     );
     return item ? [item] : [];
@@ -108,7 +117,7 @@ export function Header() {
     0
   );
   const complementares = groupNavigation(
-    itens.filter(
+    itensDoMenu.filter(
       (item) =>
         !item.adminOnly &&
         !rotasPrincipais.includes(item.href) &&
@@ -241,18 +250,19 @@ export function Header() {
             {principais.map((item, indice) => (
               <React.Fragment key={item.href}>
                 <Link
-                  href={item.href}
+                  href={fechado(item.href) ? '/planos' : item.href}
                   aria-current={pathname === item.href ? 'page' : undefined}
                   className={styles.primaryLink}
                 >
                   {rotuloPrincipal(item.href, item.label)}
+                  {fechado(item.href) ? <CadeadoDoMenu /> : null}
                 </Link>
                 {/* Mapas e Parentesco logo depois de Hoje e Lyra
                     (tarefa 239); os dois abrem partes do painel. */}
                 {indice === posicaoDosMapas ? (
                   <>
-                    <MenuDosMapas />
-                    <MenuDoParentesco />
+                    <MenuDosMapas destinoBloqueado={destinoBloqueado} />
+                    <MenuDoParentesco destinoBloqueado={destinoBloqueado} />
                   </>
                 ) : null}
               </React.Fragment>
@@ -267,7 +277,11 @@ export function Header() {
             </button>
           </nav>
           <div className={styles.actions}>
-            <MobileSidebar aoAbrirPlanos={() => setPlanosAberto(true)} />
+            <MobileSidebar
+              aoAbrirPlanos={() => setPlanosAberto(true)}
+              destinoBloqueado={destinoBloqueado}
+              hrefDoPainel="/"
+            />
             <ThemeToggleButton className={styles.iconButton} />
             <PlanFeatureGate features={['personal_notifications']} ocultar>
               <NotificationsMenu iconScale={appConfig.sizing.iconScale} />
@@ -399,13 +413,14 @@ export function Header() {
                     {items.map((item) => (
                       <DropdownMenuItem key={item.href} asChild>
                         <Link
-                          href={item.href}
+                          href={fechado(item.href) ? '/planos' : item.href}
                           aria-current={
                             pathname === item.href ? 'page' : undefined
                           }
                         >
                           <item.icon aria-hidden="true" />
                           {item.label}
+                          {fechado(item.href) ? <ItemBloqueado /> : null}
                         </Link>
                       </DropdownMenuItem>
                     ))}

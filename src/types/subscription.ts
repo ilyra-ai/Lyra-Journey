@@ -5,14 +5,14 @@ export type PlanKey = (typeof PLAN_KEYS)[number];
 
 /**
  * Plano de base: o que a pessoa tem sem pagar (cadastro, criação pelo
- * administrador, fim de uma assinatura paga). Desde a tarefa 225 o app tem
- * só dois planos, Care e Administrador; Free e Meta ficam inativos, mantidos
- * no tipo para o histórico de assinaturas.
+ * administrador, fim de uma assinatura paga). Desde a tarefa 282 é o Free,
+ * com o mesmo acesso do modo convidado; quem já estava no Lyra Journey
+ * (`care`) continua nele. O Meta segue inativo, só para o histórico.
  */
-export const PLANO_DE_BASE = 'care' satisfies PlanKey;
+export const PLANO_DE_BASE = 'free' satisfies PlanKey;
 
-/** Planos comerciais em uso (tarefa 225); Free e Meta ficam só no histórico. */
-export const PLANOS_COMERCIAIS_ATIVOS = [PLANO_DE_BASE] as const;
+/** Planos comerciais em uso (tarefa 282); o Meta fica só no histórico. */
+export const PLANOS_COMERCIAIS_ATIVOS = [PLANO_DE_BASE, 'care'] as const;
 
 export const PLAN_FEATURE_KEYS = [
   'dashboard_access',

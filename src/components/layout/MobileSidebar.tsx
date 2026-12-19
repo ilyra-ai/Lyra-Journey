@@ -43,10 +43,13 @@ import { usePublicSitePageConfig } from '@/hooks/use-public-site-page-config';
 export function MobileSidebar({
   aoAbrirPlanos,
   destinoBloqueado,
+  hrefDoPainel = ROTA_DO_CONVIDADO,
 }: {
   aoAbrirPlanos: () => void;
   /** Com ele, tudo aparece com cadeado e leva aos planos (tarefa 269). */
   destinoBloqueado?: string;
+  /** Onde fica o Painel de quem vê os itens com cadeado. */
+  hrefDoPainel?: string;
 }) {
   const isAdmin = useIsAdmin();
   const { config: appConfig } = usePublicSitePageConfig('app');
@@ -60,11 +63,11 @@ export function MobileSidebar({
     ).filter((item) => !item.adminOnly && item.href !== '/planos')
   );
 
-  // O Painel é a única página aberta ao convidado.
+  // O Painel é a única página aberta ao convidado e ao perfil Free.
   const fechado = (href: string) => Boolean(destinoBloqueado) && href !== '/';
   const destinoDoItem = (href: string) => {
     if (!destinoBloqueado) return href;
-    return fechado(href) ? destinoBloqueado : ROTA_DO_CONVIDADO;
+    return fechado(href) ? destinoBloqueado : hrefDoPainel;
   };
 
   return (

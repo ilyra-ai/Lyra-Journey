@@ -13,3 +13,13 @@ export function ItemBloqueado() {
     </>
   );
 }
+
+/** O mesmo cadeado, menor, para os itens do menu principal. */
+export function CadeadoDoMenu() {
+  return (
+    <>
+      <Lock className="ml-1.5 size-3.5 opacity-70" aria-hidden="true" />
+      <span className="sr-only">(bloqueado: abre os planos)</span>
+    </>
+  );
+}

@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { runSelectQuery, runUpdateQuery } from '@/lib/mysql/data-api';
 import { queryRows } from '@/lib/mysql/pool';
 import { exportarDadosDoTitular } from '@/lib/lgpd/conta';
-import { criarUsuario } from '../../../tests/integration/fixtures';
+import {
+  criarUsuario,
+  mudarPlanoNoTeste,
+} from '../../../tests/integration/fixtures';
 import { chamar } from '../../../tests/integration/http';
 import { POST as cadastrar } from './auth/register/route';
 import { POST as conversar } from './functions/ask-ai-assistant/route';
@@ -29,6 +32,8 @@ describe('CRUD real do apelido e uso no Motor Lyra', () => {
       'SELECT id FROM users WHERE email = ?',
       [email]
     );
+    // O chat, usado no fim do teste, não faz parte do Free (tarefa 282).
+    await mudarPlanoNoTeste(id, 'care');
     const pessoa = await criarUsuario('patient', 'Bruno');
     const consultar = () =>
       queryRows<{ nickname: string | null }>(

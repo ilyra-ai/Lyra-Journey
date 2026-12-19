@@ -5,6 +5,7 @@ import { Loader2, Sparkles } from 'lucide-react';
 
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ResultadoGratuito } from '@/components/landing/ResultadoGratuito';
+import type { DadosDaLeitura } from '@/lib/descoberta/levar-ao-cadastro';
 import type { DescobertaDoVisitante } from '@/lib/descoberta/visitante';
 
 import { CADASTRO } from './destinos';
@@ -27,10 +28,15 @@ function hojeLocal() {
  * POST e nunca são gravados (nada de localStorage, cookie ou URL). Sair da
  * página ou refazer a leitura apaga tudo.
  */
-export function LeituraDoConvidado() {
+export function LeituraDoConvidado({
+  conta,
+}: {
+  /** Nome e data do perfil de quem já tem conta (tarefa 282). */
+  conta?: DadosDaLeitura;
+} = {}) {
   const id = useId();
-  const [nome, setNome] = useState('');
-  const [data, setData] = useState('');
+  const [nome, setNome] = useState(conta?.nome ?? '');
+  const [data, setData] = useState(conta?.dataDeNascimento ?? '');
   const [estado, setEstado] = useState<Estado>({
     fase: 'formulario',
     erro: null,
@@ -78,7 +84,8 @@ export function LeituraDoConvidado() {
       <ResultadoGratuito
         descoberta={estado.descoberta}
         visitante={{ nome, dataDeNascimento: data }}
-        destinoDaAssinatura={CADASTRO}
+        destinoDaAssinatura={conta ? '/planos' : CADASTRO}
+        comConta={Boolean(conta)}
         classeDoBotaoPrincipal={buttonVariants({ size: 'lg' })}
         aoRefazer={refazer}
       />
@@ -119,8 +126,9 @@ export function LeituraDoConvidado() {
         />
       </div>
       <p className="text-sm text-muted-foreground">
-        Para quem tem 13 anos ou mais. Seu nome e sua data servem só para esta
-        leitura e não são gravados.
+        {conta
+          ? 'Usamos o nome e a data do seu perfil só para esta leitura.'
+          : 'Para quem tem 13 anos ou mais. Seu nome e sua data servem só para esta leitura e não são gravados.'}
       </p>
       {estado.fase === 'formulario' && estado.erro ? (
         <p role="alert" className="text-sm text-destructive">

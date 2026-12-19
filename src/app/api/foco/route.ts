@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireServerSession } from '@/lib/mysql/server-auth';
+import { requireAppSession } from '@/lib/plans/sessao-do-app';
 import { lerJson, respostaDeErro } from '@/lib/http/api';
 import { inicioSchema } from '@/lib/foco/esquema';
 import { lerCentralDeFoco, iniciarFoco } from '@/lib/foco/servico';
@@ -9,7 +9,7 @@ export async function GET(r: Request) {
   try {
     return NextResponse.json(
       await lerCentralDeFoco(
-        await requireServerSession(),
+        await requireAppSession(),
         new URL(r.url).searchParams.get('antes')
       ),
       { headers }
@@ -22,7 +22,7 @@ export async function POST(r: Request) {
   try {
     return NextResponse.json(
       await iniciarFoco(
-        await requireServerSession(),
+        await requireAppSession(),
         await lerJson(r, inicioSchema)
       ),
       { headers }

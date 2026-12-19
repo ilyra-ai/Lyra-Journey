@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
 import { executeStatement, queryRows } from '@/lib/mysql/pool';
+import { ensureUserSubscription } from '@/lib/plans/service';
 import type { AppSession } from '@/types/app-session';
+import type { PlanKey } from '@/types/subscription';
 
 export interface UsuarioDeTeste {
   id: string;
@@ -14,10 +16,15 @@ export interface UsuarioDeTeste {
  * Cria uma conta real (users + profiles) no banco de teste e devolve a sessão
  * equivalente à que o login emitiria. O hash não corresponde a nenhuma senha:
  * os testes de integração usam a sessão diretamente.
+ *
+ * O plano é o Lyra Journey, porque a maioria dos testes exercita o app
+ * aberto. Com `null`, a conta fica sem assinatura e recebe o plano de base
+ * (Free) no primeiro acesso, como no app.
  */
 export async function criarUsuario(
   role: 'patient' | 'admin' = 'patient',
-  nome = 'Pessoa'
+  nome = 'Pessoa',
+  plano: PlanKey | null = role === 'patient' ? 'care' : null
 ): Promise<UsuarioDeTeste> {
   const id = randomUUID();
   const email = `${role}-${id.slice(0, 8)}@teste.lyra.local`;
@@ -30,6 +37,7 @@ export async function criarUsuario(
      VALUES (?, ?, 'Teste', ?, TRUE, ?)`,
     [id, nome, email, role]
   );
+  if (plano) await ensureUserSubscription(id, plano, 'auth_register');
   return {
     id,
     email,
@@ -51,6 +59,17 @@ export async function criarUsuario(
       },
     },
   };
+}
+
+/** Troca o plano da assinatura ativa; o cadastro do app nasce no Free. */
+export async function mudarPlanoNoTeste(userId: string, plano: PlanKey) {
+  await executeStatement(
+    `UPDATE user_subscriptions s
+       JOIN subscription_plans p ON p.plan_key = ?
+        SET s.plan_id = p.id
+      WHERE s.user_id = ? AND s.status = 'active'`,
+    [plano, userId]
+  );
 }
 
 export async function contar(

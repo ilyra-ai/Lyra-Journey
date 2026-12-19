@@ -9,6 +9,8 @@ import { usePublicSitePageConfig } from '@/hooks/use-public-site-page-config';
 import { cn } from '@/lib/utils';
 import { Sidebar } from '@/components/layout/sidebar';
 import { Header } from '@/components/layout/header';
+import { PainelDoFree } from '@/components/convidado/PainelDoFree';
+import { useAppBloqueado } from '@/hooks/use-app-bloqueado';
 import { MadeWithIlyra } from '@/components/made-with-ilyra';
 import { usePathname } from 'next/navigation';
 import { recursosDaRota } from '@/lib/plans/rotas';
@@ -48,11 +50,15 @@ export function AppShell({
   const { cardScale, tableScale, buttonScale } = appConfig.sizing;
   // As páginas `/admin` só montam o shell depois de confirmar o papel.
   const administracao = pathname === '/admin' || pathname.startsWith('/admin/');
-  const conteudo = (
-    <PlanFeatureGate features={recursosDaRota(pathname)}>
-      {children}
-    </PlanFeatureGate>
-  );
+  const bloqueado = useAppBloqueado();
+  const conteudo =
+    bloqueado && pathname === '/' ? (
+      <PainelDoFree />
+    ) : (
+      <PlanFeatureGate features={recursosDaRota(pathname)}>
+        {children}
+      </PlanFeatureGate>
+    );
   return (
     <div
       // Escalas do construtor de UI (tarefa 53): cards, tabelas e botões de
@@ -94,12 +100,14 @@ export function AppShell({
               contentClassName
             )}
           >
-            {mostrarApresentacao && !administracao ? (
+            {mostrarApresentacao && !administracao && !bloqueado ? (
               <ApresentacaoOpcional />
             ) : null}
-            <GrupoFuncionalGate grupos={['lembretes_descanso']}>
-              <EstadoDoDescanso />
-            </GrupoFuncionalGate>
+            {bloqueado ? null : (
+              <GrupoFuncionalGate grupos={['lembretes_descanso']}>
+                <EstadoDoDescanso />
+              </GrupoFuncionalGate>
+            )}
             {administracao ? (
               <AreaAdministrativa>{conteudo}</AreaAdministrativa>
             ) : (

@@ -12,11 +12,11 @@ it('publica alterações reais dos planos comerciais ativos com limites, zero e 
   const admin = await criarUsuario('admin');
   const original = await getPlanMatrix();
   try {
-    // Desde a tarefa 225 só o Care é comercial: Free e Meta ficam inativos.
+    // Free (plano de base, tarefa 282) e Lyra Journey; o Meta segue inativo.
     const publicos = (
       (await chamar(GET, { usuario: null })).json as PlanMatrixResponse
     ).plans.map((p) => p.key);
-    expect(publicos).not.toContain('free');
+    expect(publicos).toContain('free');
     expect(publicos).not.toContain('meta');
     expect(publicos).toContain('care');
     for (const plan of original.plans.filter(

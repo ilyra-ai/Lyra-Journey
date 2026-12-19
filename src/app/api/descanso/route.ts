@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { requireServerSession } from '@/lib/mysql/server-auth';
+import { requireAppSession } from '@/lib/plans/sessao-do-app';
 import { lerJson, respostaDeErro } from '@/lib/http/api';
 import { criarSchema } from '@/lib/descanso/esquema';
 import { lerCentralDoDescanso, criarPeriodo } from '@/lib/descanso/servico';
@@ -8,7 +8,7 @@ import { resumoDoDescanso } from '@/lib/descanso/repositorio';
 export const runtime = 'nodejs';
 export async function GET(request: Request) {
   try {
-    const s = await requireServerSession(),
+    const s = await requireAppSession(),
       url = new URL(request.url);
     if (url.searchParams.get('resumo') === '1')
       return NextResponse.json(await resumoDoDescanso(s.user.id), {
@@ -25,7 +25,7 @@ export async function GET(request: Request) {
 }
 export async function POST(request: Request) {
   try {
-    const s = await requireServerSession(),
+    const s = await requireAppSession(),
       r = await criarPeriodo(s, await lerJson(request, criarSchema));
     return NextResponse.json(r, { status: r.criada ? 201 : 200 });
   } catch (e) {

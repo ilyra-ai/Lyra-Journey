@@ -7,6 +7,7 @@ import { executeStatement, queryRows } from '@/lib/mysql/pool';
 
 import {
   criarUsuario,
+  mudarPlanoNoTeste,
   definirDireito,
 } from '../../../tests/integration/fixtures';
 import { chamar } from '../../../tests/integration/http';
@@ -369,6 +370,14 @@ describe('plano e score', () => {
           SET p.onboarding_completed = TRUE WHERE u.email = ?`,
       [novo]
     );
+    // No Free (tarefa 282) o plano do dia não faz parte do acesso.
+    expect((await entrar(novo)).status).toBe(200);
+    expect(await planoDe(novo)).toHaveLength(0);
+    const [conta] = await queryRows<{ id: string }>(
+      'SELECT id FROM users WHERE email = ?',
+      [novo]
+    );
+    await mudarPlanoNoTeste(conta.id, 'care');
     const resposta = await entrar(novo);
     expect(resposta.status).toBe(200);
     const [linha] = await planoDe(novo);

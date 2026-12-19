@@ -7,8 +7,8 @@ import { cn } from '@/lib/utils';
 import { PlanKey } from '@/types/subscription';
 
 /**
- * Cores dos planos (tarefa 218). Desde a tarefa 225 só Care e Administrador
- * estão em uso; Free e Meta aparecem só no histórico, em tom neutro. O Care
+ * Cores dos planos (tarefa 218). O Free é o plano de
+ * base (tarefa 282) e o Meta aparece só no histórico, em tom neutro. O Care
  * se chama Lyra Journey desde a tarefa 226 (a chave interna continua `care`).
  */
 const planVisuals: Record<

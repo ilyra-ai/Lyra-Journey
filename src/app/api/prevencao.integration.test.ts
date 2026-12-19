@@ -7,7 +7,6 @@ import {
   criarUsuario,
   definirDireito,
 } from '../../../tests/integration/fixtures';
-import { PLANO_DE_BASE } from '@/types/subscription';
 import { chamar } from '../../../tests/integration/http';
 import { GET as catalogo, PATCH as revisar } from './admin/prevencao/route';
 import { GET as lerPainel } from './astrologia/painel/route';
@@ -176,18 +175,12 @@ describe('Prevenção do titular', () => {
     // Tarefa 213: a prevenção vive no diálogo dos vínculos do mapa
     // (`vedic_insights`); o histórico de saúde da família é do registro de
     // saúde (`daily_checkin`).
-    const restaurarRegistro = await definirDireito(
-      PLANO_DE_BASE,
-      'daily_checkin',
-      { enabled: false }
-    );
-    const restaurarMapa = await definirDireito(
-      PLANO_DE_BASE,
-      'vedic_insights',
-      {
-        enabled: true,
-      }
-    );
+    const restaurarRegistro = await definirDireito('care', 'daily_checkin', {
+      enabled: false,
+    });
+    const restaurarMapa = await definirDireito('care', 'vedic_insights', {
+      enabled: true,
+    });
     try {
       const pessoa = await criarUsuario();
       await mulherDe52(pessoa.id);
@@ -220,7 +213,7 @@ describe('Prevenção do titular', () => {
 
       // Sem nenhum dos dois, a prevenção fecha.
       const restaurarMapaDesligado = await definirDireito(
-        PLANO_DE_BASE,
+        'care',
         'vedic_insights',
         { enabled: false }
       );

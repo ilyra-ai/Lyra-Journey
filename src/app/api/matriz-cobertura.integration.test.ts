@@ -305,7 +305,7 @@ it('Administradores conservam acesso; nenhum plano compra papel administrativo e
 });
 
 it('rejeita duplicidade e janelas inválidas atomicamente; plano inativo bloqueia uso sem cortar o perfil', async () => {
-  const p = original.find((p) => p.key === PLANO_DE_BASE)!;
+  const p = original.find((p) => p.key === 'care')!;
   const f = p.features.find((f) => f.key === 'ai_chat_messages')!;
   const u = await pessoa();
   try {
@@ -314,7 +314,7 @@ it('rejeita duplicidade e janelas inválidas atomicamente; plano inativo bloquei
         await chamar(matrix.PATCH, {
           method: 'PATCH',
           usuario: admin,
-          params: { planKey: PLANO_DE_BASE },
+          params: { planKey: 'care' },
           body: { ...p, name: 'Não deve gravar', features: [f, f] },
         })
       ).status
@@ -324,7 +324,7 @@ it('rejeita duplicidade e janelas inválidas atomicamente; plano inativo bloquei
         await chamar(matrix.PATCH, {
           method: 'PATCH',
           usuario: admin,
-          params: { planKey: PLANO_DE_BASE },
+          params: { planKey: 'care' },
           body: {
             ...p,
             name: 'Não deve gravar',
@@ -334,9 +334,9 @@ it('rejeita duplicidade e janelas inválidas atomicamente; plano inativo bloquei
       ).status
     ).toBe(400);
     expect(
-      (await getPlanMatrix()).plans.find((p) => p.key === PLANO_DE_BASE)?.name
+      (await getPlanMatrix()).plans.find((p) => p.key === 'care')?.name
     ).toBe(p.name);
-    await updatePlanMatrixByKey(PLANO_DE_BASE, { ...p, isActive: false });
+    await updatePlanMatrixByKey('care', { ...p, isActive: false });
     expect(await probes.guided_breathing(u)).toBe(403);
     expect(await probes.profile_management(u)).toBe(200);
   } finally {

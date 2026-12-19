@@ -34,6 +34,16 @@ export function isPlanFeatureEnabled(
   return summary ? capacidadeDisponivel(summary.features, featureKey) : false;
 }
 
+/**
+ * O plano não abre o app: a pessoa vê os menus com cadeado, como o convidado
+ * (tarefa 282). Enquanto o plano carrega, nada é dado como bloqueado.
+ */
+export function appBloqueadoNoPlano(
+  summary: AccountSubscriptionSummary | null
+): boolean {
+  return Boolean(summary) && !isPlanFeatureEnabled(summary, 'dashboard_access');
+}
+
 export function getQuotaUsagePercentage(feature: PlanFeatureAccess | null) {
   if (!feature || feature.quotaValue === null || feature.usedValue === null) {
     return null;
