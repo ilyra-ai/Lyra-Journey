@@ -11,9 +11,20 @@ Cálculos em `src/lib/astrology/`, feitos no servidor com o [astronomy-engine](h
 ## Mapa natal (`mapa-natal.ts`)
 
 - Zodíaco sideral com **ayanamsha Lahiri** (23°51'11" em J2000 + precessão geral).
-- **Grahas:** Sol, Lua, Marte, Mercúrio, Júpiter, Vênus e Saturno (longitude eclíptica verdadeira de data), **Rahu** pelo nodo lunar médio (Meeus) e **Ketu** a 180°. Retrogradação pelo movimento em ±12 h.
+- **Grahas:** Sol, Lua, Marte, Mercúrio, Júpiter, Vênus e Saturno (longitude eclíptica verdadeira de data), **Rahu** pelo **nodo lunar verdadeiro** (osculante: plano da órbita instantânea da Lua contra a eclíptica verdadeira de data, como o `TRUE_NODE` do Swiss Ephemeris) e **Ketu** a 180°. Velocidade em graus por dia pela diferença em ±12 h; retrógrado = velocidade negativa (o nodo verdadeiro às vezes fica direto).
 - **Lagna:** ascendente pelo tempo sideral aparente de Greenwich e obliquidade verdadeira; casas por **signo inteiro** a partir do Lagna.
-- **Vimshottari Dasha** (`vimshottari.ts`): saldo do nascimento pela parte percorrida da Lua no nakshatra natal, ano de 365,25 dias, Mahadasha e Antardasha vigentes e a próxima Antardasha.
+- **Vimshottari Dasha** (`vimshottari.ts`): saldo do nascimento pela parte percorrida da Lua no nakshatra natal, ano de 365,25 dias, Mahadasha e Antardasha vigentes e a próxima Antardasha. Os níveis seguintes (Pratyantardasha, Sookshma e Prana) saem de `dasha-niveis.ts`, sem efemérides, para a tela abrir sob demanda.
+
+## Painel védico (`painel-vedico.ts`)
+
+Montado a partir do mapa natal e devolvido em `painel` pela rota `GET /api/astrologia/mapa`:
+
+- **Graus** com minutos e segundos, nakshatra, pada, casa e **velocidade** (°/dia) de cada graha.
+- **Dignidade** (`dignidade.ts`, BPHS cap. 3) pela precedência exaltado, debilitado, moolatrikona, signo próprio e, nos demais casos, a **relação composta** (natural + temporária, Panchadha Maitri) com o regente do signo. Rahu e Ketu ficam sem dignidade (as fontes divergem).
+- **Chara Karakas** (`karakas.ts`, Jaimini, esquema de 7): do maior ao menor grau no signo, Atmakaraka a Darakaraka.
+- **Shodashavarga** (`vargas.ts`, BPHS cap. 6): D1, D2, D3, D4, D7, D9, D10, D12, D16, D20, D24, D27, D30, D40, D45 e D60, com casas contadas do Lagna de cada varga e vargottama. O D9 e o D10 são conferidos contra as regras de `inovacoes/numerica.ts`.
+- **Urano, Netuno e Plutão** como referência, fora de dignidade, karakas e dasha.
+- **Vimshottari inteiro** (9 Mahadashas com as 9 Antardashas cada). Sem hora de nascimento, não há Lagna nem dasha.
 
 ## Dia védico (`panchang.ts`, `dia-pessoal.ts`)
 
@@ -26,12 +37,13 @@ No lugar onde a pessoa mora (sem moradia, no de nascimento):
 
 ## Validação
 
-Os testes `sideral.test.ts`, `tempo-e-dia.test.ts` e `engine.test.ts` comparam com o **Swiss Ephemeris 2.10.03** (pyswisseph, `SIDM_LAHIRI`), fonte independente:
+Os testes `sideral.test.ts`, `tempo-e-dia.test.ts`, `engine.test.ts` e `painel-vedico.test.ts` comparam com o **Swiss Ephemeris 2.10.03** (pyswisseph, `SIDM_LAHIRI`), fonte independente:
 
 | Item                                             | Tolerância usada nos testes                                |
 | ------------------------------------------------ | ---------------------------------------------------------- |
 | Ayanamsha                                        | 0,01°                                                      |
-| Longitudes dos grahas e de Rahu                  | 0,02°                                                      |
+| Longitudes dos grahas e de Rahu verdadeiro       | 0,02°                                                      |
+| Velocidade (graus por dia)                       | 0,01°/dia                                                  |
 | Lagna                                            | 0,05°                                                      |
 | Nascer e pôr do sol (São Paulo e Nova Délhi)     | 2 minutos                                                  |
 | Tithi, nakshatra, yoga e karana no nascer do sol | idênticos                                                  |
@@ -41,7 +53,7 @@ Os testes `sideral.test.ts`, `tempo-e-dia.test.ts` e `engine.test.ts` comparam c
 
 - `GET /api/geo/cidades?q=` · busca de cidades (sessão).
 - `PATCH /api/perfil/localizacao` · `{ tipo: 'nascimento' | 'moradia', cidadeId | null }`.
-- `GET /api/astrologia/mapa` · mapa natal, dasha e o que falta no perfil.
+- `GET /api/astrologia/mapa` · mapa natal, dasha, painel védico completo e o que falta no perfil.
 - `GET /api/astrologia/dia?data=AAAA-MM-DD` · dia védico (padrão: hoje no fuso do lugar).
 - `GET /api/astrologia/painel` · composição privada dos motores existentes para o painel celestial: mapa natal, leitura e sete datas consecutivas a partir de hoje no fuso do perfil. Exige sessão e recurso `vedic_insights`; resposta `private, no-store`, sem aceitar ID de outra pessoa. Datas futuras usam meio-dia local para a referência dos períodos; o dia védico conserva seu cálculo próprio. Perfil incompleto retorna os campos faltantes, sem leitura inventada; indisponibilidade polar é explicitada por dia. O card “Seu signo” representa o Sol natal sideral Lahiri, não o signo tropical de jornais.
 

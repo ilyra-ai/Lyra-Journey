@@ -6,11 +6,12 @@ import {
   ascendenteSideral,
   ayanamshaLahiri,
   longitudeSideral,
+  velocidadeSideral,
 } from './sideral';
 
 /**
  * Valores de referência calculados com o Swiss Ephemeris 2.10.03
- * (pyswisseph, efemérides Moshier, `SIDM_LAHIRI`, Rahu = nodo médio, Lagna
+ * (pyswisseph, efemérides Moshier, `SIDM_LAHIRI`, Rahu = nodo verdadeiro `TRUE_NODE`, Lagna
  * por `houses_ex` sideral), fonte independente do astronomy-engine usado no
  * app. Tolerâncias: 0,02° nas longitudes, 0,01° no ayanamsha, 0,05° no
  * Lagna e 2 minutos no nascer e pôr do sol.
@@ -30,7 +31,7 @@ const REFERENCIAS = {
       jupiter: 109.8593,
       venus: 232.7243,
       saturno: 268.6392,
-      rahu: 277.0138,
+      rahu: 275.4728,
     },
     retrogrados: ['marte', 'jupiter'],
   },
@@ -48,7 +49,7 @@ const REFERENCIAS = {
       jupiter: 290.9045,
       venus: 45.8079,
       saturno: 207.9095,
-      rahu: 21.168,
+      rahu: 22.4594,
     },
     retrogrados: ['jupiter', 'saturno'],
   },
@@ -85,6 +86,22 @@ describe.each(Object.entries(REFERENCIAS))(
     });
   }
 );
+
+describe('velocidade sideral contra o Swiss Ephemeris (graus por dia)', () => {
+  // Valores de `calc_ut` com `FLG_SPEED` (mesma fonte das posições acima).
+  it.each([
+    ['sp_1990', 'rahu', -0.1227],
+    ['sp_1990', 'lua', 15.2837],
+    ['sp_1990', 'saturno', 0.0968],
+    ['delhi_1985', 'rahu', -0.0903],
+    ['delhi_1985', 'saturno', -0.0174],
+    ['delhi_1985', 'mercurio', 0.8984],
+  ] as const)('%s · %s', (caso, graha, esperada) => {
+    expect(
+      Math.abs(velocidadeSideral(graha, REFERENCIAS[caso].instante) - esperada)
+    ).toBeLessThan(0.01);
+  });
+});
 
 describe('mapa natal', () => {
   it('São Paulo, 01/12/1990 10:30 (horário de verão, UTC−2)', () => {

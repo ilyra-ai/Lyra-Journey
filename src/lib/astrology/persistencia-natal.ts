@@ -9,7 +9,8 @@ import { NOME_DO_GRAHA, REGENTE_DO_SIGNO, posicao } from './sideral';
 import { senhorDoNakshatra } from './vimshottari';
 
 // Incrementar ao alterar efemérides, ayanamsha, casas ou serialização da base.
-const VERSAO = 5;
+// 6: Rahu/Ketu pelo nodo verdadeiro e velocidade de cada graha (tarefa 243).
+const VERSAO = 6;
 const METODO = 'sideral-lahiri';
 const longitude = z.number().finite().min(0).lt(360);
 const baseSchema = z
@@ -39,6 +40,7 @@ const baseSchema = z
           ]),
           longitude,
           retrogrado: z.boolean(),
+          velocidade: z.number().finite(),
         })
       )
       .length(9)
@@ -70,11 +72,14 @@ function gravavel(mapa: MapaNatal): z.infer<typeof baseSchema> {
         }
       : null,
     lagna: mapa.lagna?.longitude ?? null,
-    planetas: mapa.planetas.map(({ graha, longitude, retrogrado }) => ({
-      graha,
-      longitude,
-      retrogrado,
-    })),
+    planetas: mapa.planetas.map(
+      ({ graha, longitude, retrogrado, velocidade }) => ({
+        graha,
+        longitude,
+        retrogrado,
+        velocidade,
+      })
+    ),
   };
 }
 

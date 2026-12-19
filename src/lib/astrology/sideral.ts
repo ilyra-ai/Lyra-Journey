@@ -2,14 +2,17 @@ import {
   Body,
   e_tilt,
   Ecliptic,
+  GeoMoonState,
   GeoVector,
   MakeTime,
+  Rotation_EQJ_ECT,
+  RotateState,
   SiderealTime,
 } from 'astronomy-engine';
 
 /**
  * Base astronômica do zodíaco sideral (Jyotish): ayanamsha Lahiri, longitudes
- * sidéreas dos grahas, nodo lunar médio e ascendente (Lagna). Calculado com o
+ * sidéreas dos grahas, nodo lunar verdadeiro e ascendente (Lagna). Calculado com o
  * astronomy-engine (VSOP87/ELP). Precisão comprovada nos testes: posições
  * tropicais a menos de 0,02° do JPL Horizons e Lahiri a menos de 0,01° do
  * Swiss Ephemeris (ver `tropical.test.ts` e `sideral.test.ts`).
@@ -165,30 +168,48 @@ export function longitudeTropical(graha: Graha, instante: Date) {
 }
 
 /**
- * Nodo ascendente médio da Lua (Rahu médio), fórmula de Meeus (cap. 47),
- * usada pela maioria dos softwares de Jyotish.
+ * Nodo ascendente verdadeiro (osculante) da Lua: Rahu verdadeiro, padrão do
+ * app (pedido do usuário, tarefa 243). É a interseção do plano da órbita
+ * instantânea da Lua (r × v) com a eclíptica verdadeira de data, o mesmo
+ * conceito do "true node" do Swiss Ephemeris (diferença medida abaixo de
+ * 0,01° em `sideral.test.ts`). O nodo médio difere dele em até ~1,7°.
  */
-function longitudeDoNodoMedio(instante: Date) {
-  const t = seculosDesdeJ2000(instante);
-  return normalizarGraus(
-    125.0445479 -
-      1934.1362891 * t +
-      0.0020754 * t * t +
-      (t * t * t) / 467441 -
-      (t * t * t * t) / 60616000
-  );
+export function longitudeDoNodoVerdadeiro(instante: Date) {
+  const tempo = MakeTime(instante);
+  const estado = RotateState(Rotation_EQJ_ECT(tempo), GeoMoonState(tempo));
+  const hx = estado.y * estado.vz - estado.z * estado.vy;
+  const hy = estado.z * estado.vx - estado.x * estado.vz;
+  return normalizarGraus((Math.atan2(hx, -hy) * 180) / Math.PI);
 }
 
-/** Longitude sideral (Lahiri) de um graha. */
+/** Longitude sideral (Lahiri) de um graha. Rahu e Ketu: nodo verdadeiro. */
 export function longitudeSideral(graha: Graha, instante: Date) {
   const ayanamsha = ayanamshaLahiri(instante);
   if (graha === 'rahu') {
-    return normalizarGraus(longitudeDoNodoMedio(instante) - ayanamsha);
+    return normalizarGraus(longitudeDoNodoVerdadeiro(instante) - ayanamsha);
   }
   if (graha === 'ketu') {
-    return normalizarGraus(longitudeDoNodoMedio(instante) + 180 - ayanamsha);
+    return normalizarGraus(
+      longitudeDoNodoVerdadeiro(instante) + 180 - ayanamsha
+    );
   }
   return normalizarGraus(longitudeTropical(graha, instante) - ayanamsha);
+}
+
+/**
+ * Velocidade sideral em graus por dia (diferença central de ±12 h).
+ * Negativa = movimento retrógrado.
+ */
+export function velocidadeSideral(graha: Graha, instante: Date) {
+  const antes = longitudeSideral(
+    graha,
+    new Date(instante.getTime() - 43_200_000)
+  );
+  const depois = longitudeSideral(
+    graha,
+    new Date(instante.getTime() + 43_200_000)
+  );
+  return normalizarGraus(depois - antes + 180) - 180;
 }
 
 /**
@@ -273,4 +294,13 @@ export function grausEMinutos(graus: number) {
     minutos = 0;
   }
   return `${g}°${String(minutos).padStart(2, '0')}'`;
+}
+
+/** "12°34'56\"" a partir de graus decimais (segundos arredondados). */
+export function grausMinutosSegundos(graus: number) {
+  const total = Math.round(graus * 3600);
+  const g = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return `${g}°${String(m).padStart(2, '0')}'${String(s).padStart(2, '0')}"`;
 }

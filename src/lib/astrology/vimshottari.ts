@@ -1,4 +1,11 @@
+import {
+  NIVEIS_DO_DASHA,
+  SEQUENCIA_VIMSHOTTARI,
+  subperiodos as dividir,
+} from './dasha-niveis';
 import { type Graha, NOME_DO_GRAHA } from './sideral';
+
+export { NIVEIS_DO_DASHA, SEQUENCIA_VIMSHOTTARI };
 
 /**
  * Vimshottari Dasha: ciclo de 120 anos dividido entre os nove grahas na ordem
@@ -7,21 +14,6 @@ import { type Graha, NOME_DO_GRAHA } from './sideral';
  * percorrer naquele nakshatra. Ano do dasha = 365,25 dias (ano juliano),
  * convenção mais usada pelos softwares de Jyotish.
  */
-
-export const SEQUENCIA_VIMSHOTTARI: ReadonlyArray<{
-  graha: Graha;
-  anos: number;
-}> = [
-  { graha: 'ketu', anos: 7 },
-  { graha: 'venus', anos: 20 },
-  { graha: 'sol', anos: 6 },
-  { graha: 'lua', anos: 10 },
-  { graha: 'marte', anos: 7 },
-  { graha: 'rahu', anos: 18 },
-  { graha: 'jupiter', anos: 16 },
-  { graha: 'saturno', anos: 19 },
-  { graha: 'mercurio', anos: 17 },
-];
 
 const ANO_EM_MS = 365.25 * 86_400_000;
 const EXTENSAO_DO_NAKSHATRA = 360 / 27;
@@ -40,6 +32,15 @@ export interface MahadashaComAntardashas extends PeriodoDoDasha {
 /** Senhor do nakshatra (Ashwini = Ketu, Bharani = Vênus...). */
 export function senhorDoNakshatra(indice: number): Graha {
   return SEQUENCIA_VIMSHOTTARI[indice % 9].graha;
+}
+
+/** Os nove subperíodos de um período, já com o nome de cada graha. */
+export function subperiodos(periodo: {
+  graha: Graha;
+  inicio: Date;
+  fim: Date;
+}): PeriodoDoDasha[] {
+  return dividir(periodo).map((p) => ({ ...p, nome: NOME_DO_GRAHA[p.graha] }));
 }
 
 /** Todos os Mahadashas (com Antardashas) a partir do nascimento. */
@@ -62,26 +63,13 @@ export function calcularVimshottari(
   for (let i = 0; i < 9; i++) {
     const { graha, anos } = SEQUENCIA_VIMSHOTTARI[(primeiro + i) % 9];
     const fim = inicio + anos * ANO_EM_MS;
-    const antardashas: PeriodoDoDasha[] = [];
-    let inicioDaAntar = inicio;
-    for (let j = 0; j < 9; j++) {
-      const sub = SEQUENCIA_VIMSHOTTARI[(primeiro + i + j) % 9];
-      const fimDaAntar = inicioDaAntar + ((anos * sub.anos) / 120) * ANO_EM_MS;
-      antardashas.push({
-        graha: sub.graha,
-        nome: NOME_DO_GRAHA[sub.graha],
-        inicio: new Date(inicioDaAntar),
-        fim: new Date(fimDaAntar),
-      });
-      inicioDaAntar = fimDaAntar;
-    }
-    mahadashas.push({
+    const periodo = {
       graha,
       nome: NOME_DO_GRAHA[graha],
       inicio: new Date(inicio),
       fim: new Date(fim),
-      antardashas,
-    });
+    };
+    mahadashas.push({ ...periodo, antardashas: subperiodos(periodo) });
     inicio = fim;
   }
   return mahadashas;

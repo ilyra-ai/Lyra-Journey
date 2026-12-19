@@ -4,10 +4,10 @@ import {
   type Graha,
   longitudeSideral,
   NOME_DO_GRAHA,
-  normalizarGraus,
   posicao,
   type Posicao,
   REGENTE_DO_SIGNO,
+  velocidadeSideral,
 } from './sideral';
 import { fusoValido, localParaUtc, ocorrenciasLocais } from './tempo';
 import type { Intervalo } from './panchang';
@@ -41,6 +41,8 @@ export interface PlanetaNoMapa extends Posicao {
   /** Casa (1 a 12) contada do Lagna; null sem hora de nascimento. */
   casa: number | null;
   retrogrado: boolean;
+  /** Velocidade sideral em graus por dia (negativa = retrógrado). */
+  velocidade: number;
 }
 
 /**
@@ -110,20 +112,14 @@ const GRAHAS: Graha[] = [
   'ketu',
 ];
 
-function retrogrado(graha: Graha, instante: Date) {
-  // Sol e Lua nunca retrogradam; os nodos médios estão sempre em movimento
-  // retrógrado.
+/**
+ * Retrógrado = velocidade sideral negativa. Sol e Lua nunca retrogradam; o
+ * nodo verdadeiro quase sempre recua, mas às vezes fica direto por alguns
+ * dias, por isso também é medido (antes o nodo médio era sempre retrógrado).
+ */
+function retrogrado(graha: Graha, velocidade: number) {
   if (graha === 'sol' || graha === 'lua') return false;
-  if (graha === 'rahu' || graha === 'ketu') return true;
-  const antes = longitudeSideral(
-    graha,
-    new Date(instante.getTime() - 43_200_000)
-  );
-  const depois = longitudeSideral(
-    graha,
-    new Date(instante.getTime() + 43_200_000)
-  );
-  return normalizarGraus(depois - antes + 180) - 180 < 0;
+  return velocidade < 0;
 }
 
 const MEIA_HORA = 1_800_000;
@@ -240,6 +236,7 @@ export function calcularMapaNatal(
 
   const planetas = GRAHAS.map((graha): PlanetaNoMapa => {
     const pos = posicao(longitudeSideral(graha, instante));
+    const velocidade = velocidadeSideral(graha, instante);
     return {
       ...pos,
       graha,
@@ -248,7 +245,8 @@ export function calcularMapaNatal(
         signoDoLagna === null
           ? null
           : ((pos.signo - signoDoLagna + 12) % 12) + 1,
-      retrogrado: retrogrado(graha, instante),
+      retrogrado: retrogrado(graha, velocidade),
+      velocidade,
     };
   });
   const lua = planetas.find((p) => p.graha === 'lua') as PlanetaNoMapa;

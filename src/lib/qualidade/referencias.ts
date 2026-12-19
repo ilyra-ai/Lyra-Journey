@@ -7,7 +7,7 @@
 
 export const FONTES = {
   swiss:
-    'Swiss Ephemeris 2.10.03 (pyswisseph, efemérides Moshier, SIDM_LAHIRI, Rahu = nodo médio, Lagna por houses_ex sideral)',
+    'Swiss Ephemeris 2.10.03 (pyswisseph, efemérides Moshier, SIDM_LAHIRI, Rahu = nodo verdadeiro TRUE_NODE, Lagna por houses_ex sideral)',
   jpl: 'JPL Horizons DE441, geocêntrico 500@399, quantidade 31 (longitude aparente na eclíptica da data), consulta de 09/11/2026',
 } as const;
 
@@ -50,7 +50,7 @@ export const REFERENCIAS_SIDERAIS: readonly ReferenciaSideral[] = [
       jupiter: 109.8593,
       venus: 232.7243,
       saturno: 268.6392,
-      rahu: 277.0138,
+      rahu: 275.4728,
     },
   },
   {
@@ -69,7 +69,7 @@ export const REFERENCIAS_SIDERAIS: readonly ReferenciaSideral[] = [
       jupiter: 290.9045,
       venus: 45.8079,
       saturno: 207.9095,
-      rahu: 21.168,
+      rahu: 22.4594,
     },
   },
 ];

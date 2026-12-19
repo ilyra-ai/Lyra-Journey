@@ -1,6 +1,7 @@
 import { requireFeatureEnabled } from '@/lib/plans/service';
 import { NextResponse } from 'next/server';
 
+import { montarPainelVedico } from '@/lib/astrology/painel-vedico';
 import { carregarNatalDoTitular } from '@/lib/astrology/persistencia-natal';
 import { mapaParaJson } from '@/lib/astrology/serializacao';
 import { respostaDeErro } from '@/lib/http/api';
@@ -10,8 +11,8 @@ import { requireServerSession } from '@/lib/mysql/server-auth';
 export const runtime = 'nodejs';
 
 /**
- * Mapa natal védico do próprio titular (Lagna, grahas, nakshatra natal e
- * Vimshottari vigente). Sem data ou cidade de nascimento, `mapa` é null e
+ * Mapa natal védico do próprio titular (Lagna, grahas, nakshatra natal,
+ * Vimshottari vigente e o painel védico completo). Sem data ou cidade de nascimento, `mapa` é null e
  * `faltando` diz o que completar no perfil.
  */
 export async function GET() {
@@ -23,6 +24,9 @@ export async function GET() {
     return NextResponse.json(
       {
         mapa: mapa ? mapaParaJson(mapa) : null,
+        // Painel completo (tarefa 243): graus com segundos, dignidade,
+        // karakas, 16 vargas, externos e o Vimshottari inteiro.
+        painel: mapa ? montarPainelVedico(mapa) : null,
         // Leitura do motor da Lyra (tarefa 55), separada por tipo de mapa.
         leitura: mapa ? lerMapaComoLyra(mapa) : null,
         faltando: perfil.faltando,
