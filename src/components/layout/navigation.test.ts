@@ -14,7 +14,7 @@ const INICIO_DA_NAVEGACAO = [
   '/plan',
 ];
 
-// Com uma configuração salva, "Meu céu avançado", o "Teatro dos Futuros" e
+// Com uma configuração salva, "Meu céu avançado", o "Meu Futuro" e
 // as "Conexões da Alma" (rotas posteriores ao registro) entram logo depois
 // das antecessoras.
 const INICIO_COM_CEU_AVANCADO = [

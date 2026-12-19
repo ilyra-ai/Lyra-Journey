@@ -58,7 +58,7 @@ function mudancas(antes: PremissasDoTeatro, depois: PremissasDoTeatro) {
 }
 
 /**
- * Teatro dos Futuros Revisáveis (tarefa 189): três histórias hipotéticas a
+ * "Meu Futuro", antes Teatro dos Futuros (tarefa 189): três histórias hipotéticas a
  * partir de caminhos que a própria pessoa escreve. Sessão efêmera: as
  * versões ficam só nesta tela e somem ao sair dela.
  */
@@ -94,7 +94,7 @@ function Teatro() {
       const corpo = (await resposta.json().catch(() => null)) as
         (TeatroDosFuturos & { error?: string }) | null;
       if (!resposta.ok || !corpo || !('ramos' in corpo)) {
-        setErro(corpo?.error ?? 'Não foi possível montar o Teatro agora.');
+        setErro(corpo?.error ?? 'Não foi possível montar o seu futuro agora.');
         return;
       }
       setVersoes((v) => [
@@ -309,7 +309,7 @@ export default function FuturosPage() {
   return (
     <AppShell>
       <PageIntro
-        title="Teatro dos Futuros"
+        title="Meu Futuro"
         description="Três histórias hipotéticas a partir de caminhos que você escreve. Para refletir e comparar, nunca para prever."
       />
       <PlanFeatureGate features={['vedic_insights']}>

@@ -90,6 +90,7 @@ export function Header() {
   const rotasPrincipais = [
     '/',
     '/chat',
+    '/futuros',
     '/linha-do-tempo',
     '/relatorio-pessoal',
     '/planos',

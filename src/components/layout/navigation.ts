@@ -88,7 +88,7 @@ export const navigationItems: NavigationDefinition[] = [
   },
   {
     href: '/futuros',
-    label: 'Teatro dos Futuros',
+    label: 'Meu Futuro',
     description:
       'Três histórias hipotéticas a partir de caminhos que você escreve. Não é previsão.',
     icon: Theater,
