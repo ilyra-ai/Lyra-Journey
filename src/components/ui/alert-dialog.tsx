@@ -5,6 +5,10 @@ import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog';
 
 import { cn } from '@/lib/utils';
 import { buttonVariants } from '@/components/ui/button';
+import {
+  CLASSE_DO_FUNDO_DO_POPUP,
+  CLASSE_DO_POPUP,
+} from '@/components/ui/dialog';
 
 const AlertDialog = AlertDialogPrimitive.Root;
 
@@ -18,7 +22,8 @@ const AlertDialogOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Overlay
     className={cn(
-      'fixed inset-0 z-50 bg-overlay/55 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+      'fixed inset-0 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+      CLASSE_DO_FUNDO_DO_POPUP,
       className
     )}
     {...props}
@@ -39,7 +44,8 @@ const AlertDialogContent = React.forwardRef<
         // Mesmo desenho do Dialog (tarefa 60). Antes: `slide-in-from-left-1/2`
         // somava ao `translate` do Tailwind 4 e o modal entrava na diagonal;
         // fundo, raio, margem no celular e título também divergiam.
-        'fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-6 overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-lg duration-(--duracao-media) data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
+        'fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-6 overflow-y-auto duration-(--duracao-media) data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
+        CLASSE_DO_POPUP,
         className
       )}
       {...props}

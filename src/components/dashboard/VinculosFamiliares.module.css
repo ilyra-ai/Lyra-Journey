@@ -426,3 +426,246 @@
 .dourado {
   color: hsl(var(--primary));
 }
+
+/* Tarefa 254: pop-up de Parentesco no visual da referência do usuário.
+   --tom recebe a cor do vínculo; cada cartão é tingido por inteiro, com
+   brilho mais forte no canto superior direito, como na referência. */
+.tom-apoio {
+  --tom: var(--apoio);
+}
+.tom-equilibrio {
+  --tom: var(--equilibrio);
+}
+.tom-atrito {
+  --tom: var(--atrito);
+}
+.ornamento {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  color: hsl(var(--primary));
+}
+@media (max-width: 639px) {
+  .ornamento {
+    display: none;
+  }
+}
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.filtros button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 4px 14px;
+  border: 1px solid hsl(var(--border) / 0.7);
+  border-radius: 999px;
+  background: hsl(var(--muted) / 0.6);
+  color: hsl(var(--foreground));
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition:
+    box-shadow 0.2s,
+    background-color 0.2s;
+}
+.filtros button.apoio {
+  color: var(--apoio);
+}
+.filtros button.equilibrio {
+  color: var(--equilibrio);
+}
+.filtros button.atrito {
+  color: var(--atrito);
+}
+.filtros button.apoio,
+.filtros button.equilibrio,
+.filtros button.atrito {
+  border-color: color-mix(in srgb, currentColor 40%, transparent);
+  background: color-mix(in srgb, currentColor 14%, hsl(var(--card)));
+}
+.filtros button:hover {
+  box-shadow: 0 4px 12px -8px currentColor;
+}
+.filtros button[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px hsl(var(--card)),
+    0 0 0 3.5px color-mix(in srgb, currentColor 70%, transparent);
+}
+.filtros button:first-child[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px hsl(var(--card)),
+    0 0 0 3.5px hsl(var(--primary) / 0.6);
+}
+.pontoFiltro {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: currentColor;
+  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 25%, transparent);
+}
+.cartaoVinculo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: 20px 20px 18px 24px;
+  border: 1px solid color-mix(in srgb, var(--tom) 35%, transparent);
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      85% 75% at 100% 0%,
+      color-mix(in srgb, var(--tom) 42%, transparent) 0%,
+      transparent 70%
+    ),
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--tom) 20%, hsl(var(--card))) 0%,
+      color-mix(in srgb, var(--tom) 9%, hsl(var(--card))) 100%
+    );
+  box-shadow:
+    0 14px 34px -22px color-mix(in srgb, var(--tom) 90%, transparent),
+    inset 0 1px 0 hsl(0 0% 100% / 0.45);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.cartaoVinculo::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: linear-gradient(
+    180deg,
+    var(--tom),
+    color-mix(in srgb, var(--tom) 55%, transparent)
+  );
+}
+.cartaoVinculo:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 22px 44px -22px color-mix(in srgb, var(--tom) 95%, transparent),
+    inset 0 1px 0 hsl(0 0% 100% / 0.45);
+}
+.cartaoVinculo:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cartaoVinculo,
+  .cartaoVinculo:hover {
+    transition: none;
+    transform: none;
+  }
+}
+.enfeite {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  color: color-mix(in srgb, var(--tom) 70%, hsl(var(--primary)));
+  opacity: 0.55;
+  pointer-events: none;
+}
+.cartaoVinculo .chip,
+.janela .chip {
+  border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+  background: color-mix(in srgb, currentColor 13%, hsl(var(--card)));
+}
+.texto {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: hsl(var(--foreground) / 0.9);
+}
+.contagem {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  align-self: flex-start;
+  padding: 4px 12px;
+  border: 1px solid hsl(var(--border) / 0.45);
+  border-radius: 999px;
+  background: hsl(var(--card) / 0.8);
+  color: hsl(var(--foreground) / 0.75);
+  font-size: 0.75rem;
+}
+.contagem > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.iconeApoio,
+.iconeAtrito {
+  width: 13px;
+  height: 13px;
+}
+.iconeApoio {
+  color: var(--apoio);
+}
+.iconeAtrito {
+  color: var(--atrito);
+}
+.verLeitura {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  margin-top: auto;
+  padding: 8px 20px;
+  border: 1px solid hsl(var(--border) / 0.45);
+  border-radius: 999px;
+  background: hsl(var(--card) / 0.9);
+  box-shadow: 0 6px 14px -10px hsl(var(--foreground) / 0.4);
+  color: hsl(var(--foreground) / 0.8);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.cartaoVinculo:hover .verLeitura {
+  border-color: hsl(var(--primary) / 0.5);
+  color: hsl(var(--primary));
+}
+
+/* Celular (tarefa 254): filtros numa linha com rolagem lateral, cartão mais
+   compacto e enfeite menor, para o texto não ficar espremido. */
+@media (max-width: 639px) {
+  .filtros {
+    flex-wrap: nowrap;
+    margin-inline: -4px;
+    padding: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filtros::-webkit-scrollbar {
+    display: none;
+  }
+  .filtros button {
+    flex: none;
+  }
+  .cartaoVinculo {
+    gap: 10px;
+    padding: 16px 16px 16px 20px;
+  }
+  .enfeite {
+    top: 10px;
+    right: 10px;
+    width: 40px;
+    height: 40px;
+    opacity: 0.45;
+  }
+  .texto {
+    font-size: 0.92rem;
+  }
+  .contagem {
+    font-size: 0.72rem;
+  }
+}

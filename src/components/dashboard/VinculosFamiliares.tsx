@@ -1,10 +1,16 @@
 'use client';
 
 import { useState } from 'react';
+import Image, { type StaticImageData } from 'next/image';
 import Link from 'next/link';
 import {
+  ArrowRight,
+  Check,
   ChevronRight,
   HeartHandshake,
+  Scale,
+  Sparkles,
+  TriangleAlert,
   HeartPulse,
   Lightbulb,
   LoaderCircle,
@@ -15,11 +21,24 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
+import maeArte from '@/assets/vinculos/mae.webp';
+import paiArte from '@/assets/vinculos/pai.webp';
+import irmaosMaisNovosArte from '@/assets/vinculos/irmaos-mais-novos.webp';
+import irmaosMaisVelhosArte from '@/assets/vinculos/irmaos-mais-velhos.webp';
+import tiosMaternosArte from '@/assets/vinculos/tios-maternos.webp';
+import avosPaternosArte from '@/assets/vinculos/avos-paternos.webp';
+import avosMaternosArte from '@/assets/vinculos/avos-maternos.webp';
+import filhosArte from '@/assets/vinculos/filhos.webp';
+import conjugeArte from '@/assets/vinculos/conjuge.webp';
+import sograArte from '@/assets/vinculos/sogra.webp';
+import sogroArte from '@/assets/vinculos/sogro.webp';
+import netosArte from '@/assets/vinculos/netos.webp';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogSelo,
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useKeyedResource } from '@/hooks/use-keyed-resource';
@@ -66,26 +85,67 @@ const TOM = {
 } as const;
 
 /**
- * Rosto de cada vínculo (tarefa 246): emoji e palavra-chave do tema, para a
- * pessoa reconhecer o parente de relance antes de ler o texto.
+ * Rosto de cada vínculo (tarefas 246 e 254): ilustração em traço e
+ * palavra-chave do tema, para reconhecer o parente de relance.
  */
-const JEITO_DO_VINCULO: Record<
-  IdDoVinculo,
-  { emoji: string; palavra: string }
-> = {
-  mae: { emoji: '🤱', palavra: 'Acolhimento' },
-  pai: { emoji: '🧭', palavra: 'Orientação' },
-  'irmaos-mais-novos': { emoji: '🧒', palavra: 'Parceria' },
-  'irmaos-mais-velhos': { emoji: '🤝', palavra: 'Rede de apoio' },
-  'tios-maternos': { emoji: '💬', palavra: 'Conselho' },
-  'avos-paternos': { emoji: '🌳', palavra: 'Tradição' },
-  'avos-maternos': { emoji: '🏡', palavra: 'Raízes afetivas' },
-  filhos: { emoji: '👶', palavra: 'Criação' },
-  conjuge: { emoji: '💞', palavra: 'Parceria de vida' },
-  sogra: { emoji: '🌸', palavra: 'Família do par' },
-  sogro: { emoji: '🏛️', palavra: 'Família do par' },
-  netos: { emoji: '🌱', palavra: 'Continuidade' },
+const JEITO_DO_VINCULO: Record<IdDoVinculo, { palavra: string }> = {
+  mae: { palavra: 'Acolhimento' },
+  pai: { palavra: 'Orientação' },
+  'irmaos-mais-novos': { palavra: 'Parceria' },
+  'irmaos-mais-velhos': { palavra: 'Rede de apoio' },
+  'tios-maternos': { palavra: 'Conselho' },
+  'avos-paternos': { palavra: 'Tradição' },
+  'avos-maternos': { palavra: 'Raízes afetivas' },
+  filhos: { palavra: 'Criação' },
+  conjuge: { palavra: 'Parceria de vida' },
+  sogra: { palavra: 'Família do par' },
+  sogro: { palavra: 'Família do par' },
+  netos: { palavra: 'Continuidade' },
 };
+
+const ILUSTRACAO_DO_VINCULO: Record<IdDoVinculo, StaticImageData> = {
+  mae: maeArte,
+  pai: paiArte,
+  'irmaos-mais-novos': irmaosMaisNovosArte,
+  'irmaos-mais-velhos': irmaosMaisVelhosArte,
+  'tios-maternos': tiosMaternosArte,
+  'avos-paternos': avosPaternosArte,
+  'avos-maternos': avosMaternosArte,
+  filhos: filhosArte,
+  conjuge: conjugeArte,
+  sogra: sograArte,
+  sogro: sogroArte,
+  netos: netosArte,
+};
+
+/** Ícone do selo de tom (traço fino, como a referência da tarefa 254). */
+const ICONE_DO_TOM = {
+  apoio: Sprout,
+  equilibrio: Scale,
+  atrito: TriangleAlert,
+} as const;
+
+function SeloDoTom({ tom }: { tom: LeituraDoVinculo['tom'] }) {
+  const Icone = ICONE_DO_TOM[tom];
+  return (
+    <span
+      className={cn(
+        estilo.chip,
+        estilo[tom],
+        'inline-flex items-center gap-1.5 self-start whitespace-nowrap font-medium'
+      )}
+    >
+      <Icone className="size-3.5" aria-hidden="true" />
+      {TOM[tom].rotulo}
+    </span>
+  );
+}
+
+const ROTULO_DO_FILTRO = {
+  apoio: () => 'com mais apoio',
+  equilibrio: () => 'em equilíbrio',
+  atrito: (n: number) => (n === 1 ? 'pede atenção' : 'pedem atenção'),
+} as const;
 
 const maiuscula = (texto: string) =>
   texto.charAt(0).toUpperCase() + texto.slice(1);
@@ -160,7 +220,10 @@ function Secao({
   );
 }
 
-/** Avatar do parente: emoji num círculo com a cor do tom. */
+/**
+ * Ilustração do parente (tarefa 254): arte enviada pelo titular, com fundo
+ * transparente, no lugar de ícones genéricos.
+ */
 function Avatar({
   vinculo,
   grande = false,
@@ -169,34 +232,143 @@ function Avatar({
   grande?: boolean;
 }) {
   return (
-    <span
-      className={cn(
-        'grid shrink-0 place-items-center rounded-full border-2 bg-background shadow-sm',
-        estilo.avatar,
-        estilo[vinculo.tom],
-        grande ? 'size-14 text-3xl' : 'size-11 text-2xl'
-      )}
+    <Image
+      src={ILUSTRACAO_DO_VINCULO[vinculo.id]}
+      alt=""
       aria-hidden="true"
-    >
-      {JEITO_DO_VINCULO[vinculo.id].emoji}
-    </span>
+      sizes={grande ? '96px' : '84px'}
+      className={cn(
+        'shrink-0 object-contain drop-shadow-[0_6px_10px_rgb(60_40_10/0.18)]',
+        grande ? 'size-24' : 'size-[72px] sm:size-[84px]'
+      )}
+    />
   );
 }
 
 function Contagem({ vinculo }: { vinculo: LeituraDoVinculo }) {
+  const apoios = vinculo.apoios.length;
+  const atritos = vinculo.atritos.length;
   return (
-    <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+    <p className={estilo.contagem}>
       <span>
-        🌱 {vinculo.apoios.length}{' '}
-        {vinculo.apoios.length === 1 ? 'sinal de apoio' : 'sinais de apoio'}
+        <Sprout className={estilo.iconeApoio} aria-hidden="true" />
+        {apoios} {apoios === 1 ? 'sinal de apoio' : 'sinais de apoio'}
       </span>
       <span>
-        🌊 {vinculo.atritos.length}{' '}
-        {vinculo.atritos.length === 1
-          ? 'ponto de atenção'
-          : 'pontos de atenção'}
+        {atritos ? (
+          <TriangleAlert className={estilo.iconeAtrito} aria-hidden="true" />
+        ) : (
+          <Check className={estilo.iconeApoio} aria-hidden="true" />
+        )}
+        {atritos} {atritos === 1 ? 'ponto de atenção' : 'pontos de atenção'}
       </span>
     </p>
+  );
+}
+
+/** Ornamento do cabeçalho: mandala celeste em traço dourado, sem imagem. */
+function Ornamento() {
+  const petalas = Array.from({ length: 8 }, (_, i) => i * 45);
+  return (
+    <svg
+      viewBox="0 0 84 84"
+      className={estilo.ornamento}
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1"
+    >
+      <circle cx="42" cy="42" r="38" opacity="0.35" />
+      <circle cx="42" cy="42" r="27" opacity="0.55" />
+      <ellipse
+        cx="42"
+        cy="42"
+        rx="38"
+        ry="13"
+        transform="rotate(-28 42 42)"
+        opacity="0.45"
+      />
+      <ellipse
+        cx="42"
+        cy="42"
+        rx="38"
+        ry="13"
+        transform="rotate(32 42 42)"
+        opacity="0.3"
+      />
+      {petalas.map((angulo) => (
+        <ellipse
+          key={angulo}
+          cx="42"
+          cy="31"
+          rx="4"
+          ry="9"
+          transform={`rotate(${angulo} 42 42)`}
+          opacity="0.75"
+        />
+      ))}
+      <circle cx="42" cy="42" r="5" fill="currentColor" fillOpacity="0.25" />
+      {[
+        [42, 4],
+        [76, 26],
+        [70, 66],
+        [14, 66],
+        [8, 26],
+      ].map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="2.4" fill="currentColor" />
+      ))}
+    </svg>
+  );
+}
+
+/**
+ * Enfeite celeste no canto do cartão (lua, estrela ou constelação), como na
+ * referência: varia de um cartão para o outro.
+ */
+function Enfeite({ variante }: { variante: number }) {
+  return (
+    <svg
+      viewBox="0 0 60 60"
+      className={estilo.enfeite}
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {variante === 0 ? (
+        <>
+          <path d="M38 10a18 18 0 1 0 12 30A15 15 0 0 1 38 10z" />
+          <path d="M14 14l1.5 3.5L19 19l-3.5 1.5L14 24l-1.5-3.5L9 19l3.5-1.5z" />
+        </>
+      ) : variante === 1 ? (
+        <>
+          <path d="M30 6l4 20 20 4-20 4-4 20-4-20-20-4 20-4z" />
+          <circle cx="50" cy="12" r="1.6" fill="currentColor" />
+          <circle cx="12" cy="48" r="1.2" fill="currentColor" />
+        </>
+      ) : (
+        <>
+          <path d="M8 44l14-10 12 6 18-24" opacity="0.8" />
+          {[
+            [8, 44],
+            [22, 34],
+            [34, 40],
+            [52, 16],
+          ].map(([x, y]) => (
+            <circle
+              key={`${x}-${y}`}
+              cx={x}
+              cy={y}
+              r="2.2"
+              fill="currentColor"
+            />
+          ))}
+          <path d="M44 46l1.2 2.8L48 50l-2.8 1.2L44 54l-1.2-2.8L40 50l2.8-1.2z" />
+        </>
+      )}
+    </svg>
   );
 }
 
@@ -358,6 +530,9 @@ export function VinculosFamiliares({
   const [planoSalvo, setPlano] = useState<Plano>(null);
   const [salvando, setSalvando] = useState(false);
   const [familia, setFamilia] = useState<Familia>('origem');
+  const [filtro, setFiltro] = useState<LeituraDoVinculo['tom'] | 'todos'>(
+    'todos'
+  );
   const [escolhido, setEscolhido] = useState<IdDoVinculo | null>(null);
   // A resposta "pesa?" aparece já no cartão, então a prevenção é lida junto.
   const prevencao = useKeyedResource<Plano>(
@@ -602,71 +777,111 @@ export function VinculosFamiliares({
       >
         <DialogContent
           className={cn(
-            'max-h-[90dvh] overflow-y-auto sm:max-w-5xl',
+            'max-h-[90dvh] overflow-y-auto sm:max-w-6xl sm:p-8',
             identidade.theme,
             estilo.janela
           )}
         >
-          <div className="space-y-4">
-            <div className="space-y-1 pr-6">
-              <DialogTitle className="flex items-center gap-2 text-3xl">
-                <Users className="size-6 text-primary" aria-hidden="true" />
-                Vínculos familiares no seu mapa
-              </DialogTitle>
-              <DialogDescription className="leading-6">
-                Toque em um parente para ver o que fortalece o laço, o que pede
-                atenção e o que refletir. É uma leitura simbólica do mapa
-                védico, para reflexão: não descreve as pessoas reais.
-              </DialogDescription>
-            </div>
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {dados.vinculos.map((vinculo) => (
-                <li key={vinculo.id} className="min-w-0">
+          <div className="min-w-0 space-y-5">
+            <header className="flex items-start gap-4 pr-10 sm:pr-12">
+              <Ornamento />
+              <div className="min-w-0 space-y-2.5">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <DialogTitle className="text-[1.9rem] leading-tight sm:text-4xl">
+                    Vínculos familiares no seu mapa
+                  </DialogTitle>
+                  <DialogSelo>
+                    <Sparkles className="size-3" aria-hidden="true" />
+                    Leitura do mapa védico
+                  </DialogSelo>
+                </div>
+                <div
+                  className={estilo.filtros}
+                  role="group"
+                  aria-label="Filtrar vínculos pelo tom"
+                >
                   <button
                     type="button"
-                    className={cn(
-                      'group relative flex h-full w-full flex-col gap-3 overflow-hidden rounded-xl border border-border bg-background p-4 pl-5 text-left transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0'
-                    )}
-                    onClick={() => abrirVinculo(vinculo)}
+                    aria-pressed={filtro === 'todos'}
+                    onClick={() => setFiltro('todos')}
                   >
-                    <span
-                      className={cn(estilo.faixa, estilo[vinculo.tom])}
-                      aria-hidden="true"
-                    />
-                    <span className="flex items-center gap-3">
-                      <Avatar vinculo={vinculo} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-display text-lg font-semibold leading-tight text-foreground">
-                          {vinculo.nome}
-                        </span>
-                        <span className="block text-xs font-medium uppercase tracking-wide text-primary">
-                          {JEITO_DO_VINCULO[vinculo.id].palavra}
-                        </span>
-                      </span>
-                    </span>
-                    <span
-                      className={cn(
-                        estilo.chip,
-                        estilo[vinculo.tom],
-                        'self-start font-medium'
-                      )}
-                    >
-                      {TOM[vinculo.tom].emoji} {TOM[vinculo.tom].rotulo}
-                    </span>
-                    <span className="line-clamp-2 text-sm leading-6 text-foreground/90">
-                      Fala de {vinculo.tema}.
-                    </span>
-                    <Contagem vinculo={vinculo} />
-                    <span className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-primary">
-                      Ver a leitura
-                      <ChevronRight
-                        className="size-4 transition group-hover:translate-x-0.5 motion-reduce:transition-none"
-                        aria-hidden="true"
-                      />
-                    </span>
+                    Todos ({dados.vinculos.length})
                   </button>
-                </li>
-              ))}
+                  {(['apoio', 'equilibrio', 'atrito'] as const).map((tom) => {
+                    const total = dados.vinculos.filter(
+                      (v) => v.tom === tom
+                    ).length;
+                    return total ? (
+                      <button
+                        key={tom}
+                        type="button"
+                        className={estilo[tom]}
+                        aria-pressed={filtro === tom}
+                        onClick={() =>
+                          setFiltro(filtro === tom ? 'todos' : tom)
+                        }
+                      >
+                        <span
+                          className={estilo.pontoFiltro}
+                          aria-hidden="true"
+                        />
+                        <span className="text-foreground">
+                          {total} {ROTULO_DO_FILTRO[tom](total)}
+                        </span>
+                      </button>
+                    ) : null;
+                  })}
+                </div>
+                <DialogDescription className="max-w-2xl text-sm leading-6">
+                  Toque em um parente para ver o que fortalece o laço, o que
+                  pede atenção e o que refletir. É uma leitura simbólica do mapa
+                  védico, para reflexão: não descreve as pessoas reais.
+                </DialogDescription>
+              </div>
+            </header>
+            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {dados.vinculos
+                .filter((v) => filtro === 'todos' || v.tom === filtro)
+                .map((vinculo, indice) => {
+                  return (
+                    <li key={vinculo.id} className="min-w-0">
+                      <button
+                        type="button"
+                        className={cn(
+                          estilo.cartaoVinculo,
+                          estilo[`tom-${vinculo.tom}`],
+                          'group'
+                        )}
+                        onClick={() => abrirVinculo(vinculo)}
+                      >
+                        <Enfeite variante={indice % 3} />
+                        <span className="flex items-start gap-3">
+                          <Avatar vinculo={vinculo} />
+                          <span className="min-w-0 flex-1 space-y-1.5 pr-6 pt-0.5 sm:pt-1">
+                            <span className="block font-display text-xl font-semibold leading-tight text-foreground">
+                              {vinculo.nome}
+                            </span>
+                            <span className="block text-[0.7rem] font-medium uppercase tracking-[0.08em] text-muted-foreground">
+                              {JEITO_DO_VINCULO[vinculo.id].palavra}
+                            </span>
+                            <SeloDoTom tom={vinculo.tom} />
+                          </span>
+                        </span>
+                        <span className={cn(estilo.texto, 'line-clamp-2')}>
+                          Fala de {vinculo.tema}.
+                        </span>
+                        <Contagem vinculo={vinculo} />
+                        <span className={estilo.verLeitura}>
+                          Ver a leitura
+                          <ArrowRight
+                            className="size-3.5 transition group-hover:translate-x-0.5 motion-reduce:transition-none"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
             </ul>
             <p className="text-xs leading-5 text-muted-foreground">
               {dados.limite} Primos e tios paternos não têm regra fixa na
@@ -691,7 +906,7 @@ export function VinculosFamiliares({
           )}
         >
           {aberto ? (
-            <div className="space-y-4">
+            <div className="min-w-0 space-y-4">
               <div className="flex items-start gap-4 pr-6">
                 <Avatar vinculo={aberto} grande />
                 <div className="min-w-0 space-y-1.5">
@@ -701,15 +916,7 @@ export function VinculosFamiliares({
                   <DialogTitle className="text-3xl leading-tight">
                     {aberto.nome}
                   </DialogTitle>
-                  <span
-                    className={cn(
-                      estilo.chip,
-                      estilo[aberto.tom],
-                      'inline-block font-medium'
-                    )}
-                  >
-                    {TOM[aberto.tom].emoji} {TOM[aberto.tom].rotulo}
-                  </span>
+                  <SeloDoTom tom={aberto.tom} />
                 </div>
               </div>
               <DialogDescription className="text-sm leading-6 text-foreground/90">
