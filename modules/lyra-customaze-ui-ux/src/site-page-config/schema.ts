@@ -323,10 +323,11 @@ const appPageConfigSchema = z.object({
     errorDescription: z.string().min(1),
     retryButtonLabel: z.string().min(1),
   }),
+  // Linha de cima e descrição podem ficar vazias: a página não as mostra.
   profile: z.object({
-    pageEyebrow: z.string().min(1),
+    pageEyebrow: z.string(),
     pageTitle: z.string().min(1),
-    pageDescription: z.string().min(1),
+    pageDescription: z.string(),
   }),
 });
 

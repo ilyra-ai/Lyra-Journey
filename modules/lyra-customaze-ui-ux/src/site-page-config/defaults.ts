@@ -658,10 +658,9 @@ const defaultAppPageConfig: AppPageConfig = {
     retryButtonLabel: 'Tentar novamente',
   },
   profile: {
-    pageEyebrow: 'Perfil',
+    pageEyebrow: '',
     pageTitle: 'Seu perfil, hábitos e contexto em um só lugar',
-    pageDescription:
-      'Atualize dados pessoais, nascimento, hábitos e histórico.',
+    pageDescription: '',
   },
 };
 

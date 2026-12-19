@@ -9,7 +9,6 @@ import { z } from 'zod';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import {
   Form,
   FormControl,
@@ -37,7 +36,7 @@ import {
   CardDescription,
   CardFooter,
 } from '@/components/ui/card';
-import { TrendingUp, Calendar, Clock, LogOut } from 'lucide-react';
+import { Calendar, Clock, LogOut } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -46,24 +45,13 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  ChartContainer,
-  ChartFigure,
-  ChartTooltip,
-  ChartTooltipContent,
-} from '@/components/ui/chart';
-import { resumoDoGrafico } from '@/lib/graficos/resumo';
-import { Line, LineChart, XAxis, YAxis, CartesianGrid } from 'recharts';
 import { DatePicker } from '@/components/ui/date-picker';
 import { differenceInYears, parseISO, format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { TimeInput } from '@/components/ui/time-input';
 import { AvatarUploader } from './AvatarUploader';
 import { HabitList } from './HabitList';
 import { GradeDeCartoesDoPerfil } from './GradeDeCartoesDoPerfil';
-import { DailyMetric } from '@/hooks/use-daily-metrics';
-import { db as databaseClient } from '@/integrations/mysql/client';
 import { AccountSubscriptionCard } from '@/components/subscription/AccountSubscriptionCard';
 import { MenstrualCycleSettings } from './MenstrualCycleSettings';
 import { AccountEmailCard } from './AccountEmailCard';
@@ -81,7 +69,6 @@ import {
   METAS_DO_PERFIL,
   NIVEL_DE_ATIVIDADE,
 } from '@/components/onboarding/opcoes-de-perfil';
-import { paginaSaindo } from '@/lib/navegador/saida-da-pagina';
 
 // --- Data Definitions ---
 // --- Zod Schema ---
@@ -160,175 +147,6 @@ export function buildProfileUpdatePayload(data: ProfileValues) {
     // Mesma regra do onboarding: nenhuma meta escolhida é gravada como nulo.
     goals: data.goals && data.goals.length > 0 ? data.goals : null,
   };
-}
-
-// --- Progress Chart Component ---
-const chartConfig = {
-  weight: {
-    label: 'Peso (kg)',
-    color: 'hsl(var(--primary))',
-  },
-};
-
-function ProgressChart({
-  userId,
-  db,
-}: {
-  userId: string;
-  db: typeof databaseClient;
-}) {
-  const [data, setData] = React.useState<
-    { date: string; dia: string; weight: number }[]
-  >([]);
-  const [loading, setLoading] = React.useState(true);
-  // Falha de leitura é diferente de "sem dados" (tarefa 57).
-  const [falhou, setFalhou] = React.useState(false);
-
-  // Carrega o peso dos últimos 6 meses (o estado inicial já é "carregando").
-  React.useEffect(() => {
-    let active = true;
-
-    const fetchWeightData = async () => {
-      const sixMonthsAgo = format(
-        new Date(Date.now() - 180 * 24 * 60 * 60 * 1000),
-        'yyyy-MM-dd'
-      );
-
-      const { data: metrics, error } = await db
-        .from('daily_metrics')
-        .select('date, weight_kg')
-        .eq('user_id', userId)
-        .gte('date', sixMonthsAgo)
-        .not('weight_kg', 'is', null)
-        .order('date', { ascending: true });
-
-      // Página saindo: o navegador cancelou a busca (não é falha).
-      if (!active || paginaSaindo()) return;
-
-      if (error) {
-        console.error('Erro ao carregar o histórico de peso:', error);
-        setData([]);
-        setFalhou(true);
-      } else {
-        // Dia e mês no eixo (antes só o mês, repetido em vários pontos).
-        const chartData = (metrics as Pick<DailyMetric, 'date' | 'weight_kg'>[])
-          .filter((m) => m.weight_kg !== null)
-          .map((m) => ({
-            date: m.date,
-            dia: format(parseISO(m.date), 'dd/MM', { locale: ptBR }),
-            weight: m.weight_kg as number,
-          }));
-        setData(chartData);
-        setFalhou(false);
-      }
-      setLoading(false);
-    };
-
-    void fetchWeightData();
-
-    return () => {
-      active = false;
-    };
-  }, [userId, db]);
-
-  if (loading) {
-    return <Skeleton className="h-[250px] w-full rounded-xl" />;
-  }
-
-  if (data.length === 0) {
-    return (
-      <Card className="col-span-full">
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Progresso Longitudinal</CardTitle>
-          <TrendingUp
-            className="h-5 w-5 text-muted-foreground"
-            aria-hidden="true"
-          />
-        </CardHeader>
-        <CardContent>
-          {falhou ? (
-            <p
-              role="alert"
-              className="rounded-md border border-destructive/20 bg-destructive-light p-4 text-sm text-destructive"
-            >
-              Não foi possível carregar o histórico de peso agora. Recarregue a
-              página para tentar de novo.
-            </p>
-          ) : (
-            <div className="rounded-md border border-dashed border-border bg-background p-6 text-center">
-              <p className="text-muted-foreground">
-                Nenhum dado de peso encontrado nos últimos 6 meses.
-              </p>
-              <p className="mt-2 text-xs text-muted-foreground">
-                Registre seu peso para visualizar o progresso.
-              </p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    );
-  }
-
-  return (
-    <Card className="col-span-full">
-      <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle>Progresso Longitudinal (Peso)</CardTitle>
-        <TrendingUp
-          className="h-5 w-5 text-muted-foreground"
-          aria-hidden="true"
-        />
-      </CardHeader>
-      <CardContent>
-        <ChartFigure
-          resumo={resumoDoGrafico('Peso nos últimos 6 meses', [
-            {
-              nome: 'Peso',
-              valores: data.map((ponto) => ponto.weight),
-              unidade: 'kg',
-            },
-          ])}
-        >
-          <ChartContainer
-            config={chartConfig}
-            className="min-h-[200px] w-full border-0 p-0"
-          >
-            <LineChart
-              data={data}
-              margin={{ top: 5, right: 10, left: 10, bottom: 0 }}
-            >
-              <CartesianGrid vertical={false} />
-              <XAxis
-                dataKey="dia"
-                tickLine={false}
-                axisLine={false}
-                tickMargin={8}
-                minTickGap={24}
-              />
-              <YAxis
-                domain={['dataMin - 5', 'dataMax + 5']}
-                axisLine={false}
-                tickLine={false}
-                width={56}
-                unit=" kg"
-                allowDecimals={false}
-              />
-              <ChartTooltip content={<ChartTooltipContent />} />
-              <Line
-                dataKey="weight"
-                type="monotone"
-                stroke="var(--color-weight)"
-                strokeWidth={2}
-                dot={{ r: 3, fill: 'hsl(var(--primary))', strokeWidth: 0 }}
-              />
-            </LineChart>
-          </ChartContainer>
-        </ChartFigure>
-        <p className="text-sm text-muted-foreground mt-4 text-center">
-          Exibindo dados de peso dos últimos 6 meses.
-        </p>
-      </CardContent>
-    </Card>
-  );
 }
 
 // --- Main Component ---
@@ -509,16 +327,30 @@ export function ProfileForm() {
         <Button asChild variant="outline" className="min-h-11">
           <a href="#perfil-pessoal">Dados e rotina</a>
         </Button>
-        <Button asChild variant="outline" className="min-h-11">
-          <a href="#perfil-conta">Conta e privacidade</a>
-        </Button>
-        {isPlanFeatureEnabled(subscription, 'vedic_insights') ? (
-          <Button asChild variant="outline" className="min-h-11">
-            <Link href="/">Meu mapa no Painel</Link>
-          </Button>
-        ) : null}
       </nav>
       <GradeDeCartoesDoPerfil>
+        <section aria-label="Ações da Conta" className="min-w-0 scroll-mt-24">
+          <Card>
+            <CardHeader>
+              <CardTitle>Ações da Conta</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+              <AvatarUploader
+                currentAvatarUrl={avatarUrl}
+                firstName={firstName}
+                onUploadSuccess={setAvatarUrl}
+              />
+              <Button
+                variant="outline"
+                onClick={handleSignOut}
+                className="min-h-11 w-full"
+              >
+                <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
+                Sair do App
+              </Button>
+            </CardContent>
+          </Card>
+        </section>
         <section
           id="perfil-pessoal"
           aria-label="Dados e rotina"
@@ -838,41 +670,11 @@ export function ProfileForm() {
             </form>
           </Form>
         </section>
-
-        <section aria-label="Ações da Conta" className="min-w-0 scroll-mt-24">
-          <Card>
-            <CardHeader>
-              <CardTitle>Ações da Conta</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              <AvatarUploader
-                currentAvatarUrl={avatarUrl}
-                firstName={firstName}
-                onUploadSuccess={setAvatarUrl}
-              />
-              <Button
-                variant="outline"
-                onClick={handleSignOut}
-                className="min-h-11 w-full"
-              >
-                <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
-                Sair do App
-              </Button>
-            </CardContent>
-          </Card>
-        </section>
         {isPlanFeatureEnabled(subscription, 'personal_habits') ? (
           <HabitList />
         ) : null}
         {genderWatch === 'female' ? <MenstrualCycleSettings /> : null}
         <AccountSubscriptionCard />
-        <section
-          id="perfil-conta"
-          aria-label="E-mail de login"
-          className="min-w-0 scroll-mt-24"
-        >
-          <AccountEmailCard />
-        </section>
         <section
           id="perfil-chaves"
           aria-label="Chaves de acesso"
@@ -880,12 +682,11 @@ export function ProfileForm() {
         >
           <ChavesDeAcessoCard />
         </section>
-        <PrivacyDataCard />
+        <section aria-label="E-mail de login" className="min-w-0">
+          <AccountEmailCard />
+        </section>
         <PurchaseHistoryCard />
-        {session?.user &&
-          isPlanFeatureEnabled(subscription, 'metrics_history_days') && (
-            <ProgressChart userId={session.user.id} db={db} />
-          )}
+        <PrivacyDataCard />
       </GradeDeCartoesDoPerfil>
     </div>
   );

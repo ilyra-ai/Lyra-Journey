@@ -21,7 +21,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <AppShell>
+    <AppShell mostrarApresentacao={false}>
       <PageIntro
         eyebrow={profileConfig.pageEyebrow}
         title={profileConfig.pageTitle}
