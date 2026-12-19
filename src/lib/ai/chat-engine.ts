@@ -209,6 +209,7 @@ function gerarRespostaDoMotor(query: string, context: ChatContext): string {
         faltando: context.lyra?.faltando,
         agora: context.lyra?.agora,
         fuso: context.lyra?.fuso,
+        pesosDosVinculos: context.lyra?.pesosDosVinculos,
       })
     : null;
   if (daLyra) {

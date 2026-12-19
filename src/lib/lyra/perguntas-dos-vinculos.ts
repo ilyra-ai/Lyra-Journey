@@ -6,6 +6,8 @@ import {
   type IdDoVinculo,
   type LeituraDoVinculo,
   lerVinculosFamiliares,
+  type PesosDosVinculos,
+  ponderarVinculos,
 } from './vinculos-familiares';
 
 /**
@@ -105,7 +107,8 @@ const saldo = (v: LeituraDoVinculo) => v.apoios.length - v.atritos.length;
 export function responderSobreVinculos(
   alvo: AlvoDaPergunta,
   mapa: MapaNatal,
-  nome?: string | null
+  nome?: string | null,
+  pesos: PesosDosVinculos = {}
 ): { assunto: string; texto: string } {
   const abertura = nome ? `${nome}, ` : '';
   if (alvo.tipo === 'sem-regra') {
@@ -114,31 +117,45 @@ export function responderSobreVinculos(
       texto: `${abertura}para ${alvo.parente} a tradição não tem uma regra fixa no mapa, e prefiro não inventar. Posso ler com você mãe, pai, irmãos, avós, tios maternos, par, filhos, sogros e netos.`,
     };
   }
-  const leitura = lerVinculosFamiliares(mapa);
-  if (!leitura) {
+  const doMapa = lerVinculosFamiliares(mapa);
+  if (!doMapa) {
     return {
       assunto: 'vinculo-indisponivel',
       texto: `${abertura}para ler os seus vínculos eu preciso da hora do seu nascimento: sem ela, a Lua pode estar em dois signos no seu dia, e cada um daria uma leitura diferente. Complete a hora no seu perfil.`,
     };
   }
+  const leitura = ponderarVinculos(doMapa, pesos);
   const convite =
     'Quer ir mais fundo? Em Parentesco você vê este laço por inteiro e pode juntar os dados da pessoa para cruzar os dois mapas.';
   if (alvo.tipo === 'familia') {
     const ordenados = [...leitura.vinculos].sort((a, b) => saldo(b) - saldo(a));
     const apoio = ordenados[0];
-    const atencao = ordenados[ordenados.length - 1];
+    // O que a pessoa diz que pesa vale mais que o mapa; o que ela diz que
+    // não pesa nunca volta como ponto de atenção.
+    const atencao =
+      ordenados.find((v) => v.pesa === 'sim') ??
+      ordenados.filter((v) => v.pesa !== 'nao' && v.atritos.length).at(-1);
     return {
       assunto: 'vinculo-familia',
       texto: [
-        `${abertura}olhei os seus ${leitura.vinculos.length} vínculos no mapa, e dois se destacam.`,
+        `${abertura}olhei os seus ${leitura.vinculos.length} vínculos no mapa${atencao ? ', e dois se destacam' : ''}.`,
         ...lista(`🌿 Onde aparece mais apoio: ${apoio.nome}`, apoio.apoios),
         `Este laço fala de ${apoio.tema}.`,
-        ...lista(
-          `🔎 Onde o mapa pede mais atenção: ${atencao.nome}`,
-          atencao.atritos
-        ),
-        `Este laço fala de ${atencao.tema}.`,
-        ...lista('Para olhar com calma', [atencao.reflexoes[0]]),
+        ...(atencao
+          ? [
+              ...lista(
+                `🔎 ${atencao.pesa === 'sim' ? 'Onde vale mais atenção' : 'Onde o mapa pede mais atenção'}: ${atencao.nome}`,
+                [
+                  ...(atencao.pesa === 'sim'
+                    ? ['Você disse que este vínculo pesa hoje.']
+                    : []),
+                  ...atencao.atritos,
+                ]
+              ),
+              `Este laço fala de ${atencao.tema}.`,
+            ]
+          : ['Pelo que você me contou, nenhum vínculo pede atenção agora.']),
+        ...lista('Para olhar com calma', [(atencao ?? apoio).reflexoes[0]]),
         convite,
         leitura.limite,
       ].join('\n\n'),

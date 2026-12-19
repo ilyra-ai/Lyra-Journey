@@ -45,10 +45,14 @@ import {
 import { OrnamentoDoPopup } from '@/components/ui/cabecalho-do-popup';
 import { useKeyedResource } from '@/hooks/use-keyed-resource';
 import { buscarJson } from '@/lib/http/transporte';
-import type {
-  IdDoVinculo,
-  LeituraDoVinculo,
-  VinculosFamiliares as Vinculos,
+import {
+  type IdDoVinculo,
+  type LeituraDoVinculo,
+  NOMES_DOS_VINCULOS,
+  type PesoDoVinculo,
+  type PesosDosVinculos,
+  ponderarVinculos,
+  type VinculosFamiliares as Vinculos,
 } from '@/lib/lyra/vinculos-familiares';
 import type { PlanoComDados } from '@/lib/prevencao/servico';
 import type { SituacaoDoExame } from '@/lib/prevencao/plano';
@@ -169,7 +173,7 @@ const PESO = [
   { valor: 'as-vezes', rotulo: 'Às vezes' },
   { valor: 'nao', rotulo: 'Não pesa' },
 ] as const;
-type Peso = (typeof PESO)[number]['valor'];
+type Peso = PesoDoVinculo;
 
 const SITUACAO: Record<SituacaoDoExame, { rotulo: string; ponto: string }> = {
   'em-dia': { rotulo: 'Em dia', ponto: 'bg-success' },
@@ -405,8 +409,8 @@ function CuidarDeVoce({
           ))}
         </div>
         <p className="text-xs leading-5 text-muted-foreground">
-          A resposta fica só com você e ajuda a Lyra a lembrar do cuidado com o
-          estresse.
+          A resposta fica guardada na sua conta e muda o que a Lyra mostra deste
+          vínculo no Painel, no Parentesco e na conversa.
         </p>
       </fieldset>
 
@@ -466,12 +470,15 @@ function CuidarDeVoce({
  * diagnóstico nem previsão, e sem relacionar conflito a doença.
  */
 export function VinculosFamiliares({
-  dados,
+  dados: doMapa,
+  pesos,
   className,
   abrirTodos = false,
   aoFecharTodos,
 }: {
   dados: Vinculos | null;
+  /** Respostas já gravadas, para a leitura nascer com elas (tarefa 277). */
+  pesos?: PesosDosVinculos;
   className?: string;
   /** "Parentesco" no menu principal abre a tela completa (tarefa 239). */
   abrirTodos?: boolean;
@@ -479,7 +486,7 @@ export function VinculosFamiliares({
 }) {
   const [todosPeloBotao, setTodosAbertos] = useState(false);
   const todosAbertos = todosPeloBotao || abrirTodos;
-  const [aberto, setAberto] = useState<LeituraDoVinculo | null>(null);
+  const [idAberto, setAberto] = useState<IdDoVinculo | null>(null);
   const [planoSalvo, setPlano] = useState<Plano>(null);
   const [salvando, setSalvando] = useState(false);
   const [familia, setFamilia] = useState<Familia>('origem');
@@ -489,12 +496,17 @@ export function VinculosFamiliares({
   const [escolhido, setEscolhido] = useState<IdDoVinculo | null>(null);
   // A resposta "pesa?" aparece já no cartão, então a prevenção é lida junto.
   const prevencao = useKeyedResource<Plano>(
-    dados ? 'prevencao' : null,
+    doMapa ? 'prevencao' : null,
     lerPlanoDePrevencao,
     registrarErroDaPrevencao,
     null
   );
   const plano = planoSalvo ?? prevencao.data;
+  // A resposta "pesa para você hoje?" refaz tom, alertas e ordem na hora.
+  const respondidos =
+    plano && plano !== 'indisponivel' ? plano.vinculosRespondidos : pesos;
+  const dados = doMapa && ponderarVinculos(doMapa, respondidos ?? {});
+  const aberto = dados?.vinculos.find((v) => v.id === idAberto) ?? null;
   // Sem referência confiável no mapa (sem hora e com a Lua mudando de
   // signo no dia), o cartão explica o que falta em vez de sumir: assim
   // "Parentesco" no menu (tarefa 239) sempre leva a uma resposta.
@@ -529,7 +541,7 @@ export function VinculosFamiliares({
   }
 
   function abrirVinculo(vinculo: LeituraDoVinculo) {
-    setAberto(vinculo);
+    setAberto(vinculo.id);
   }
 
   const daFamilia = vinculosDaFamilia(dados.vinculos, familia);
@@ -557,6 +569,17 @@ export function VinculosFamiliares({
       return;
     }
     setPlano(resposta.corpo as PlanoComDados);
+    // Quem está em foco continua na tela mesmo quando deixa de pedir atenção.
+    if (selecionado?.id === id) setEscolhido(id);
+    const nome = NOMES_DOS_VINCULOS[id];
+    toast.success('Leitura atualizada.', {
+      description:
+        peso === 'nao'
+          ? `${nome}: não vai mais aparecer entre os que pedem atenção. Você pode mudar quando quiser.`
+          : peso === 'sim'
+            ? `${nome}: passa a vir primeiro.`
+            : `${nome}: a Lyra vai considerar que pesa às vezes.`,
+    });
   }
 
   return (
@@ -905,7 +928,11 @@ export function VinculosFamiliares({
                   <Lista
                     itens={aberto.atritos}
                     marcador="•"
-                    vazio="O mapa não mostra sinais tradicionais de atrito neste vínculo."
+                    vazio={
+                      aberto.pesa === 'nao'
+                        ? 'Você disse que este vínculo não pesa hoje, então a Lyra não destaca alertas. Se isso mudar, responda de novo em "Cuidar de você".'
+                        : 'O mapa não mostra sinais tradicionais de atrito neste vínculo.'
+                    }
                   />
                 </Secao>
                 <Secao

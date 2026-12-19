@@ -82,7 +82,12 @@ export function vinculosDaFamilia(
 export function vinculoInicial(
   vinculos: readonly LeituraDoVinculo[]
 ): LeituraDoVinculo | null {
-  return vinculos.find((item) => item.tom === 'atrito') ?? vinculos[0] ?? null;
+  return (
+    vinculos.find((item) => item.pesa === 'sim') ??
+    vinculos.find((item) => item.tom === 'atrito') ??
+    vinculos[0] ??
+    null
+  );
 }
 
 /**
@@ -100,9 +105,8 @@ export function vinculosEmDestaque(
     daFamilia.find((item) => item.id === escolhido) ??
     vinculoInicial(daFamilia);
   const outraFamilia = familia === 'origem' ? 'sua' : 'origem';
-  const outros = [
-    ...daFamilia,
-    ...vinculosDaFamilia(vinculos, outraFamilia),
-  ].filter((item) => item.tom === 'atrito' && item.id !== foco?.id);
+  const outros = [...daFamilia, ...vinculosDaFamilia(vinculos, outraFamilia)]
+    .filter((item) => item.tom === 'atrito' && item.id !== foco?.id)
+    .sort((a, b) => Number(b.pesa === 'sim') - Number(a.pesa === 'sim'));
   return foco ? [foco, ...outros] : outros;
 }

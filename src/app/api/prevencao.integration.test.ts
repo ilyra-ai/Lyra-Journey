@@ -10,6 +10,7 @@ import {
 import { PLANO_DE_BASE } from '@/types/subscription';
 import { chamar } from '../../../tests/integration/http';
 import { GET as catalogo, PATCH as revisar } from './admin/prevencao/route';
+import { GET as lerPainel } from './astrologia/painel/route';
 import { GET, PATCH } from './prevencao/route';
 
 async function mulherDe52(id: string) {
@@ -90,6 +91,15 @@ describe('Prevenção do titular', () => {
     const comVinculo = vinculo.json as PlanoComDados;
     expect(comVinculo.estresse?.vinculos).toEqual(['Pai']);
     expect(comVinculo.vinculosRespondidos).toEqual({ pai: 'sim' });
+    // O painel já nasce com a resposta (tarefa 277), e só com a do titular.
+    const pesosNoPainel = async (usuario: typeof pessoa) =>
+      (await chamar(lerPainel, { usuario })).json;
+    expect(await pesosNoPainel(pessoa)).toMatchObject({
+      pesosDosVinculos: { pai: 'sim' },
+    });
+    expect(await pesosNoPainel(await criarUsuario())).toMatchObject({
+      pesosDosVinculos: {},
+    });
 
     // Desfazer: apagar exame, tirar histórico, vínculo que não pesa.
     await alterar({

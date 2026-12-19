@@ -1,6 +1,10 @@
 import { lerPerfilAstrologico } from '@/lib/astrology/perfil-astrologico';
 import { dataLocal } from '@/lib/astrology/tempo';
 import { HttpError } from '@/lib/http-error';
+import type {
+  PesoDoVinculo,
+  PesosDosVinculos,
+} from '@/lib/lyra/vinculos-familiares';
 import { executeStatement, queryRows, withTransaction } from '@/lib/mysql/pool';
 
 import {
@@ -107,6 +111,17 @@ export type PlanoComDados = PlanoDePrevencao & {
   historico: Array<{ parente: Parente; condicao: Condicao }>;
   vinculosRespondidos: Record<string, 'sim' | 'as-vezes' | 'nao'>;
 };
+
+/** Respostas do titular a "Este vínculo pesa para você hoje?". */
+export async function lerPesosDosVinculos(
+  userId: string
+): Promise<PesosDosVinculos> {
+  const linhas = await queryRows<{ vinculo_id: string; pesa: PesoDoVinculo }>(
+    'SELECT vinculo_id, pesa FROM prevencao_vinculos WHERE user_id = ?',
+    [userId]
+  );
+  return Object.fromEntries(linhas.map((v) => [v.vinculo_id, v.pesa]));
+}
 
 /** Plano de prevenção do próprio titular. */
 export async function lerPlanoDoTitular(

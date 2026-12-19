@@ -95,6 +95,7 @@ import { queryRows } from '@/lib/mysql/pool';
 import { lerEstadoDosGrupos } from '@/lib/plataforma/funcionalidades';
 import { CHAVES_DOS_GRUPOS, GRUPOS_FUNCIONAIS } from '@/lib/plataforma/grupos';
 import { alvoDaPergunta } from '@/lib/lyra/perguntas-dos-vinculos';
+import { lerPesosDosVinculos } from '@/lib/prevencao/servico';
 import { requireServerSession } from '@/lib/mysql/server-auth';
 import { registrarErroInterno } from '@/lib/observability/log-seguro';
 import {
@@ -339,6 +340,15 @@ export async function POST(request: Request) {
               mapa: null,
             };
 
+      // "Pesa para você hoje?" (tarefa 277) só entra na resposta do próprio
+      // motor: na análise aprofundada (++) o texto vai para o modelo de IA.
+      const pesosDosVinculos =
+        mapaNatal &&
+        !pedidoDeAnalise(query).aprofundar &&
+        alvoDaPergunta(pedidoDeAnalise(query).pergunta)
+          ? await lerPesosDosVinculos(session.user.id)
+          : undefined;
+
       const [opcoesDoTurno] = turno
         ? await queryRows<{ memory_excluded: number }>(
             'SELECT memory_excluded FROM chat_turns WHERE id = ? AND user_id = ?',
@@ -402,6 +412,7 @@ export async function POST(request: Request) {
           gruposFuncionais: grupos,
           lyra: {
             mapa: mapaNatal,
+            pesosDosVinculos,
             faltando: perfilAstrologico.faltando,
             fuso: perfilAstrologico.localDoDia?.fuso ?? null,
           },

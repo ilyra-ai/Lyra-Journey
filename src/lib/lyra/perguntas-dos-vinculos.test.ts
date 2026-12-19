@@ -7,7 +7,7 @@ import { PERGUNTAS_DE_PARENTESCO } from '@/lib/site-page-config/perguntas-de-par
 
 import { alvoDaPergunta } from './perguntas-dos-vinculos';
 import { responderComoLyra } from './responder';
-import { lerVinculosFamiliares } from './vinculos-familiares';
+import { lerVinculosFamiliares, ponderarVinculos } from './vinculos-familiares';
 
 // Pessoa fictícia.
 const mapa = calcularMapaNatal(
@@ -99,5 +99,53 @@ describe('Perguntas sobre parentes no chat', () => {
         lyra: { mapa },
       })
     ).toContain('o que o seu mapa mostra');
+  });
+});
+
+describe('"Pesa para você hoje?" muda a leitura (tarefa 277)', () => {
+  const leitura = lerVinculosFamiliares(mapa)!;
+  const pai = leitura.vinculos.find((v) => v.id === 'pai')!;
+  const mae = leitura.vinculos.find((v) => v.id === 'mae')!;
+
+  it('sem resposta, nada muda', () => {
+    expect(ponderarVinculos(leitura, {})).toEqual(leitura);
+    expect([pai.tom, mae.tom]).toEqual(['atrito', 'apoio']);
+  });
+
+  it('o que não pesa deixa de pedir atenção; o que pesa vem primeiro', () => {
+    const nova = ponderarVinculos(leitura, { pai: 'nao', mae: 'sim' });
+    expect(nova.vinculos[0]).toMatchObject({ id: 'mae', tom: 'atrito' });
+    expect(nova.vinculos.at(-1)).toMatchObject({ id: 'pai', atritos: [] });
+    expect(nova.vinculos.at(-1)!.tom).not.toBe('atrito');
+    // O mapa em si não é alterado: mudar de ideia traz a leitura de volta.
+    expect(pai.atritos.length).toBeGreaterThan(0);
+    expect(
+      ponderarVinculos(leitura, { pai: 'as-vezes' }).vinculos.find(
+        (v) => v.id === 'pai'
+      )!.atritos
+    ).toEqual(pai.atritos);
+  });
+
+  it('a conversa segue a resposta e não insiste no que foi resolvido', () => {
+    const responder = (
+      pergunta: string,
+      pesosDosVinculos: Parameters<typeof ponderarVinculos>[1]
+    ) => responderComoLyra(pergunta, { nome: 'Ana', mapa, pesosDosVinculos })!;
+    const sobreOPai = responder('O que o mapa diz sobre o meu pai?', {
+      pai: 'nao',
+    }).texto;
+    expect(sobreOPai).toContain('não pesa hoje');
+    expect(sobreOPai).not.toContain('O que pede atenção');
+
+    const familia = 'O que o meu mapa diz da minha família?';
+    expect(responder(familia, { mae: 'sim' }).texto).toContain(
+      'Onde vale mais atenção: Mãe'
+    );
+    const tudoBem = Object.fromEntries(
+      leitura.vinculos.map((v) => [v.id, 'nao' as const])
+    );
+    expect(responder(familia, tudoBem).texto).toContain(
+      'nenhum vínculo pede atenção agora'
+    );
   });
 });

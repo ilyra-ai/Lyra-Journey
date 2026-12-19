@@ -33,6 +33,7 @@ import { buscarJson } from '@/lib/http/transporte';
 import { ouvirMapaAtualizado } from '@/lib/astrology/evento-do-mapa';
 import { dataLocal } from '@/lib/astrology/tempo';
 import type { PainelCelestial } from '@/lib/astrology/painel-celestial';
+import type { PesosDosVinculos } from '@/lib/lyra/vinculos-familiares';
 import type { LeituraDaLyra } from '@/lib/lyra/leitura-do-mapa';
 import type { LeituraTropical } from '@/lib/lyra/leitura-tropical';
 import identidade from '@/components/public/CelestialIdentity.module.css';
@@ -71,6 +72,8 @@ const ABAS = [
 type Tipo = (typeof TIPOS)[number]['id'];
 type Aba = (typeof ABAS)[number]['id'];
 type Dia = PainelCelestial['dias'][number];
+/** O painel do dia e o que a pessoa respondeu sobre cada vínculo. */
+type Painel = PainelCelestial & { pesosDosVinculos?: PesosDosVinculos };
 const registrarErro = (erro: unknown) =>
   console.error('Falha ao carregar o painel celestial:', erro);
 function resumo(leitura: LeituraDaLyra, tipo: Tipo) {
@@ -179,20 +182,19 @@ export function CelestialDashboard() {
       : 'mapa'
     : null;
   const modalAberto = modal ?? (ponto ? 'mapa' : modalPeloMenu);
-  const ler = useCallback(async (): Promise<PainelCelestial | null> => {
+  const ler = useCallback(async (): Promise<Painel | null> => {
     const resposta = await buscarJson('/api/astrologia/painel', {
       cache: 'no-store',
     });
     if (!resposta.ok) throw new Error(resposta.falha.message);
-    return resposta.corpo as PainelCelestial;
+    return resposta.corpo as Painel;
   }, []);
-  const { data, loading, error, refresh } =
-    useKeyedResource<PainelCelestial | null>(
-      session && acesso.enabled ? `${session.user.id}:${versao}` : null,
-      ler,
-      registrarErro,
-      null
-    );
+  const { data, loading, error, refresh } = useKeyedResource<Painel | null>(
+    session && acesso.enabled ? `${session.user.id}:${versao}` : null,
+    ler,
+    registrarErro,
+    null
+  );
   const lerOcidental = useCallback(async () => {
     const resposta = await buscarJson('/api/astrologia/ocidental', {
       cache: 'no-store',
@@ -507,6 +509,7 @@ export function CelestialDashboard() {
             <div className={styles.ladoDoMapa}>
               <VinculosFamiliares
                 dados={data.leitura?.vinculos ?? null}
+                pesos={data.pesosDosVinculos}
                 className={styles.card}
                 abrirTodos={parentescoPelaUrl}
                 aoFecharTodos={() => tirarDaUrl(PARAMETRO_DO_PARENTESCO)}

@@ -217,6 +217,10 @@ export const NOMES_DOS_VINCULOS: Readonly<Record<IdDoVinculo, string>> =
 const CASAS_DIFICEIS = new Set([6, 8, 12]);
 const CASAS_DE_APOIO = new Set([1, 4, 5, 7, 9, 10]);
 
+/** Resposta da pessoa a "Este vínculo pesa para você hoje?". */
+export type PesoDoVinculo = 'sim' | 'as-vezes' | 'nao';
+export type PesosDosVinculos = Partial<Record<string, PesoDoVinculo>>;
+
 export interface LeituraDoVinculo {
   id: IdDoVinculo;
   nome: string;
@@ -232,6 +236,8 @@ export interface LeituraDoVinculo {
   reflexoes: readonly string[];
   /** De onde vem a leitura (casa, significador e referência). */
   origem: string;
+  /** O que a pessoa respondeu sobre este vínculo, se respondeu. */
+  pesa?: PesoDoVinculo;
 }
 
 export interface VinculosFamiliares {
@@ -380,5 +386,55 @@ export function lerVinculosFamiliares(
     limite: mapa.lagna
       ? LIMITE_DOS_VINCULOS
       : `${LIMITE_DOS_VINCULOS} Sem o Ascendente, as casas são contadas a partir da Lua natal (Chandra Lagna), técnica tradicional menos precisa.`,
+  };
+}
+
+function ponderarVinculo(
+  vinculo: LeituraDoVinculo,
+  pesa: PesoDoVinculo | undefined
+): LeituraDoVinculo {
+  if (!pesa) return vinculo;
+  if (pesa === 'nao') {
+    return {
+      ...vinculo,
+      pesa,
+      tom: vinculo.apoios.length ? 'apoio' : 'equilibrio',
+      atritos: [],
+      resumo: `Você disse que este vínculo não pesa hoje. No seu mapa, ele fala de ${vinculo.tema}.`,
+    };
+  }
+  if (pesa === 'sim') {
+    return {
+      ...vinculo,
+      pesa,
+      tom: 'atrito',
+      resumo: `Você disse que este vínculo pesa hoje, e por isso ele vem primeiro. No seu mapa, ele fala de ${vinculo.tema}.`,
+    };
+  }
+  return {
+    ...vinculo,
+    pesa,
+    tom: vinculo.tom === 'apoio' ? 'equilibrio' : vinculo.tom,
+    resumo: `Você disse que este vínculo pesa às vezes. No seu mapa, ele fala de ${vinculo.tema}.`,
+  };
+}
+
+/**
+ * Junta a leitura do mapa com o que a pessoa vive hoje (tarefa 277). As
+ * posições dos planetas são astronômicas e não mudam; mudam o tom, os
+ * alertas e a ordem. O que não pesa deixa de pedir atenção, para a Lyra não
+ * insistir num conflito já resolvido, e o que pesa vem primeiro.
+ */
+export function ponderarVinculos(
+  leitura: VinculosFamiliares,
+  pesos: PesosDosVinculos
+): VinculosFamiliares {
+  const ordem = (v: LeituraDoVinculo) =>
+    v.pesa === 'sim' ? 0 : v.pesa === 'nao' ? 2 : 1;
+  return {
+    ...leitura,
+    vinculos: leitura.vinculos
+      .map((vinculo) => ponderarVinculo(vinculo, pesos[vinculo.id]))
+      .sort((a, b) => ordem(a) - ordem(b)),
   };
 }

@@ -38,6 +38,7 @@ import {
   alvoDaPergunta,
   responderSobreVinculos,
 } from './perguntas-dos-vinculos';
+import type { PesosDosVinculos } from './vinculos-familiares';
 
 export interface ContextoDaLyra {
   nome?: string | null;
@@ -45,6 +46,8 @@ export interface ContextoDaLyra {
   /** O que falta no perfil para o mapa (data, hora, local). */
   faltando?: Array<'data' | 'hora' | 'local'>;
   agora?: Date;
+  /** Respostas a "pesa para você hoje?", por vínculo (tarefa 277). */
+  pesosDosVinculos?: PesosDosVinculos;
   /** Fuso IANA de onde a pessoa está (para o relógio dos doshas). */
   fuso?: string | null;
 }
@@ -349,7 +352,12 @@ export function responderComoLyra(
   const parente = alvoDaPergunta(pergunta);
   if (parente) {
     return contexto.mapa
-      ? responderSobreVinculos(parente, contexto.mapa, contexto.nome)
+      ? responderSobreVinculos(
+          parente,
+          contexto.mapa,
+          contexto.nome,
+          contexto.pesosDosVinculos
+        )
       : semMapa(contexto);
   }
 
