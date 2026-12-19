@@ -227,19 +227,25 @@ function Secao({
 function Avatar({
   vinculo,
   grande = false,
+  pequeno = false,
 }: {
   vinculo: LeituraDoVinculo;
   grande?: boolean;
+  pequeno?: boolean;
 }) {
   return (
     <Image
       src={ILUSTRACAO_DO_VINCULO[vinculo.id]}
       alt=""
       aria-hidden="true"
-      sizes={grande ? '96px' : '84px'}
+      sizes={grande ? '96px' : pequeno ? '64px' : '84px'}
       className={cn(
         'shrink-0 object-contain drop-shadow-[0_6px_10px_rgb(60_40_10/0.18)]',
-        grande ? 'size-24' : 'size-[72px] sm:size-[84px]'
+        grande
+          ? 'size-24'
+          : pequeno
+            ? 'size-14 sm:size-16'
+            : 'size-[72px] sm:size-[84px]'
       )}
     />
   );
@@ -725,12 +731,19 @@ export function VinculosFamiliares({
       </div>
 
       {selecionado ? (
-        <div className={estilo.detalhe} aria-live="polite">
+        <div
+          className={cn(estilo.detalhe, estilo[`tom-${selecionado.tom}`])}
+          aria-live="polite"
+        >
           <div className={estilo.detalheTopo}>
-            <h3>{selecionado.nome}</h3>
-            <span className={cn(estilo.chip, estilo[selecionado.tom])}>
-              {TOM[selecionado.tom].rotulo}
-            </span>
+            <Avatar vinculo={selecionado} pequeno />
+            <div className={estilo.detalheNome}>
+              <h3>{selecionado.nome}</h3>
+              <span className={estilo.palavra}>
+                {JEITO_DO_VINCULO[selecionado.id].palavra}
+              </span>
+              <SeloDoTom tom={selecionado.tom} />
+            </div>
             <button
               type="button"
               className={estilo.leituraCompleta}
@@ -739,7 +752,10 @@ export function VinculosFamiliares({
               Ver leitura completa
             </button>
           </div>
-          <p className={estilo.resumo}>{selecionado.resumo}</p>
+          <p className={cn(estilo.resumo, 'line-clamp-2')}>
+            Fala de {selecionado.tema}.
+          </p>
+          <Contagem vinculo={selecionado} />
           {plano === 'indisponivel' ? null : (
             <div
               className={estilo.peso}

@@ -195,24 +195,63 @@
 }
 
 .detalhe {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: hsl(var(--muted) / 0.45);
+  gap: 10px;
+  overflow: hidden;
+  padding: 14px 16px 14px 20px;
+  border: 1px solid color-mix(in srgb, var(--tom) 32%, transparent);
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      80% 90% at 100% 0%,
+      color-mix(in srgb, var(--tom) 30%, transparent) 0%,
+      transparent 70%
+    ),
+    color-mix(in srgb, var(--tom) 10%, hsl(var(--card)));
+  box-shadow: 0 12px 28px -22px color-mix(in srgb, var(--tom) 90%, transparent);
 }
-:global(html.light) .detalhe {
-  background: hsl(0 0% 100% / 0.7);
+/* Faixa lateral na cor do tom, como nos cartões do pop-up (tarefa 253). */
+.detalhe::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--tom);
 }
 .detalheTopo {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 10px;
+  gap: 8px 12px;
 }
-.detalheTopo h3 {
+@media (max-width: 639px) {
+  .detalheTopo .leituraCompleta {
+    order: 3;
+    flex-basis: 100%;
+    margin-left: 0;
+    text-align: left;
+  }
+}
+.detalheNome {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.detalheNome h3 {
   font-size: 1.15rem;
+  font-weight: 600;
+}
+.palavra {
+  white-space: nowrap;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .chip {
   padding: 2px 10px;
@@ -247,16 +286,24 @@
 .peso button {
   min-height: 34px;
   padding: 4px 14px;
-  border: 1px solid hsl(var(--border));
+  border: 1px solid hsl(var(--border) / 0.6);
   border-radius: 999px;
+  background: hsl(var(--card) / 0.85);
+  box-shadow: 0 4px 10px -8px hsl(var(--foreground) / 0.4);
   color: hsl(var(--foreground));
   font-size: 0.85rem;
   cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.peso button:hover:not(:disabled) {
+  border-color: hsl(var(--primary) / 0.55);
 }
 .peso button[aria-pressed='true'] {
   border-color: hsl(var(--primary));
-  background: hsl(var(--primary) / 0.16);
-  color: hsl(var(--primary));
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
 }
 .peso button:disabled {
   opacity: 0.6;
@@ -576,7 +623,8 @@
   pointer-events: none;
 }
 .cartaoVinculo .chip,
-.janela .chip {
+.janela .chip,
+.detalhe .chip {
   border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
   background: color-mix(in srgb, currentColor 13%, hsl(var(--card)));
 }
