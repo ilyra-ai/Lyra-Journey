@@ -143,11 +143,18 @@ export function CelestialDashboard() {
   // "Mapas" no menu principal (tarefa 239) abre o painel na aba escolhida;
   // trocar de aba depois tira o atalho da URL.
   const abaPelaUrl = lerAbaDoMapa(busca.get(PARAMETRO_DO_MAPA));
+  // A busca é um objeto novo a cada navegação. Trocar de aba ou fechar o mapa
+  // guarda qual busca já foi atendida, porque tirar o atalho com
+  // replaceState não atualiza `busca`; escolher de novo no menu reabre.
+  const [buscaAtendida, setBuscaAtendida] = useState<URLSearchParams | null>(
+    null
+  );
+  const atalhoDoMenu = buscaAtendida === busca ? null : abaPelaUrl;
   const parentescoPelaUrl = parentescoPedido(
     busca.get(PARAMETRO_DO_PARENTESCO)
   );
   const [tipoEscolhido, setTipo] = useState<Aba>('vedico');
-  const tipo = abaPelaUrl ?? tipoEscolhido;
+  const tipo = atalhoDoMenu ?? tipoEscolhido;
   const [modal, setModal] = useState<
     'mapa' | 'ocidental' | 'dia' | 'signo' | null
   >(null);
@@ -161,7 +168,15 @@ export function CelestialDashboard() {
   );
   const [pontoAtendido, setPontoAtendido] = useState(false);
   const ponto = pontoAtendido ? null : pontoPeloLink;
-  const modalAberto = modal ?? (ponto ? 'mapa' : null);
+  // Escolher um mapa no menu "Mapas" abre o mapa completo daquele tipo (o
+  // pedido do usuário): o ocidental na própria tela; os demais no mapa
+  // completo, já na leitura do tipo escolhido.
+  const modalPeloMenu = atalhoDoMenu
+    ? atalhoDoMenu === 'ocidental'
+      ? 'ocidental'
+      : 'mapa'
+    : null;
+  const modalAberto = modal ?? (ponto ? 'mapa' : modalPeloMenu);
   const ler = useCallback(async (): Promise<PainelCelestial | null> => {
     const resposta = await buscarJson('/api/astrologia/painel', {
       cache: 'no-store',
@@ -352,6 +367,7 @@ export function CelestialDashboard() {
                 activationMode="manual"
                 onValueChange={(valor) => {
                   setTipo(valor as Aba);
+                  setBuscaAtendida(busca);
                   tirarDaUrl(PARAMETRO_DO_MAPA);
                 }}
               >
@@ -565,6 +581,13 @@ export function CelestialDashboard() {
         open={modalAberto !== null}
         onOpenChange={(aberto) => {
           if (aberto) return;
+          // Fechar o mapa aberto pelo menu mantém a aba escolhida no painel
+          // e tira o atalho da URL (escolher de novo no menu reabre).
+          if (atalhoDoMenu) {
+            setTipo(atalhoDoMenu);
+            setBuscaAtendida(busca);
+            tirarDaUrl(PARAMETRO_DO_MAPA);
+          }
           // Lido da URL agora: a escolha de planeta no Astrolábio grava
           // `?ponto=` sem passar por este componente (tarefa 181).
           const url = new URL(window.location.href);
@@ -623,7 +646,13 @@ export function CelestialDashboard() {
               </p>
             )
           ) : modalAberto === 'mapa' ? (
-            <MapaCompleto pontoInicial={ponto} sincronizarUrl />
+            <MapaCompleto
+              pontoInicial={ponto}
+              sincronizarUrl
+              leituraInicial={
+                tipo === 'samadhi' || tipo === 'quantum' ? tipo : 'vedico'
+              }
+            />
           ) : modalAberto === 'signo' ? (
             <section>
               {imagemSigno ? (

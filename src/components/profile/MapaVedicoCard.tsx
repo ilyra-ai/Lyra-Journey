@@ -3,7 +3,6 @@
 import * as React from 'react';
 import { Orbit } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
 import {
   Card,
   CardContent,
@@ -12,19 +11,13 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useKeyedResource } from '@/hooks/use-keyed-resource';
+import type { PainelVedicoJson } from '@/lib/astrology/painel-vedico';
 import type { MapaNatalJson } from '@/lib/astrology/serializacao';
 import { ouvirMapaAtualizado } from '@/lib/astrology/evento-do-mapa';
 import { Astrolabio } from './Astrolabio';
+import { PainelVedico } from './PainelVedico';
 import type { LeituraDaLyra } from '@/lib/lyra/leitura-do-mapa';
 
 /**
@@ -32,13 +25,30 @@ import type { LeituraDaLyra } from '@/lib/lyra/leitura-do-mapa';
  * o védico tradicional, o Lyra DM Samādhi e o Quântico. O que não é
  * calculável aparece como indisponível, nunca inventado.
  */
-function LeituraDaLyraPainel({ leitura }: { leitura: LeituraDaLyra }) {
+type TipoDaLeitura = 'vedico' | 'samadhi' | 'quantum';
+
+function LeituraDaLyraPainel({
+  leitura,
+  abaInicial = 'vedico',
+}: {
+  leitura: LeituraDaLyra;
+  abaInicial?: TipoDaLeitura;
+}) {
+  const ref = React.useRef<HTMLElement>(null);
+  // Aberto pelo menu "Mapas" no Samādhi ou no Quântico: leva a pessoa direto
+  // à leitura escolhida.
+  React.useEffect(() => {
+    if (abaInicial !== 'vedico') {
+      ref.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+  }, [abaInicial]);
   const definicao = (tipo: string) =>
     leitura.tipos.find((t) => t.tipo === tipo);
   return (
     <section
+      ref={ref}
       aria-labelledby="leitura-da-lyra"
-      className="space-y-3 rounded-xl border border-border bg-background p-4"
+      className="scroll-mt-4 space-y-3 rounded-xl border border-border bg-background p-4"
     >
       <h3
         id="leitura-da-lyra"
@@ -56,7 +66,7 @@ function LeituraDaLyraPainel({ leitura }: { leitura: LeituraDaLyra }) {
           </li>
         ))}
       </ul>
-      <Tabs defaultValue="vedico">
+      <Tabs defaultValue={abaInicial}>
         <TabsList className="grid h-auto w-full grid-cols-3">
           <TabsTrigger value="vedico" className="whitespace-normal">
             Védico
@@ -139,6 +149,7 @@ function LeituraDaLyraPainel({ leitura }: { leitura: LeituraDaLyra }) {
 
 interface RespostaDoMapa {
   mapa: MapaNatalJson | null;
+  painel: PainelVedicoJson | null;
   leitura: LeituraDaLyra | null;
   faltando: Array<'data' | 'hora' | 'local'>;
   localDeNascimento: string | null;
@@ -166,14 +177,17 @@ function avisarFalha(falha: unknown) {
 }
 
 /**
- * Mapa natal védico (tarefa 41): Lagna, Lua natal, Vimshottari vigente e a
- * posição dos nove grahas, calculados no servidor a partir da data, hora e
- * cidade de nascimento.
+ * Mapa natal védico (tarefa 41): Lagna, Lua natal, Vimshottari vigente, a
+ * roda e o painel védico completo (tarefa 243), calculados no servidor a
+ * partir da data, hora e cidade de nascimento.
  */
 export function MapaVedicoCard({
   pontoInicial = null,
   sincronizarUrl = false,
+  leituraInicial = 'vedico',
 }: {
+  /** Leitura aberta primeiro (menu "Mapas": Samādhi ou Quântico). */
+  leituraInicial?: TipoDaLeitura;
   /** No Painel, o planeta escolhido vai para `?ponto=` (tarefa 181). */
   sincronizarUrl?: boolean;
   /** Planeta já escolhido no Astrolábio (volta do chat, tarefa 187). */
@@ -301,44 +315,7 @@ export function MapaVedicoCard({
               sincronizarUrl={sincronizarUrl}
             />
 
-            <Table
-              scrollLabel="Posição dos grahas no mapa natal (rolável)"
-              caption="Signo, casa e nakshatra de cada graha no mapa natal"
-            >
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Graha</TableHead>
-                  <TableHead>Signo</TableHead>
-                  <TableHead>Nakshatra</TableHead>
-                  <TableHead className="text-right">Casa</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.mapa.planetas.map((p) => (
-                  <TableRow key={p.graha}>
-                    <TableCell className="font-medium">
-                      {p.nome}
-                      {p.retrogrado &&
-                      p.graha !== 'rahu' &&
-                      p.graha !== 'ketu' ? (
-                        <Badge variant="secondary" className="ml-2">
-                          retrógrado
-                        </Badge>
-                      ) : null}
-                    </TableCell>
-                    <TableCell>
-                      {p.signo} {p.grau}
-                    </TableCell>
-                    <TableCell>
-                      {p.nakshatra} ({p.pada})
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {p.casa ?? '—'}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            {data.painel ? <PainelVedico painel={data.painel} /> : null}
             {data.localDeNascimento ? (
               <p className="text-xs text-muted-foreground">
                 Nascimento em {data.localDeNascimento}.
@@ -346,7 +323,10 @@ export function MapaVedicoCard({
             ) : null}
 
             {data.leitura ? (
-              <LeituraDaLyraPainel leitura={data.leitura} />
+              <LeituraDaLyraPainel
+                leitura={data.leitura}
+                abaInicial={leituraInicial}
+              />
             ) : null}
           </>
         )}
