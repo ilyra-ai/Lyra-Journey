@@ -85,6 +85,21 @@ describe('identidade global do Motor Lyra com MySQL real', () => {
       expect(enviado).toContain('Organização e destaque');
       expect(enviado).toContain('Não presuma que ela é Douglas');
       expect(enviado).toContain('Não tenho memória oculta');
+      // Parentes (tarefa 265): responde o motor, sem passar pelo modelo.
+      const sobreParente = await chamar(POST, {
+        usuario: admin,
+        method: 'POST',
+        body: {
+          query: 'O que eu carrego da minha mãe sem perceber?',
+          conversationId: randomUUID(),
+          turnId: randomUUID(),
+        },
+      });
+      expect(sobreParente.status).toBe(200);
+      expect((sobreParente.json as { response: string }).response).toContain(
+        'dados de nascimento'
+      );
+      expect(respostas()).toHaveLength(1);
       await resolverTratamento(admin.id, 'Me chame de Bia.', 'Pessoa');
       servidor.responder('Olá, xuxu!');
       const depoisDaEscolha = await chamar(POST, {

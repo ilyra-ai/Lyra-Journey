@@ -34,6 +34,10 @@ import { IDENTIDADE_DA_LYRA, VALORES_DA_LYRA } from './personalidade';
 import { YOGA_E_TRADICAO } from './conhecimento/yoga-e-tradicao';
 import { criarBuscaPorTermos } from './busca-por-termos';
 import { normalizar } from './texto';
+import {
+  alvoDaPergunta,
+  responderSobreVinculos,
+} from './perguntas-dos-vinculos';
 
 export interface ContextoDaLyra {
   nome?: string | null;
@@ -338,6 +342,15 @@ export function responderComoLyra(
     const verbete = VERBETES_DOS_MAPAS.find((v) => v.id === 'tipos-de-mapa');
     if (verbete)
       return { assunto: 'tipos-de-mapa', texto: textoDoVerbete(verbete) };
+  }
+
+  // Parentes ("o que eu carrego da minha mãe?", tarefa 265): antes do mapa
+  // geral, que também casaria com "meu mapa".
+  const parente = alvoDaPergunta(pergunta);
+  if (parente) {
+    return contexto.mapa
+      ? responderSobreVinculos(parente, contexto.mapa, contexto.nome)
+      : semMapa(contexto);
   }
 
   // 4. Casa específica ("casa 7").

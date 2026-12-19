@@ -94,6 +94,7 @@ import {
 import { queryRows } from '@/lib/mysql/pool';
 import { lerEstadoDosGrupos } from '@/lib/plataforma/funcionalidades';
 import { CHAVES_DOS_GRUPOS, GRUPOS_FUNCIONAIS } from '@/lib/plataforma/grupos';
+import { alvoDaPergunta } from '@/lib/lyra/perguntas-dos-vinculos';
 import { requireServerSession } from '@/lib/mysql/server-auth';
 import { registrarErroInterno } from '@/lib/observability/log-seguro';
 import {
@@ -485,8 +486,17 @@ export async function POST(request: Request) {
       // (instruções de sistema no campo próprio e chave no cabeçalho, nunca na
       // URL), com o motor da Lyra depois dele.
       const cadeiaDaPlataforma = montarCadeia(await lerConfiguracaoDeIa());
+      // Parentes (tarefa 265): o motor responde sozinho. No teste com o modelo
+      // local, ele trocou o regente da casa pelo significador do parente; a
+      // análise aprofundada (++-) continua com o modelo.
+      const analise = pedidoDeAnalise(query);
+      const sobreParente =
+        !perguntaOcidental &&
+        !arquivos.length &&
+        !analise.aprofundar &&
+        alvoDaPergunta(analise.pergunta) !== null;
       const cadeia: EloDaCadeia[] =
-        memoriaPrivada || tratamento.confirmacao
+        memoriaPrivada || tratamento.confirmacao || sobreParente
           ? [{ tipo: 'lyra' }]
           : userApiKey
             ? [

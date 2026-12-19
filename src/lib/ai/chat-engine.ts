@@ -1,5 +1,6 @@
 import { AstrologicalData } from '@/lib/astrology/engine';
 import type { BriefingDoDia } from '@/lib/coach/tipos';
+import { alvoDaPergunta } from '@/lib/lyra/perguntas-dos-vinculos';
 import type { EstadoDosGrupos } from '@/lib/plataforma/grupos';
 import { calculateDynamicDosha } from '@/lib/ayurveda/dosha-engine';
 import { calculateQuantumCoherence } from '@/lib/quantum/coherence-engine';
@@ -212,6 +213,9 @@ function gerarRespostaDoMotor(query: string, context: ChatContext): string {
     : null;
   if (daLyra) {
     return daLyra.texto;
+  }
+  if (!context.astrology && alvoDaPergunta(query)) {
+    return `${name}, a leitura dos seus vínculos familiares pelo mapa não está incluída no seu plano. Em Planos você vê quais incluem as leituras do mapa.`;
   }
   const goals = context.profile?.goals?.length
     ? context.profile.goals.join(', ')

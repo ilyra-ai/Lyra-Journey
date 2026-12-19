@@ -1,3 +1,4 @@
+import { PERGUNTAS_DE_PARENTESCO } from './perguntas-de-parentesco';
 import type {
   AppPageConfig,
   LandingPageConfig,
@@ -623,12 +624,7 @@ const defaultAppPageConfig: AppPageConfig = {
     inputPlaceholder: 'Pergunte à Lyra',
     emptyStateHint:
       'A Lyra pode errar. Orientações de bem-estar e autoconhecimento: não substituem avaliação profissional de saúde.',
-    quickReplies: [
-      'Como vai ser o meu dia?',
-      'Como posso dormir melhor hoje?',
-      'Me mostra um resumo do meu ritmo recente.',
-      'O que o céu de hoje diz para mim?',
-    ],
+    quickReplies: [...PERGUNTAS_DE_PARENTESCO],
     showIntegrations: true,
     showQuickReplies: true,
   },

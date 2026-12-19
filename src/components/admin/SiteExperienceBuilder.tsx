@@ -3889,7 +3889,7 @@ export function SiteExperienceBuilder() {
                   />
                   <SwitchRow
                     title="Mostrar respostas rápidas"
-                    description="Mostra as perguntas prontas em cartões no começo da conversa."
+                    description="Mostra as perguntas prontas no começo da conversa. Com mais de 6, aparecem 4 por dia, em rodízio."
                     checked={appDraft.chat.showQuickReplies}
                     onCheckedChange={(checked) =>
                       updateDraft(['chat', 'showQuickReplies'], checked)

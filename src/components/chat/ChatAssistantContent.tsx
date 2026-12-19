@@ -56,6 +56,7 @@ import { useLocalStorageValue } from '@/hooks/use-local-storage-value';
 import { scaleRem } from '@/lib/site-page-config/runtime';
 import { MensagemDaConversa } from './MensagemDaConversa';
 import type { ParteDoChat } from '@/lib/chat/partes';
+import { sugestoesDoDia } from '@/lib/chat/sugestoes-do-dia';
 import { ChatInput } from './ChatInput';
 import { TypingIndicator } from './TypingIndicator';
 import { MemoriaDaLyra } from './MemoriaDaLyra';
@@ -336,12 +337,10 @@ export function ChatAssistantContent({
   const posicaoAnterior = useRef<{ altura: number; topo: number } | null>(null);
   const alvoEncontrado = useRef(false);
 
+  const [abertura] = useState(() => new Date());
   const quickReplies = useMemo(
-    () =>
-      chatConfig.quickReplies
-        .filter((item) => item.trim().length > 0)
-        .slice(0, 6),
-    [chatConfig.quickReplies]
+    () => sugestoesDoDia(chatConfig.quickReplies, abertura),
+    [chatConfig.quickReplies, abertura]
   );
 
   // Rola só a lista de mensagens (a janela fica parada).
@@ -833,20 +832,18 @@ export function ChatAssistantContent({
               <h3 id="sugestoes-do-chat" className="sr-only">
                 {chatConfig.quickRepliesTitle}
               </h3>
-              {/* Carrossel no celular, grade no desktop (tarefa 237). */}
-              <ul className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] md:grid md:grid-cols-2 md:overflow-visible">
+              {/* Pílulas de uma linha: carrossel no celular, centralizadas no
+                  desktop (tarefa 265). */}
+              <ul className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] md:flex-wrap md:justify-center md:overflow-visible">
                 {quickReplies.map((reply) => (
-                  <li
-                    key={reply}
-                    className="w-[min(15rem,70vw)] shrink-0 snap-start md:w-auto"
-                  >
+                  <li key={reply} className="shrink-0 snap-start">
                     <button
                       type="button"
                       onClick={() => void handleSendMessage(reply)}
                       disabled={isTyping}
-                      className="flex h-full min-h-14 w-full items-center rounded-2xl border border-border/70 bg-card/70 px-4 py-2.5 text-left text-sm leading-snug text-foreground transition-colors hover:border-primary/50 hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+                      className="flex min-h-9 items-center whitespace-nowrap rounded-full border border-border/70 bg-card/70 px-3.5 py-1.5 text-caption text-foreground transition-colors hover:border-primary/50 hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
                     >
-                      <span className="line-clamp-2">{reply}</span>
+                      {reply}
                     </button>
                   </li>
                 ))}
