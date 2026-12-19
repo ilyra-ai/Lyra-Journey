@@ -19,7 +19,8 @@ import { HttpError } from '@/lib/http-error';
  * - Com data, hora e cidade das duas pessoas: compara as posições reais de
  *   Sol, Lua, Mercúrio, Vênus e Marte e os aspectos entre os dois mapas.
  *
- * Nada é gravado: as entradas vivem só na requisição. Não há porcentagem de
+ * Aqui nada é gravado: quem guarda as entradas, cifradas, é `guardadas.ts`
+ * (tarefa 285). Não há porcentagem de
  * compatibilidade, veredito de "alma gêmea" nem leitura dos sentimentos da
  * outra pessoa.
  */
@@ -31,7 +32,7 @@ type Signo = (typeof SIGNOS)[number];
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-const esquemaDoNascimento = z
+export const esquemaDoNascimento = z
   .object({
     data: z.string().regex(DATA, 'Informe a data no formato AAAA-MM-DD.'),
     hora: z
@@ -44,18 +45,22 @@ const esquemaDoNascimento = z
   })
   .strict();
 
+export const esquemaDaOutraPessoa = esquemaDoNascimento
+  .extend({
+    /** Como chamar a outra pessoa na leitura; o nome completo não é pedido. */
+    apelido: z
+      .string()
+      .trim()
+      .max(40, 'Use até 40 caracteres para o apelido.')
+      .optional(),
+  })
+  .strict();
+
 export const esquemaDaConexao = z
   .object({
-    outra: esquemaDoNascimento
-      .extend({
-        /** Como chamar a outra pessoa na leitura; o nome completo não é pedido. */
-        apelido: z
-          .string()
-          .trim()
-          .max(40, 'Use até 40 caracteres para o apelido.')
-          .optional(),
-      })
-      .strict(),
+    /** Comparação guardada que está sendo alterada (tarefa 285). */
+    id: z.uuid().optional(),
+    outra: esquemaDaOutraPessoa,
     /** Ajuste dos dados do titular só para esta leitura (o perfil não muda). */
     titular: esquemaDoNascimento.optional(),
     consentimento: z.literal(true, {

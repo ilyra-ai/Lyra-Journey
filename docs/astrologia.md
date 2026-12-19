@@ -71,6 +71,10 @@ Os testes `sideral.test.ts`, `tempo-e-dia.test.ts`, `engine.test.ts` e `painel-v
 - `GET /api/astrologia/dia?data=AAAA-MM-DD` · dia védico (padrão: hoje no fuso do lugar).
 - `GET /api/astrologia/painel` · composição privada dos motores existentes para o painel celestial: mapa natal, leitura e sete datas consecutivas a partir de hoje no fuso do perfil. Exige sessão e recurso `vedic_insights`; resposta `private, no-store`, sem aceitar ID de outra pessoa. Datas futuras usam meio-dia local para a referência dos períodos; o dia védico conserva seu cálculo próprio. Perfil incompleto retorna os campos faltantes, sem leitura inventada; indisponibilidade polar é explicitada por dia. O card “Seu signo” representa o Sol natal sideral Lahiri, não o signo tropical de jornais.
 
+## Alma Gêmea guardada (`lib/conexoes`, tarefa 285)
+
+Cada comparação fica em `almas_gemeas_do_titular` (migration 096), cifrada com AES-256-GCM e chave amarrada ao titular e à comparação; a leitura é recalculada ao abrir. `GET /api/conexoes` lista, `POST` cria ou altera (com `id`), `GET` e `DELETE /api/conexoes/[id]` reabrem e apagam, sempre da própria sessão. Até 30 pessoas por conta. Nenhuma rota administrativa lê a tabela; só a exportação da própria pessoa traz os dados.
+
 ## Limites conhecidos
 
 - Locais com dia ou noite polar não têm nascer/pôr do sol: a rota do dia responde 422.

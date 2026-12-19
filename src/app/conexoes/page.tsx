@@ -1,7 +1,7 @@
 'use client';
 
-import { type FormEvent, useId, useState } from 'react';
-import { HeartHandshake, Loader2, Trash2 } from 'lucide-react';
+import { type FormEvent, useCallback, useEffect, useId, useState } from 'react';
+import { HeartHandshake, Loader2, PenLine, Plus, Trash2 } from 'lucide-react';
 
 import { SplashScreen } from '@/components/SplashScreen';
 import {
@@ -11,6 +11,17 @@ import {
 import { AppShell } from '@/components/layout/AppShell';
 import { PageIntro } from '@/components/layout/PageIntro';
 import { PlanFeatureGate } from '@/components/subscription/PlanFeatureGate';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -22,7 +33,9 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/context/AuthContext';
+import type { ComparacaoGuardada } from '@/lib/conexoes/guardadas';
 import type { ConexaoDaAlma } from '@/lib/conexoes/sinastria';
 
 type Ocorrencia = 'anterior' | 'posterior';
@@ -35,6 +48,40 @@ interface Nascimento {
 }
 
 const VAZIO: Nascimento = { data: '', hora: '', cidade: null };
+
+type LeituraGuardada = ConexaoDaAlma & { id: string };
+
+const noFormulario = (n: ComparacaoGuardada['outra']): Nascimento => ({
+  ...n,
+  hora: n.hora ?? '',
+});
+
+const dataCurta = (data: string) => data.split('-').reverse().join('/');
+
+async function pedir<T>(
+  endereco: string,
+  opcoes?: RequestInit
+): Promise<{ dados?: T; erro?: string }> {
+  try {
+    const resposta = await fetch(endereco, {
+      credentials: 'include',
+      cache: 'no-store',
+      ...opcoes,
+    });
+    const corpo = (await resposta.json().catch(() => null)) as
+      (T & { error?: string }) | null;
+    if (!resposta.ok || !corpo) {
+      return {
+        erro: corpo?.error ?? 'Não foi possível concluir agora. Tente de novo.',
+      };
+    }
+    return { dados: corpo };
+  } catch {
+    return {
+      erro: 'Sem conexão com a Lyra. Confira a internet e tente de novo.',
+    };
+  }
+}
 
 const corpoDe = (n: Nascimento) => ({
   data: n.data,
@@ -116,9 +163,9 @@ function Lista({ titulo, itens }: { titulo: string; itens: string[] }) {
 }
 
 /**
- * Conexões da Alma (tarefa 166): comparação simbólica entre dois mapas
- * ocidentais. Sessão efêmera: os dados da outra pessoa e a leitura ficam só
- * nesta tela e somem ao sair dela ou ao apagar.
+ * Alma Gêmea (tarefa 166): comparação simbólica entre dois mapas ocidentais.
+ * Desde a tarefa 285 cada comparação fica guardada na conta, cifrada: a mais
+ * recente reabre sozinha e só sai quando a própria pessoa apaga.
  */
 function Conexoes() {
   const id = useId();
@@ -129,7 +176,57 @@ function Conexoes() {
   const [consentimento, setConsentimento] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const [leitura, setLeitura] = useState<ConexaoDaAlma | null>(null);
+  const [leitura, setLeitura] = useState<LeituraGuardada | null>(null);
+  /** `null` enquanto as comparações guardadas não chegam. */
+  const [guardadas, setGuardadas] = useState<ComparacaoGuardada[] | null>(null);
+  const [aberta, setAberta] = useState<string | null>(null);
+  const [editando, setEditando] = useState(false);
+
+  const preencher = useCallback((item: ComparacaoGuardada) => {
+    setApelido(item.apelido);
+    setOutra(noFormulario(item.outra));
+    setAjustar(item.titular !== null);
+    setTitular(item.titular ? noFormulario(item.titular) : VAZIO);
+    // Quem guardou já confirmou o consentimento desta pessoa.
+    setConsentimento(true);
+  }, []);
+
+  const abrir = useCallback(
+    async (item: ComparacaoGuardada) => {
+      setErro(null);
+      setEditando(false);
+      setAberta(item.id);
+      setLeitura(null);
+      preencher(item);
+      const { dados, erro: falha } = await pedir<LeituraGuardada>(
+        `/api/conexoes/${item.id}`
+      );
+      if (dados) setLeitura(dados);
+      else setErro(falha ?? null);
+    },
+    [preencher]
+  );
+
+  const listar = useCallback(async () => {
+    const { dados, erro: falha } = await pedir<{
+      guardadas: ComparacaoGuardada[];
+    }>('/api/conexoes');
+    if (falha) setErro(falha);
+    const lista = dados?.guardadas ?? [];
+    setGuardadas(lista);
+    return lista;
+  }, []);
+
+  useEffect(() => {
+    let ativo = true;
+    void (async () => {
+      const [ultima] = await listar();
+      if (ativo && ultima) await abrir(ultima);
+    })();
+    return () => {
+      ativo = false;
+    };
+  }, [abrir, listar]);
 
   // Horário repetido no fim do horário de verão: a pessoa escolhe qual foi.
   const horarioRepetido = erro?.includes('ocorreu duas vezes') ?? false;
@@ -146,35 +243,49 @@ function Conexoes() {
     }
     setEnviando(true);
     try {
-      const resposta = await fetch('/api/conexoes', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        cache: 'no-store',
-        body: JSON.stringify({
-          outra: { ...corpoDe(outra), apelido: apelido.trim() || undefined },
-          ...(ajustar ? { titular: corpoDe(titular) } : {}),
-          consentimento: true,
-        }),
-      });
-      const corpo = (await resposta.json().catch(() => null)) as
-        (ConexaoDaAlma & { error?: string }) | null;
-      if (!resposta.ok || !corpo || !('leituras' in corpo)) {
-        setErro(
-          corpo?.error ??
-            'Não foi possível montar a leitura da Alma Gêmea agora.'
-        );
+      const { dados, erro: falha } = await pedir<LeituraGuardada>(
+        '/api/conexoes',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...(aberta ? { id: aberta } : {}),
+            outra: { ...corpoDe(outra), apelido: apelido.trim() || undefined },
+            ...(ajustar ? { titular: corpoDe(titular) } : {}),
+            consentimento: true,
+          }),
+        }
+      );
+      if (!dados) {
+        setErro(falha ?? null);
         return;
       }
-      setLeitura(corpo);
-    } catch {
-      setErro('Sem conexão com a Lyra. Confira a internet e tente de novo.');
+      setLeitura(dados);
+      setAberta(dados.id);
+      setEditando(false);
+      await listar();
     } finally {
       setEnviando(false);
     }
   }
 
-  function apagar() {
+  async function apagar() {
+    if (!aberta) return;
+    const { erro: falha } = await pedir(`/api/conexoes/${aberta}`, {
+      method: 'DELETE',
+    });
+    if (falha) {
+      setErro(falha);
+      return;
+    }
+    const [proxima] = await listar();
+    if (proxima) await abrir(proxima);
+    else comecarOutra();
+  }
+
+  function comecarOutra() {
+    setAberta(null);
+    setEditando(true);
     setLeitura(null);
     setApelido('');
     setOutra(VAZIO);
@@ -190,129 +301,242 @@ function Conexoes() {
     setErro(null);
   }
 
+  if (guardadas === null) {
+    return (
+      <div role="status" aria-label="Abrindo as suas comparações">
+        <Skeleton className="h-64 w-full rounded-2xl" />
+      </div>
+    );
+  }
+
+  const atual = guardadas.find((item) => item.id === aberta);
+  const mostrarFormulario = editando || guardadas.length === 0;
+
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Será que encontrei minha alma gêmea?</CardTitle>
-          <CardDescription>
-            Compare o seu mapa com o de alguém especial. Com as duas datas, a
-            leitura compara os signos do Sol; com data, hora e cidade das duas
-            pessoas, compara também Lua, Mercúrio, Vênus e Marte. Nada é
-            gravado: a leitura fica só nesta tela.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form
-            className="grid grid-cols-[minmax(0,1fr)] gap-5"
-            onSubmit={montar}
-          >
-            <fieldset className="grid min-w-0 gap-3">
-              <legend className="text-sm font-medium">A outra pessoa</legend>
-              <div className="grid min-w-0 gap-1.5">
-                <Label htmlFor={`${id}-apelido`}>
-                  Como chamar na leitura (opcional)
-                </Label>
-                <Input
-                  id={`${id}-apelido`}
-                  maxLength={40}
-                  placeholder="Um apelido basta; não precisa do nome completo"
-                  value={apelido}
-                  onChange={(e) => setApelido(e.target.value)}
-                />
-              </div>
-              <CamposDeNascimento
-                prefixo={`${id}-outra`}
-                valor={outra}
-                aoMudar={setOutra}
-                dataObrigatoria
-              />
-            </fieldset>
-
-            <fieldset className="grid min-w-0 gap-3">
-              <legend className="text-sm font-medium">Você</legend>
-              <p className="text-sm text-muted-foreground">
-                Usamos a data, a hora e a cidade do seu perfil.
-              </p>
-              <div className="flex items-start gap-3">
-                <Checkbox
-                  id={`${id}-ajustar`}
-                  checked={ajustar}
-                  onCheckedChange={(v) => setAjustar(v === true)}
-                />
-                <Label htmlFor={`${id}-ajustar`} className="leading-snug">
-                  Ajustar os meus dados só para esta leitura (o perfil não muda)
-                </Label>
-              </div>
-              {ajustar ? (
-                <CamposDeNascimento
-                  prefixo={`${id}-titular`}
-                  valor={titular}
-                  aoMudar={setTitular}
-                  dataObrigatoria
-                />
-              ) : null}
-            </fieldset>
-
-            <div className="flex items-start gap-3 rounded-lg border border-border p-3">
-              <Checkbox
-                id={`${id}-consentimento`}
-                checked={consentimento}
-                onCheckedChange={(v) => setConsentimento(v === true)}
-              />
-              <Label htmlFor={`${id}-consentimento`} className="leading-snug">
-                A outra pessoa compartilhou esses dados comigo e sabe que servem
-                só para esta leitura simbólica, que não fica gravada.
-              </Label>
-            </div>
-
-            {erro ? (
-              <div role="alert" className="grid gap-2 text-sm">
-                <p className="text-destructive">{erro}</p>
-                {horarioRepetido ? (
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="h-auto min-h-9 whitespace-normal"
-                      onClick={() => escolherOcorrencia('anterior')}
-                    >
-                      Foi a primeira vez (antes de atrasar o relógio)
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="h-auto min-h-9 whitespace-normal"
-                      onClick={() => escolherOcorrencia('posterior')}
-                    >
-                      Foi a segunda vez (depois de atrasar o relógio)
-                    </Button>
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-
-            <div>
+      {guardadas.length > 0 ? (
+        <Card>
+          <CardHeader>
+            <CardTitle as="h2">As suas comparações</CardTitle>
+            <CardDescription>
+              Ficam guardadas na sua conta, protegidas por criptografia. Só você
+              vê, quantas vezes quiser.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <div
+              role="group"
+              aria-label="Pessoas guardadas"
+              className="flex flex-wrap gap-2"
+            >
+              {guardadas.map((item) => (
+                <Button
+                  key={item.id}
+                  type="button"
+                  variant={item.id === aberta ? 'default' : 'outline'}
+                  aria-pressed={item.id === aberta}
+                  className="h-auto min-h-11 max-w-full whitespace-normal break-words"
+                  onClick={() => void abrir(item)}
+                >
+                  {item.apelido || 'Sem apelido'} · {dataCurta(item.outra.data)}
+                </Button>
+              ))}
               <Button
-                type="submit"
-                disabled={enviando}
-                className="h-auto min-h-10 max-w-full whitespace-normal"
+                type="button"
+                variant="outline"
+                className="h-auto min-h-11 border-dashed"
+                onClick={comecarOutra}
               >
-                {enviando ? (
-                  <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-                ) : (
-                  <HeartHandshake aria-hidden="true" className="size-4" />
-                )}
-                {leitura ? 'Comparar de novo' : 'Ver a nossa conexão'}
+                <Plus aria-hidden="true" className="size-4" />
+                Nova pessoa
               </Button>
             </div>
-          </form>
-        </CardContent>
-      </Card>
+            {atual ? (
+              <div className="flex flex-wrap gap-2 border-t border-border/40 pt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  aria-expanded={editando}
+                  onClick={() => {
+                    if (!editando) preencher(atual);
+                    setErro(null);
+                    setEditando(!editando);
+                  }}
+                >
+                  <PenLine aria-hidden="true" className="size-4" />
+                  {editando ? 'Cancelar alteração' : 'Alterar dados'}
+                </Button>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button type="button" variant="outline" size="sm">
+                      <Trash2 aria-hidden="true" className="size-4" />
+                      Apagar
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>
+                        Apagar {atual.apelido || 'esta pessoa'}?
+                      </AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Os dados e a leitura saem da sua conta. Para ver de
+                        novo, será preciso digitar tudo outra vez.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Manter</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => void apagar()}>
+                        Apagar
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </div>
+            ) : null}
+          </CardContent>
+        </Card>
+      ) : null}
 
-      {leitura ? (
+      {!mostrarFormulario && erro ? (
+        <p role="alert" className="text-sm text-destructive">
+          {erro}
+        </p>
+      ) : null}
+      {!mostrarFormulario && !leitura && !erro ? (
+        <div role="status" aria-label="Montando a leitura">
+          <Skeleton className="h-64 w-full rounded-2xl" />
+        </div>
+      ) : null}
+
+      {mostrarFormulario ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Será que encontrei minha alma gêmea?</CardTitle>
+            <CardDescription>
+              Compare o seu mapa com o de alguém especial. Com as duas datas, a
+              leitura compara os signos do Sol; com data, hora e cidade das duas
+              pessoas, compara também Lua, Mercúrio, Vênus e Marte. Fica tudo
+              guardado na sua conta: você digita uma vez só.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form
+              className="grid grid-cols-[minmax(0,1fr)] gap-5"
+              onSubmit={montar}
+            >
+              <fieldset className="grid min-w-0 gap-3">
+                <legend className="text-sm font-medium">A outra pessoa</legend>
+                <div className="grid min-w-0 gap-1.5">
+                  <Label htmlFor={`${id}-apelido`}>
+                    Como chamar na leitura (opcional)
+                  </Label>
+                  <Input
+                    id={`${id}-apelido`}
+                    maxLength={40}
+                    placeholder="Um apelido basta; não precisa do nome completo"
+                    value={apelido}
+                    onChange={(e) => setApelido(e.target.value)}
+                  />
+                </div>
+                <CamposDeNascimento
+                  prefixo={`${id}-outra`}
+                  valor={outra}
+                  aoMudar={setOutra}
+                  dataObrigatoria
+                />
+              </fieldset>
+
+              <fieldset className="grid min-w-0 gap-3">
+                <legend className="text-sm font-medium">Você</legend>
+                <p className="text-sm text-muted-foreground">
+                  Usamos a data, a hora e a cidade do seu perfil.
+                </p>
+                <div className="flex items-start gap-3">
+                  <Checkbox
+                    id={`${id}-ajustar`}
+                    checked={ajustar}
+                    onCheckedChange={(v) => setAjustar(v === true)}
+                  />
+                  <Label htmlFor={`${id}-ajustar`} className="leading-snug">
+                    Ajustar os meus dados só nesta comparação (o perfil não
+                    muda)
+                  </Label>
+                </div>
+                {ajustar ? (
+                  <CamposDeNascimento
+                    prefixo={`${id}-titular`}
+                    valor={titular}
+                    aoMudar={setTitular}
+                    dataObrigatoria
+                  />
+                ) : null}
+              </fieldset>
+
+              <div className="flex items-start gap-3 rounded-lg border border-border p-3">
+                <Checkbox
+                  id={`${id}-consentimento`}
+                  checked={consentimento}
+                  onCheckedChange={(v) => setConsentimento(v === true)}
+                />
+                <Label htmlFor={`${id}-consentimento`} className="leading-snug">
+                  A outra pessoa compartilhou esses dados comigo e sabe que
+                  ficam guardados na minha conta, só para esta leitura
+                  simbólica.
+                </Label>
+              </div>
+
+              {erro ? (
+                <div role="alert" className="grid gap-2 text-sm">
+                  <p className="text-destructive">{erro}</p>
+                  {horarioRepetido ? (
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-auto min-h-9 whitespace-normal"
+                        onClick={() => escolherOcorrencia('anterior')}
+                      >
+                        Foi a primeira vez (antes de atrasar o relógio)
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-auto min-h-9 whitespace-normal"
+                        onClick={() => escolherOcorrencia('posterior')}
+                      >
+                        Foi a segunda vez (depois de atrasar o relógio)
+                      </Button>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+
+              <div>
+                <Button
+                  type="submit"
+                  disabled={enviando}
+                  className="h-auto min-h-10 max-w-full whitespace-normal"
+                >
+                  {enviando ? (
+                    <Loader2
+                      aria-hidden="true"
+                      className="size-4 animate-spin"
+                    />
+                  ) : (
+                    <HeartHandshake aria-hidden="true" className="size-4" />
+                  )}
+                  {aberta ? 'Salvar e ver de novo' : 'Ver a nossa conexão'}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {leitura && !mostrarFormulario ? (
         <section
           aria-live="polite"
           aria-label="Leitura da Alma Gêmea"
@@ -428,18 +652,6 @@ function Conexoes() {
               ))}
             </CardContent>
           </Card>
-
-          <div>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={apagar}
-              className="h-auto min-h-10 max-w-full whitespace-normal"
-            >
-              <Trash2 aria-hidden="true" className="size-4" />
-              Apagar esta leitura e os dados da tela
-            </Button>
-          </div>
         </section>
       ) : null}
     </div>

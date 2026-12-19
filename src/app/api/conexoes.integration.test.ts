@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { criarUsuario } from '../../../tests/integration/fixtures';
 import { chamar } from '../../../tests/integration/http';
 import type { ConexaoDaAlma } from '@/lib/conexoes/sinastria';
+import { exportarDadosDoTitular } from '@/lib/lgpd/conta';
 import { executeStatement, queryRows } from '@/lib/mysql/pool';
 
-import { POST } from './conexoes/route';
+import { DELETE, GET as ABRIR } from './conexoes/[id]/route';
+import { GET as LISTAR, POST } from './conexoes/route';
 
 const PEDIDO = {
   outra: { apelido: 'Rafa', data: '1992-08-15' },
@@ -46,7 +48,7 @@ describe('Conexões da Alma: rota (tarefa 166)', () => {
     ]);
   });
 
-  it('nada da outra pessoa é gravado no banco', async () => {
+  it('nada da outra pessoa fica legível no banco (tarefa 285)', async () => {
     const pessoa = await comNascimento('1990-04-10');
     const antes = await queryRows<{ total: number }>(
       `SELECT COUNT(*) AS total FROM information_schema.TABLES
@@ -82,6 +84,109 @@ describe('Conexões da Alma: rota (tarefa 166)', () => {
       expect(Number(achou.total), `${TABLE_NAME}.${COLUMN_NAME}`).toBe(0);
     }
     expect(antes[0].total).toBeGreaterThan(0);
+  });
+
+  it('guarda a comparação cifrada, só para o titular, e reabre sem digitar (tarefa 285)', async () => {
+    const pessoa = await comNascimento('1990-04-10');
+    const outroAdmin = await comNascimento('1985-02-02');
+    const primeira = await chamar(POST, {
+      usuario: pessoa,
+      method: 'POST',
+      body: {
+        ...PEDIDO,
+        outra: { ...PEDIDO.outra, hora: '07:45', cidadeId: 3467865 },
+      },
+    });
+    expect(primeira.status).toBe(200);
+    const { id } = primeira.json as { id: string };
+
+    const [linha] = await queryRows<{ dados_cifrados: string }>(
+      'SELECT dados_cifrados FROM almas_gemeas_do_titular WHERE id = ?',
+      [id]
+    );
+    expect(linha.dados_cifrados).toMatch(/^v1\./);
+    for (const claro of ['Rafa', '1992-08-15', '07:45', '3467865']) {
+      expect(linha.dados_cifrados).not.toContain(claro);
+    }
+
+    // Volta à página: dados e leitura estão lá, iguais.
+    const lista = await chamar(LISTAR, { usuario: pessoa });
+    expect(lista.json).toMatchObject({
+      guardadas: [
+        {
+          id,
+          apelido: 'Rafa',
+          outra: { data: '1992-08-15', hora: '07:45', cidade: { id: 3467865 } },
+          titular: null,
+        },
+      ],
+    });
+    const reaberta = await chamar(ABRIR, { usuario: pessoa, params: { id } });
+    expect(reaberta.status).toBe(200);
+    expect(reaberta.json).toEqual(primeira.json);
+
+    // Nem outro administrador lê, altera ou apaga.
+    expect((await chamar(LISTAR, { usuario: outroAdmin })).json).toEqual({
+      guardadas: [],
+    });
+    expect(
+      (await chamar(ABRIR, { usuario: outroAdmin, params: { id } })).status
+    ).toBe(404);
+    expect(
+      (
+        await chamar(POST, {
+          usuario: outroAdmin,
+          method: 'POST',
+          body: { ...PEDIDO, id },
+        })
+      ).status
+    ).toBe(404);
+    await chamar(DELETE, {
+      usuario: outroAdmin,
+      method: 'DELETE',
+      params: { id },
+    });
+
+    // A exportação da própria pessoa traz os dados abertos.
+    const exportacao = await exportarDadosDoTitular(pessoa.id);
+    expect(exportacao.almas_gemeas.map((item) => item.apelido)).toEqual([
+      'Rafa',
+    ]);
+
+    // Alterar mantém a mesma comparação; repetir os dados não duplica.
+    const alterada = { data: '1992-08-16', apelido: 'Rafa' };
+    for (const body of [
+      { ...PEDIDO, outra: alterada, id },
+      { ...PEDIDO, outra: alterada },
+    ]) {
+      const resposta = await chamar(POST, {
+        usuario: pessoa,
+        method: 'POST',
+        body,
+      });
+      expect((resposta.json as { id: string }).id).toBe(id);
+    }
+    const segunda = await chamar(POST, {
+      usuario: pessoa,
+      method: 'POST',
+      body: { ...PEDIDO, outra: { apelido: 'Bia', data: '1991-01-01' } },
+    });
+    const depois = (await chamar(LISTAR, { usuario: pessoa })).json as {
+      guardadas: { id: string; apelido: string }[];
+    };
+    expect(depois.guardadas.map((item) => item.apelido)).toEqual([
+      'Bia',
+      'Rafa',
+    ]);
+
+    // Só sai quando a própria pessoa apaga, e só aquela.
+    await chamar(DELETE, { usuario: pessoa, method: 'DELETE', params: { id } });
+    const restantes = (await chamar(LISTAR, { usuario: pessoa })).json as {
+      guardadas: { id: string }[];
+    };
+    expect(restantes.guardadas.map((item) => item.id)).toEqual([
+      (segunda.json as { id: string }).id,
+    ]);
   });
 
   it('sem data no perfil pede a data; o ajuste só para a leitura resolve', async () => {
@@ -141,5 +246,6 @@ describe('Conexões da Alma: rota (tarefa 166)', () => {
     });
     expect(resposta.status).toBe(403);
     expect(resposta.headers.get('cache-control')).toContain('no-store');
+    expect((await chamar(LISTAR, { usuario: pessoa })).status).toBe(403);
   });
 });

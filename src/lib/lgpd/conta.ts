@@ -6,6 +6,7 @@ import { rm } from 'node:fs/promises';
 import type { PoolConnection, RowDataPacket } from 'mysql2/promise';
 
 import { getStripeProviderName } from '@/lib/billing/config';
+import { listarComparacoes } from '@/lib/conexoes/guardadas';
 import { exportarDadosDosParentes } from '@/lib/parentesco/dados-do-parente';
 import { HttpError } from '@/lib/http-error';
 import {
@@ -364,6 +365,8 @@ export async function exportarDadosDoTitular(userId: string) {
     // Parentes informados no Parentesco (tarefa 257): cifrados no banco e
     // abertos só aqui, na exportação pedida pelo próprio titular.
     parentes: await exportarDadosDosParentes(userId),
+    // Comparações da Alma Gêmea (tarefa 285), nas mesmas condições.
+    almas_gemeas: await listarComparacoes(userId),
     consentimentos: await listarConsentimentos(userId),
     compras: await listarComprasDoTitular(userId),
     assinaturas,
