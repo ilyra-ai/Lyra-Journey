@@ -24,7 +24,8 @@ const MAPAS_PAGOS = [
   'landing-feature-1',
   'landing-feature-2',
   'landing-feature-3',
-  // Faixa "Conexões da Alma" (tarefa 166), que abre o mesmo convite.
+  // Faixa "Conexões da Alma" (tarefa 166): saiu da landing na tarefa 268; o
+  // detalhe continua válido para os registros já contados.
   'conexoes-da-alma',
 ] as const;
 

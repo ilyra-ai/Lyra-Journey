@@ -1,4 +1,4 @@
-import { requireServerSession } from '@/lib/mysql/server-auth';
+import { requireAdminSession } from '@/lib/mysql/server-auth';
 import { lerJson, respostaDeErro } from '@/lib/http/api';
 import { HttpError } from '@/lib/http-error';
 import { downloadSchema } from '@/lib/relatorio-pessoal/esquema';
@@ -7,7 +7,7 @@ import { gerarPdfPessoal } from '@/lib/relatorio-pessoal/pdf';
 export const runtime = 'nodejs';
 export async function POST(request: Request) {
   try {
-    const s = await requireServerSession(),
+    const s = await requireAdminSession(),
       p = await lerJson(request, downloadSchema),
       r = await montarRelatorio(s, p.selecao);
     if (r.revisao !== p.revisao)

@@ -1,5 +1,8 @@
 # Relatório pessoal visual em PDF
 
+> Desde a tarefa 268 (19/12/2026), a página e as rotas do relatório são só do
+> administrador, sempre com os próprios dados.
+
 Em `/relatorio-pessoal`, o titular escolhe datas e conteúdo, prepara uma prévia
 e baixa o arquivo após revisá-la. Nenhum conteúdo é selecionado automaticamente.
 A janela máxima por arquivo é de 90 dias, limitada também pelo histórico atual

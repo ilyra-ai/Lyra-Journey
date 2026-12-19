@@ -22,8 +22,8 @@ const selecao = (): Selecao => ({
   alimentacao: false,
   notas: false,
 });
-async function preparar() {
-  const u = await criarUsuario();
+async function preparar(papel: 'patient' | 'admin' = 'patient') {
+  const u = await criarUsuario(papel);
   await executeStatement(
     'INSERT INTO daily_metrics(id,user_id,date,sleep_duration_minutes,energy_level,weight_kg) VALUES(?,?,?,?,?,?)',
     [randomUUID(), u.id, '2026-10-20', 0, 2, 78]
@@ -88,6 +88,23 @@ describe('relatório pessoal e PDF com registros reais no MySQL', () => {
         ).status
       ).toBe(401);
   });
+  it('recusa quem não é administrador nas opções, prévia e PDF (tarefa 268)', async () => {
+    const u = await preparar();
+    for (const [h, m] of [
+      [central.GET, 'GET'],
+      [central.POST, 'POST'],
+      [pdf.POST, 'POST'],
+    ] as const)
+      expect(
+        (
+          await chamar(h, {
+            usuario: u,
+            method: m,
+            ...(m === 'POST' ? { body: selecao() } : {}),
+          })
+        ).status
+      ).toBe(403);
+  });
   it('retorna somente métricas selecionadas, zeros, lacunas e medianas verificáveis', async () => {
     const u = await preparar(),
       r = await montarRelatorio(u.session, selecao(), agora);
@@ -148,7 +165,7 @@ describe('relatório pessoal e PDF com registros reais no MySQL', () => {
   });
   it('isola titulares e não aceita identificar outro usuário pela seleção', async () => {
     const a = await preparar(),
-      b = await criarUsuario();
+      b = await criarUsuario('admin');
     const r = await montarRelatorio(b.session, selecao(), agora);
     expect(r.dias.every((d) => d.registroId === null)).toBe(true);
     expect(JSON.stringify(r)).not.toContain(a.id);
@@ -163,7 +180,7 @@ describe('relatório pessoal e PDF com registros reais no MySQL', () => {
     ).toBe(400);
   });
   it('recusa futuro, calendário, métrica desconhecida e período excessivo', async () => {
-    const u = await criarUsuario();
+    const u = await criarUsuario('admin');
     for (const v of [
       { fim: '2026-10-29' },
       { fim: '2026-02-30' },
@@ -192,15 +209,9 @@ describe('relatório pessoal e PDF com registros reais no MySQL', () => {
     ]) {
       await recurso(chave, false);
       try {
-        expect(
-          (
-            await chamar(central.POST, {
-              usuario: u,
-              method: 'POST',
-              body: { ...selecao(), reflexoes: true },
-            })
-          ).status
-        ).toBe(403);
+        await expect(
+          montarRelatorio(u.session, { ...selecao(), reflexoes: true }, agora)
+        ).rejects.toMatchObject({ statusCode: 403 });
         if (chave === 'daily_checkin') {
           const r = await montarRelatorio(
             u.session,
@@ -233,7 +244,7 @@ describe('relatório pessoal e PDF com registros reais no MySQL', () => {
     expect(b.toString('latin1')).not.toContain('/JavaScript');
   });
   it('protege o download contra prévia desatualizada e alteração de seleção', async () => {
-    const u = await preparar();
+    const u = await preparar('admin');
     const previa = await chamar(central.POST, {
         usuario: u,
         method: 'POST',
@@ -282,32 +293,31 @@ describe('relatório pessoal e PDF com registros reais no MySQL', () => {
       a.revisao
     );
   });
-  it('revalida direito revogado entre prévia e PDF e mantém leitura sem cache', async () => {
+  it('revalida direito revogado a cada montagem e mantém leitura sem cache', async () => {
     const u = await preparar(),
-      r = await montarRelatorio(u.session, selecao(), agora);
+      gestora = await criarUsuario('admin');
+    await montarRelatorio(u.session, selecao(), agora);
     await recurso('metrics_history_days', false);
     try {
-      expect(
-        (
-          await chamar(pdf.POST, {
-            usuario: u,
-            method: 'POST',
-            body: { selecao: r.selecao, revisao: r.revisao },
-          })
-        ).status
-      ).toBe(403);
-      expect((await chamar(central.GET, { usuario: u })).status).toBe(403);
+      await expect(
+        montarRelatorio(u.session, selecao(), agora)
+      ).rejects.toMatchObject({ statusCode: 403 });
+      await expect(opcoesDoRelatorio(u.session, agora)).rejects.toMatchObject({
+        statusCode: 403,
+      });
     } finally {
       await recurso('metrics_history_days', true);
     }
     expect(
-      (await chamar(central.GET, { usuario: u })).headers.get('cache-control')
+      (await chamar(central.GET, { usuario: gestora })).headers.get(
+        'cache-control'
+      )
     ).toBe('private, no-store');
     expect((await opcoesDoRelatorio(u.session, agora)).fuso).toBe('UTC');
   });
-  it('aplica redução da janela histórica na prévia e no download sem usar cópia anterior', async () => {
-    const u = await preparar(),
-      r = await montarRelatorio(u.session, selecao(), agora);
+  it('aplica redução da janela histórica sem usar cópia anterior', async () => {
+    const u = await preparar();
+    await montarRelatorio(u.session, selecao(), agora);
     const sql =
       "SELECT e.quota_value FROM plan_entitlements e JOIN subscription_plans p ON p.id=e.plan_id JOIN plan_features f ON f.id=e.feature_id WHERE p.plan_key='care' AND f.feature_key='metrics_history_days'";
     const [antes] = await queryRows<{ quota_value: number | null }>(sql);
@@ -318,33 +328,15 @@ describe('relatório pessoal e PDF com registros reais no MySQL', () => {
       );
     await atualizar(7);
     try {
-      expect(
-        (
-          await chamar(central.POST, {
-            usuario: u,
-            method: 'POST',
-            body: selecao(),
-          })
-        ).status
-      ).toBe(403);
-      expect(
-        (
-          await chamar(pdf.POST, {
-            usuario: u,
-            method: 'POST',
-            body: { selecao: r.selecao, revisao: r.revisao },
-          })
-        ).status
-      ).toBe(403);
-      expect(
-        (
-          await chamar(central.POST, {
-            usuario: u,
-            method: 'POST',
-            body: { ...selecao(), inicio: '2026-10-22' },
-          })
-        ).status
-      ).toBe(200);
+      await expect(
+        montarRelatorio(u.session, selecao(), agora)
+      ).rejects.toMatchObject({ statusCode: 403 });
+      const menor = await montarRelatorio(
+        u.session,
+        { ...selecao(), inicio: '2026-10-22' },
+        agora
+      );
+      expect(menor.dias[0].data).toBe('2026-10-22');
     } finally {
       await atualizar(antes.quota_value);
     }

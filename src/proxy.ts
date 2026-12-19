@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/auth/session';
 import { requisicaoDeMesmaOrigem } from '@/lib/security/csrf';
+import { rotaSoDoAdministrador } from '@/lib/plans/rotas';
 import { gruposDoCaminho } from '@/lib/plataforma/grupos';
 import { exigirGruposAtivos } from '@/lib/plataforma/funcionalidades';
 import { respostaDeErro } from '@/lib/http/api';
@@ -11,7 +12,8 @@ import { HttpError } from '@/lib/http-error';
  * Proxy (antigo middleware):
  * - rotas de API: recusa escrita vinda de outra origem (CSRF). Regras em
  *   src/lib/security/csrf.ts;
- * - páginas `/admin/*`: verificação otimista do papel no token de sessão,
+ * - páginas `/admin/*` e as que só o administrador usa (tarefa 268):
+ *   verificação otimista do papel no token de sessão,
  *   para que o código das telas administrativas nem seja entregue a quem não
  *   é administrador. A autorização definitiva continua em cada rota de API
  *   (`requireAdminSession`, que relê o papel no banco a cada requisição).
@@ -19,7 +21,11 @@ import { HttpError } from '@/lib/http-error';
 export async function proxy(request: NextRequest) {
   const caminho = request.nextUrl.pathname;
 
-  if (caminho === '/admin' || caminho.startsWith('/admin/')) {
+  if (
+    caminho === '/admin' ||
+    caminho.startsWith('/admin/') ||
+    rotaSoDoAdministrador(caminho)
+  ) {
     const resposta = await protegerAreaAdministrativa(request);
     if (resposta.headers.has('location')) return resposta;
   }

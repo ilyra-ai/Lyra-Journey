@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { respostaDeErro } from '@/lib/http/api';
-import { requireServerSession } from '@/lib/mysql/server-auth';
+import { requireAdminSession } from '@/lib/mysql/server-auth';
 import { requireFeatureEnabled } from '@/lib/plans/service';
 import { consultaDaUrl } from '@/lib/linha-do-tempo/esquema';
 import {
@@ -10,7 +10,7 @@ import {
 export const runtime = 'nodejs';
 export async function GET(request: Request) {
   try {
-    const s = await requireServerSession();
+    const s = await requireAdminSession();
     await requireFeatureEnabled(s, 'metrics_history_days');
     const ctx = await contextoDaLinhaDoTempo(s.user.id),
       consulta = consultaDaUrl(new URL(request.url).searchParams, ctx.hoje);

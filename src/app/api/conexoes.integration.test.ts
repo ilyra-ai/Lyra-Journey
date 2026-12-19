@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  criarUsuario,
-  definirDireito,
-} from '../../../tests/integration/fixtures';
+import { criarUsuario } from '../../../tests/integration/fixtures';
 import { chamar } from '../../../tests/integration/http';
 import type { ConexaoDaAlma } from '@/lib/conexoes/sinastria';
 import { executeStatement, queryRows } from '@/lib/mysql/pool';
@@ -15,8 +12,11 @@ const PEDIDO = {
   consentimento: true,
 };
 
-async function comNascimento(data: string) {
-  const pessoa = await criarUsuario();
+async function comNascimento(
+  data: string,
+  papel: 'admin' | 'patient' = 'admin'
+) {
+  const pessoa = await criarUsuario(papel);
   await executeStatement('UPDATE profiles SET birth_date = ? WHERE id = ?', [
     data,
     pessoa.id,
@@ -85,7 +85,7 @@ describe('Conexões da Alma: rota (tarefa 166)', () => {
   });
 
   it('sem data no perfil pede a data; o ajuste só para a leitura resolve', async () => {
-    const pessoa = await criarUsuario();
+    const pessoa = await criarUsuario('admin');
     const semData = await chamar(POST, {
       usuario: pessoa,
       method: 'POST',
@@ -132,20 +132,14 @@ describe('Conexões da Alma: rota (tarefa 166)', () => {
     ).toBe(422);
   });
 
-  it('sem o recurso no plano, recusa com 403 antes de ler os dados', async () => {
-    const restaurar = await definirDireito('care', 'vedic_insights', {
-      enabled: false,
+  it('recusa quem não é administrador, mesmo com o plano completo (tarefa 268)', async () => {
+    const pessoa = await comNascimento('1990-04-10', 'patient');
+    const resposta = await chamar(POST, {
+      usuario: pessoa,
+      method: 'POST',
+      body: PEDIDO,
     });
-    try {
-      const pessoa = await comNascimento('1990-04-10');
-      const resposta = await chamar(POST, {
-        usuario: pessoa,
-        method: 'POST',
-        body: PEDIDO,
-      });
-      expect(resposta.status).toBe(403);
-    } finally {
-      await restaurar();
-    }
+    expect(resposta.status).toBe(403);
+    expect(resposta.headers.get('cache-control')).toContain('no-store');
   });
 });

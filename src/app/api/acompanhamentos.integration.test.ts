@@ -693,11 +693,13 @@ describe('acompanhamentos pessoais persistidos com MySQL real', () => {
         agora
       )
     ).rejects.toMatchObject({ statusCode: 404 });
+    // As rotas do relatório são só do administrador (tarefa 268).
+    const gestora = await criarUsuario('admin');
     // Seleção vazia de categorias continua recusada pela rota.
     expect(
       (
         await chamar(relatorio.POST, {
-          usuario: u,
+          usuario: gestora,
           method: 'POST',
           body: { ...base, inicio: '2026-10-25', fim: '2026-10-29' },
         })
@@ -716,9 +718,9 @@ describe('acompanhamentos pessoais persistidos com MySQL real', () => {
     }
     // Alterar uma resposta selecionada invalida a prévia antes do PDF.
     const hoje = dataLocal(new Date(), 'UTC'),
-      c = await criarAcompanhamento(u.session, novo({ nome: 'Hoje' })),
+      c = await criarAcompanhamento(gestora.session, novo({ nome: 'Hoje' })),
       reg = resposta(hoje, 2);
-    await salvarRegistro(u.id, c.id, reg);
+    await salvarRegistro(gestora.id, c.id, reg);
     const selecao = {
       ...base,
       inicio: somarDias(hoje, -6),
@@ -726,23 +728,23 @@ describe('acompanhamentos pessoais persistidos com MySQL real', () => {
       acompanhamentos: [c.id],
     };
     const previa = await chamar(relatorio.POST, {
-      usuario: u,
+      usuario: gestora,
       method: 'POST',
       body: selecao,
     });
     expect(previa.status).toBe(200);
     const corpo = previa.json as { selecao: unknown; revisao: string };
     const ok = await chamar(relatorioPdf.POST, {
-      usuario: u,
+      usuario: gestora,
       method: 'POST',
       body: { selecao: corpo.selecao, revisao: corpo.revisao },
     });
     expect(ok.status).toBe(200);
-    await salvarRegistro(u.id, c.id, { ...reg, valor: 5, versao: 1 });
+    await salvarRegistro(gestora.id, c.id, { ...reg, valor: 5, versao: 1 });
     expect(
       (
         await chamar(relatorioPdf.POST, {
-          usuario: u,
+          usuario: gestora,
           method: 'POST',
           body: { selecao: corpo.selecao, revisao: corpo.revisao },
         })

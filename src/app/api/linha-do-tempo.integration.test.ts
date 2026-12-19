@@ -150,7 +150,11 @@ describe('linha do tempo pessoal unificada com MySQL real', () => {
   });
   it('exige sessão e valida a consulta', async () => {
     expect((await chamar(rota.GET, { usuario: null })).status).toBe(401);
-    const u = await criarUsuario(),
+    // Só o administrador abre a página (tarefa 268).
+    expect(
+      (await chamar(rota.GET, { usuario: await criarUsuario() })).status
+    ).toBe(403);
+    const u = await criarUsuario('admin'),
       hoje = dataLocal(new Date(), 'UTC');
     for (const q of [
       `inicio=${somarDias(hoje, -40)}&fim=${hoje}`,

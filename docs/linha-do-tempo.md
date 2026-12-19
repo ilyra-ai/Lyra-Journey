@@ -1,5 +1,10 @@
 # Linha do tempo pessoal (tarefa 131)
 
+> Desde a tarefa 268 (19/12/2026), esta página e a API dela são só do
+> administrador, que vê apenas os próprios dados. Outra conta volta ao Painel e
+> a API responde 403. A "Linha temporal" do Painel é outra função e continua
+> para todos.
+
 A página `/linha-do-tempo` (menu **Minha linha do tempo**) permite escolher um
 dia e encontrar juntos os registros, práticas, metas e acontecimentos da
 própria pessoa, com a origem de cada item identificada e um link para a página

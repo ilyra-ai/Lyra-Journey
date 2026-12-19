@@ -10,7 +10,7 @@ import {
 import { cidadePorId } from '@/lib/geo/cidades';
 import { lerJson, respostaDeErro } from '@/lib/http/api';
 import { HttpError } from '@/lib/http-error';
-import { requireServerSession } from '@/lib/mysql/server-auth';
+import { requireAdminSession } from '@/lib/mysql/server-auth';
 import { requireFeatureEnabled } from '@/lib/plans/service';
 import { exigirDentroDoLimite } from '@/lib/security/rate-limit';
 
@@ -46,14 +46,14 @@ function localDaCidade(
 }
 
 /**
- * Conexões da Alma (tarefa 166). O plano é conferido antes de ler qualquer
+ * Conexões da Alma (tarefa 166), só do administrador (tarefa 268). O plano é conferido antes de ler qualquer
  * dado. Os dados da outra pessoa vivem só nesta requisição: não vão para o
  * banco, para log, para memória nem para modelo de IA. Os do titular vêm do
  * perfil, a menos que a pessoa ajuste só para esta leitura.
  */
 export async function POST(request: Request) {
   try {
-    const session = await requireServerSession();
+    const session = await requireAdminSession();
     await requireFeatureEnabled(session, 'vedic_insights');
     await exigirDentroDoLimite(LIMITE, session.user.id);
     const pedido = await lerJson(request, esquemaDaConexao);

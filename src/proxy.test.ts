@@ -67,6 +67,21 @@ describe('proxy · área administrativa', () => {
     }
   });
 
+  it('protege também as páginas que só o administrador usa (tarefa 268)', async () => {
+    for (const caminho of [
+      '/linha-do-tempo',
+      '/relatorio-pessoal',
+      '/conexoes',
+    ]) {
+      const visitante = await proxy(await requisicao(caminho));
+      expect(visitante.headers.get('location')).toBe(`${ORIGEM}/login`);
+      const pessoa = await proxy(await requisicao(caminho, 'patient'));
+      expect(pessoa.headers.get('location')).toBe(`${ORIGEM}/`);
+      const admin = await proxy(await requisicao(caminho, 'admin'));
+      expect(admin.headers.get('location')).toBeNull();
+    }
+  });
+
   it('deixa o administrador seguir', async () => {
     const resposta = await proxy(await requisicao('/admin/users', 'admin'));
     expect(resposta.headers.get('location')).toBeNull();

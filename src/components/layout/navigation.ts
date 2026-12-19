@@ -1,3 +1,4 @@
+import { rotaSoDoAdministrador } from '@/lib/plans/rotas';
 import { rotaForaDaNavegacao } from '@/lib/site-page-config/runtime';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -551,6 +552,7 @@ export function getVisibleNavigation(
       item.visible !== false &&
       item.href !== '/admin/content' &&
       (!item.adminOnly || isAdmin) &&
+      (!rotaSoDoAdministrador(item.href) || isAdmin) &&
       (!item.userOnly || !isAdmin) &&
       (rotaLiberada ? rotaLiberada(item.href) : true)
   );

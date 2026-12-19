@@ -43,6 +43,26 @@ export const RECURSOS_DA_ROTA: Readonly<
   '/connect': ['wearable_bluetooth_connection'],
 };
 
+/**
+ * Páginas que só o administrador usa (tarefa 268). Saem dos menus, da busca e
+ * dos atalhos das outras pessoas; o proxy não entrega a página e as rotas de
+ * API exclusivas delas exigem `requireAdminSession`. O administrador vê só os
+ * próprios dados. A "Linha temporal" do Painel é outra função e continua
+ * para todos.
+ */
+export const ROTAS_SO_DO_ADMINISTRADOR: readonly string[] = [
+  '/linha-do-tempo',
+  '/relatorio-pessoal',
+  '/conexoes',
+];
+
+export function rotaSoDoAdministrador(href: string): boolean {
+  const caminho = caminhoDe(href);
+  return ROTAS_SO_DO_ADMINISTRADOR.some(
+    (rota) => caminho === rota || caminho.startsWith(`${rota}/`)
+  );
+}
+
 /** Caminho sem consulta (`?`) nem âncora (`#`). */
 function caminhoDe(href: string) {
   return href.split(/[?#]/, 1)[0] || '/';
@@ -67,6 +87,9 @@ export function rotaLiberadaNoPlano(
   if (!caminhoAtivo(href, assinatura?.gruposFuncionais)) return false;
   if (administrador) {
     return true;
+  }
+  if (rotaSoDoAdministrador(href)) {
+    return false;
   }
   const recursos = recursosDaRota(href);
   if (recursos.length === 0) {

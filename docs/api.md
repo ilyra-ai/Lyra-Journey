@@ -234,7 +234,7 @@ perfil. Leituras são privadas sem cache. Contratos, códigos e limites em
 
 ## Linha do tempo pessoal (tarefa 131)
 
-`GET /api/linha-do-tempo` exige sessão e histórico autorizado. Reúne, somente
+`GET /api/linha-do-tempo` exige sessão de administrador (tarefa 268). Reúne, somente
 para leitura, as origens permitidas pelo plano no período (até 31 dias), com
 filtros por assunto, paginação de 40 itens e horário local do perfil. Notas e
 conversas não são incluídas. Detalhes em
@@ -290,6 +290,8 @@ administrador são aceitas (404 nas demais). Detalhes em
 [Treinamento por feedback](./treinamento-por-feedback.md).
 
 ## Relatório pessoal em PDF (tarefa 122)
+
+As três rotas abaixo exigem sessão de administrador (tarefa 268).
 
 `GET /api/relatorio-pessoal` fornece opções autorizadas.
 `POST /api/relatorio-pessoal` recebe datas, métricas e escolhas de relatos e

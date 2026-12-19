@@ -10,7 +10,9 @@ import { getDefaultPageConfig } from '@/lib/site-page-config/defaults';
 import {
   RECURSOS_DA_ROTA,
   recursosDaRota,
+  ROTAS_SO_DO_ADMINISTRADOR,
   rotaLiberadaNoPlano,
+  rotaSoDoAdministrador,
 } from '@/lib/plans/rotas';
 import {
   type AccountSubscriptionSummary,
@@ -130,8 +132,26 @@ describe('rotas do app conforme o plano', () => {
   it('plano com tudo habilitado vê todas as páginas da pessoa', () => {
     const hrefs = hrefsVisiveis(assinaturaCom(PLAN_FEATURE_KEYS));
     for (const href of Object.keys(RECURSOS_DA_ROTA)) {
-      expect(hrefs).toContain(href);
+      if (!rotaSoDoAdministrador(href)) expect(hrefs).toContain(href);
     }
+  });
+
+  it('linha do tempo, relatório pessoal e Conexões são só do administrador (tarefa 268)', () => {
+    const completo = assinaturaCom(PLAN_FEATURE_KEYS);
+    const hrefs = hrefsVisiveis(completo);
+    const doAdmin = getVisibleNavigation(
+      true,
+      getDefaultPageConfig('app'),
+      (href) => rotaLiberadaNoPlano(href, completo, true)
+    ).map((item) => item.href);
+    for (const href of ROTAS_SO_DO_ADMINISTRADOR) {
+      expect(hrefs).not.toContain(href);
+      expect(doAdmin).toContain(href);
+      expect(rotaLiberadaNoPlano(`${href}?dia=1`, completo, false)).toBe(false);
+    }
+    expect(rotaSoDoAdministrador('/conexoes-outra')).toBe(false);
+    // A "Linha temporal" do Painel é outra função e segue para todos.
+    expect(rotaLiberadaNoPlano('/?visao=linha', completo, false)).toBe(true);
   });
 
   it('agenda exige consultas e profissionais ao mesmo tempo', () => {

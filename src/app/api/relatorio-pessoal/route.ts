@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireServerSession } from '@/lib/mysql/server-auth';
+import { requireAdminSession } from '@/lib/mysql/server-auth';
 import { lerJson, respostaDeErro } from '@/lib/http/api';
 import { selecaoSchema } from '@/lib/relatorio-pessoal/esquema';
 import {
@@ -10,7 +10,7 @@ export const runtime = 'nodejs';
 export async function GET() {
   try {
     return NextResponse.json(
-      await opcoesDoRelatorio(await requireServerSession()),
+      await opcoesDoRelatorio(await requireAdminSession()),
       { headers: { 'Cache-Control': 'private, no-store' } }
     );
   } catch (e) {
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   try {
     return NextResponse.json(
       await montarRelatorio(
-        await requireServerSession(),
+        await requireAdminSession(),
         await lerJson(request, selecaoSchema)
       ),
       { headers: { 'Cache-Control': 'private, no-store' } }
