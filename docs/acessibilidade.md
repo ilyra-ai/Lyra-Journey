@@ -77,7 +77,7 @@ menores que 24×24px (WCAG 2.5.8):
   apresentação, então o formulário aparece na primeira dobra; o título acompanha
   a largura da tela. No desktop o desenho em duas colunas continua igual.
 - **Alvos de toque:** "Criar conta"/"Entrar", "Voltar para a landing",
-  "Lembrar-me" e o selo "Feito com iLyra AI" com 44px de altura; os botões do
+  "Lembrar-me" (removido na tarefa 281) e o selo "Feito com iLyra AI" com 44px de altura; os botões do
   acesso rápido da landing caíam para 22px por `flex-1` na coluna (agora só na
   linha, a partir de `sm`).
 - **Perfil:** o cartão que repetia título e descrição da página saiu.

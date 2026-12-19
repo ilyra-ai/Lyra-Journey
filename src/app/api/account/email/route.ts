@@ -5,7 +5,6 @@ import { z } from 'zod';
 import { confirmarSenhaAtual } from '@/lib/auth/confirmar-senha';
 import {
   getServerSessionToken,
-  sessaoEhPersistente,
   setSessionCookie,
   signSessionToken,
   verifySessionToken,
@@ -52,8 +51,7 @@ function chaveDuplicada(error: unknown) {
  * - `users.email` e `profiles.email` mudam na mesma transação; os dois têm
  *   índice único, então um e-mail de outra conta é recusado pelo banco
  *   mesmo numa corrida entre duas trocas simultâneas (409).
- * - O token de sessão é reemitido com o novo e-mail, mantendo o tipo de
- *   sessão (persistente ou de navegador).
+ * - O token de sessão é reemitido com o novo e-mail.
  */
 export async function PATCH(request: Request) {
   try {
@@ -90,21 +88,15 @@ export async function PATCH(request: Request) {
     });
 
     const tokenAtual = await getServerSessionToken();
-    const opcoes = {
-      persistent: tokenAtual ? sessaoEhPersistente(tokenAtual) : true,
-    };
-    const novoToken = await signSessionToken(
-      {
-        sub: session.user.id,
-        email: payload.newEmail,
-        role: session.user.role,
-        sessionVersion: tokenAtual
-          ? (await verifySessionToken(tokenAtual))?.sessionVersion
-          : 0,
-      },
-      opcoes
-    );
-    await setSessionCookie(novoToken, opcoes);
+    const novoToken = await signSessionToken({
+      sub: session.user.id,
+      email: payload.newEmail,
+      role: session.user.role,
+      sessionVersion: tokenAtual
+        ? (await verifySessionToken(tokenAtual))?.sessionVersion
+        : 0,
+    });
+    await setSessionCookie(novoToken);
 
     return NextResponse.json({ session: await getServerSession() });
   } catch (error) {

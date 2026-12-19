@@ -84,7 +84,6 @@ async function main() {
     body: JSON.stringify({
       email: process.env.ADMIN_BOOTSTRAP_EMAIL ?? '',
       password: process.env.ADMIN_BOOTSTRAP_PASSWORD ?? '',
-      remember: false,
     }),
   });
   if (login.status === 200) {

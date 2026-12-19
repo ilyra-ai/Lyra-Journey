@@ -47,7 +47,7 @@ export async function getServerSession(): Promise<AppSession | null> {
 
   // O papel e o e-mail valem pelo banco, não pelo token: um administrador
   // rebaixado perde o acesso na próxima requisição (antes mantinha o papel
-  // `admin` até o JWT expirar, em até 7 dias) e uma conta removida deixa de
+  // `admin` até o JWT expirar) e uma conta removida deixa de
   // ter sessão válida.
   const profiles = await queryRows<ProfileRow>(
     `

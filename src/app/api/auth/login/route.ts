@@ -36,9 +36,6 @@ const loginSchema = z.object({
     .max(255),
   // Mesma normalização do cadastro (a senha é gravada sem espaços nas pontas).
   password: z.string().trim().min(1, 'Credenciais obrigatórias.').max(200),
-  // "Lembrar-me": true mantém a sessão por 7 dias; false cria uma sessão que
-  // termina ao fechar o navegador.
-  remember: z.boolean().optional(),
 });
 
 interface UserRow {
@@ -117,17 +114,13 @@ export async function POST(request: Request) {
     }
     await zerarLimite(LIMITE_LOGIN_POR_CONTA, payload.email);
 
-    const sessionOptions = { persistent: payload.remember === true };
-    const token = await signSessionToken(
-      {
-        sub: user.id,
-        email: user.email,
-        role: user.role,
-        sessionVersion: user.session_version,
-      },
-      sessionOptions
-    );
-    await setSessionCookie(token, sessionOptions);
+    const token = await signSessionToken({
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+      sessionVersion: user.session_version,
+    });
+    await setSessionCookie(token);
     await contarEtapaSemBloquear('login_concluido', 'email');
 
     // Plano do dia pronto ao entrar (tarefa 51), sem atrasar o login: roda

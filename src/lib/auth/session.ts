@@ -29,29 +29,22 @@ export function getSecret() {
   return encoded;
 }
 
-// Sessão persistente ("Lembrar-me" marcado ou cadastro): 7 dias.
-// Sessão de navegador ("Lembrar-me" desmarcado): o cookie não recebe maxAge e
-// some ao fechar o navegador; o token expira em 12 horas como teto de
-// segurança caso o navegador restaure a sessão.
-const PERSISTENT_SESSION_SECONDS = 60 * 60 * 24 * 7;
-const BROWSER_SESSION_SECONDS = 12 * 60 * 60;
-
-export interface SessionOptions {
-  persistent: boolean;
-}
+// A sessão não termina sozinha (tarefa 281): vale 400 dias, o máximo que os
+// navegadores aceitam para um cookie, e é renovada conforme a pessoa usa o
+// app (`precisaRenovarSessao`). Ela acaba quando a pessoa sai, quando as
+// sessões são encerradas no servidor (`session_version`) ou quando a conta é
+// bloqueada ou excluída; isso é conferido no banco a cada requisição.
+export const DURACAO_DA_SESSAO_S = 60 * 60 * 24 * 400;
+// No máximo uma renovação por dia, para não gravar o cookie a cada tela.
+const INTERVALO_DE_RENOVACAO_S = 60 * 60 * 24;
 
 export async function signSessionToken(
-  payload: SessionPayload,
-  options: SessionOptions = { persistent: true }
+  payload: SessionPayload
 ): Promise<string> {
   return new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
-    .setExpirationTime(
-      options.persistent
-        ? `${PERSISTENT_SESSION_SECONDS}s`
-        : `${BROWSER_SESSION_SECONDS}s`
-    )
+    .setExpirationTime(`${DURACAO_DA_SESSAO_S}s`)
     .sign(getSecret());
 }
 
@@ -76,16 +69,22 @@ export async function verifySessionToken(
 }
 
 /**
- * Diz se um token (já verificado) é de sessão persistente ("Lembrar-me" ou
- * cadastro, 7 dias) ou de navegador (12 horas), pela duração emitida. Usado
- * ao reemitir o token sem mudar o tipo de sessão que a pessoa escolheu.
+ * Diz se um token (já verificado) deve ser trocado por um novo: emitido há
+ * mais de um dia ou com a duração antiga (7 dias ou 12 horas), de antes da
+ * tarefa 281.
  */
-export function sessaoEhPersistente(token: string): boolean {
+export function precisaRenovarSessao(
+  token: string,
+  agora: Date = new Date()
+): boolean {
   const { iat, exp } = decodeJwt(token);
   if (typeof iat !== 'number' || typeof exp !== 'number') {
-    return false;
+    return true;
   }
-  return exp - iat > BROWSER_SESSION_SECONDS;
+  return (
+    exp - iat < DURACAO_DA_SESSAO_S ||
+    agora.getTime() / 1000 - iat >= INTERVALO_DE_RENOVACAO_S
+  );
 }
 
 export async function getServerSessionToken(): Promise<string | null> {
@@ -93,17 +92,14 @@ export async function getServerSessionToken(): Promise<string | null> {
   return cookieStore.get(SESSION_COOKIE_NAME)?.value ?? null;
 }
 
-export async function setSessionCookie(
-  token: string,
-  options: SessionOptions = { persistent: true }
-) {
+export async function setSessionCookie(token: string) {
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
     path: '/',
-    ...(options.persistent ? { maxAge: PERSISTENT_SESSION_SECONDS } : {}),
+    maxAge: DURACAO_DA_SESSAO_S,
   });
 }
 

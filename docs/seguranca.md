@@ -6,9 +6,10 @@ Modelo de segurança da aplicação, revisado na tarefa 19 da instrução mestra
 
 - **Cookie:** `lyra_metacare_session`, `httpOnly`, `SameSite=Lax`, `Secure` em produção, JWT HS256 com `AUTH_SECRET` de no mínimo 32 bytes (`src/lib/auth/session.ts`).
 - **O JWT não sai do cookie.** `/api/auth/session`, login e cadastro devolvem só os dados do usuário; antes o corpo trazia o `access_token`, que um XSS poderia ler.
-- **Papel e e-mail vêm do banco a cada requisição** (`src/lib/mysql/server-auth.ts`). Um administrador rebaixado perde o acesso na hora (antes mantinha o papel `admin` até o token expirar, em até 7 dias) e uma conta removida deixa de ter sessão.
+- **Duração (tarefa 281, decisão do produto):** a sessão não termina sozinha. Token e cookie valem 400 dias, o teto dos navegadores, e `/api/auth/session` os renova no máximo uma vez por dia, depois de conferir a conta no banco. A sessão acaba ao sair, ao encerrar as sessões (`session_version`), no bloqueio ou na exclusão da conta. Em aparelho compartilhado, a pessoa precisa usar "Sair".
+- **Papel e e-mail vêm do banco a cada requisição** (`src/lib/mysql/server-auth.ts`). Um administrador rebaixado perde o acesso na hora (antes mantinha o papel `admin` até o token expirar) e uma conta removida deixa de ter sessão.
 - **Login:** resposta 401 única e custo bcrypt constante para e-mail inexistente (sem enumeração de contas).
-- **Troca do e-mail de login** (`PATCH /api/account/email`): exige a senha atual, conta as falhas no mesmo limite do login da conta, atualiza `users.email` e `profiles.email` na mesma transação e reemite o token mantendo o tipo de sessão. Os dois e-mails têm índice único (`profiles.email` desde a migração `014`), então um e-mail de outra conta é recusado (409) mesmo numa corrida. Pela API de dados ninguém altera `profiles.email`, nem o administrador (só a cópia mudaria).
+- **Troca do e-mail de login** (`PATCH /api/account/email`): exige a senha atual, conta as falhas no mesmo limite do login da conta, atualiza `users.email` e `profiles.email` na mesma transação e reemite o token. Os dois e-mails têm índice único (`profiles.email` desde a migração `014`), então um e-mail de outra conta é recusado (409) mesmo numa corrida. Pela API de dados ninguém altera `profiles.email`, nem o administrador (só a cópia mudaria).
 - Testes: `src/app/api/seguranca.integration.test.ts`, `src/app/api/auth-storage.integration.test.ts`, `src/app/api/conta-email.integration.test.ts`.
 
 ## Isolamento das funções de administrador

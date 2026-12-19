@@ -1,8 +1,11 @@
+import { decodeJwt, SignJWT } from 'jose';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
   AUTH_SECRET_MIN_BYTES,
+  DURACAO_DA_SESSAO_S,
   getSecret,
+  precisaRenovarSessao,
   signSessionToken,
   verifySessionToken,
 } from './session';
@@ -61,5 +64,26 @@ describe('segredo de sessão (AUTH_SECRET)', () => {
     const token = await signSessionToken(payload);
     process.env.AUTH_SECRET = 'b'.repeat(AUTH_SECRET_MIN_BYTES);
     await expect(verifySessionToken(token)).resolves.toBeNull();
+  });
+
+  it('a sessão vale 400 dias e pede renovação depois de um dia (tarefa 281)', async () => {
+    process.env.AUTH_SECRET = 'a'.repeat(AUTH_SECRET_MIN_BYTES);
+    const token = await signSessionToken(payload);
+    const { iat, exp } = decodeJwt(token);
+    expect(exp! - iat!).toBe(DURACAO_DA_SESSAO_S);
+    expect(DURACAO_DA_SESSAO_S / 86400).toBe(400);
+    const depois = (horas: number) => new Date((iat! + horas * 3600) * 1000);
+    expect(precisaRenovarSessao(token, depois(23))).toBe(false);
+    expect(precisaRenovarSessao(token, depois(24))).toBe(true);
+  });
+
+  it('token com a duração antiga é renovado logo', async () => {
+    process.env.AUTH_SECRET = 'a'.repeat(AUTH_SECRET_MIN_BYTES);
+    const antigo = await new SignJWT(payload)
+      .setProtectedHeader({ alg: 'HS256' })
+      .setIssuedAt()
+      .setExpirationTime('12h')
+      .sign(getSecret());
+    expect(precisaRenovarSessao(antigo)).toBe(true);
   });
 });

@@ -128,9 +128,6 @@ export function LoginExperience({
   const [isRegistering, setIsRegistering] = useState(
     modoInicial === 'cadastro'
   );
-  // "Lembrar-me": sessão de 7 dias quando marcado; sessão de navegador quando
-  // desmarcado (ver src/lib/auth/session.ts).
-  const [rememberMe, setRememberMe] = useState(false);
   // LGPD: o cadastro exige o aceite dos termos e da política de privacidade.
   const [aceiteDosTermos, setAceiteDosTermos] = useState(false);
 
@@ -157,7 +154,6 @@ export function LoginExperience({
     const { error } = await db.auth.signInWithPassword({
       email: loginEmail,
       password: loginPassword,
-      remember: rememberMe,
     });
 
     setSubmitMode(null);
@@ -373,23 +369,6 @@ export function LoginExperience({
                     disabled={previewMode}
                   />
                 </Field>
-
-                <div className="flex min-h-11 items-center gap-2.5">
-                  <Checkbox
-                    id="remember"
-                    checked={rememberMe}
-                    onCheckedChange={(checked) =>
-                      setRememberMe(checked === true)
-                    }
-                    disabled={previewMode}
-                  />
-                  <Label
-                    htmlFor="remember"
-                    className="flex min-h-11 cursor-pointer items-center text-sm font-normal text-foreground"
-                  >
-                    Lembrar-me por 7 dias
-                  </Label>
-                </div>
 
                 <Button
                   type="submit"

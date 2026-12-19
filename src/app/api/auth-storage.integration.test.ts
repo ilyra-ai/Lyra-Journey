@@ -1,6 +1,11 @@
+import { decodeJwt, SignJWT } from 'jose';
 import { describe, expect, it } from 'vitest';
 
-import { SESSION_COOKIE_NAME } from '@/lib/auth/session';
+import {
+  DURACAO_DA_SESSAO_S,
+  getSecret,
+  SESSION_COOKIE_NAME,
+} from '@/lib/auth/session';
 import {
   VERSAO_POLITICA_DE_PRIVACIDADE,
   VERSAO_TERMOS_DE_USO,
@@ -153,7 +158,7 @@ describe('POST /api/auth/register e /api/auth/login', () => {
   it('login válido abre sessão; session devolve o usuário; logout encerra', async () => {
     const entrada = await chamar(login.POST, {
       method: 'POST',
-      body: { email, password: senha, remember: true },
+      body: { email, password: senha },
       usuario: null,
     });
     expect(entrada.status).toBe(200);
@@ -185,6 +190,41 @@ describe('POST /api/auth/register e /api/auth/login', () => {
     expect(cookieJar.has(SESSION_COOKIE_NAME)).toBe(false);
     const depois = await chamar(sessao.GET);
     expect(depois.json).toEqual({ session: null });
+  });
+
+  it('renova a sessão antiga ao abrir o app, mas nunca a encerrada (tarefa 281)', async () => {
+    await chamar(login.POST, {
+      method: 'POST',
+      body: { email, password: senha },
+      usuario: null,
+    });
+    const novo = cookieJar.get(SESSION_COOKIE_NAME)!;
+    await chamar(sessao.GET);
+    expect(cookieJar.get(SESSION_COOKIE_NAME)).toBe(novo);
+
+    const { sub, role, sessionVersion } = decodeJwt(novo);
+    const antigo = await new SignJWT({ sub, email, role, sessionVersion })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setIssuedAt(Math.floor(Date.now() / 1000) - 6 * 86400)
+      .setExpirationTime(Math.floor(Date.now() / 1000) + 86400)
+      .sign(getSecret());
+    cookieJar.set(SESSION_COOKIE_NAME, antigo);
+    await chamar(sessao.GET);
+    const renovado = cookieJar.get(SESSION_COOKIE_NAME)!;
+    expect(renovado).not.toBe(antigo);
+    const { iat, exp } = decodeJwt(renovado);
+    expect(exp! - iat!).toBe(DURACAO_DA_SESSAO_S);
+
+    await executeStatement(
+      'UPDATE users SET session_version = session_version + 1 WHERE id = ?',
+      [sub!]
+    );
+    cookieJar.set(SESSION_COOKIE_NAME, antigo);
+    expect((await chamar(sessao.GET)).json).toEqual({ session: null });
+    expect(cookieJar.get(SESSION_COOKIE_NAME)).toBe(antigo);
+    cookieJar.set(SESSION_COOKIE_NAME, renovado);
+    expect((await chamar(sessao.GET)).json).toEqual({ session: null });
+    cookieJar.clear();
   });
 });
 
