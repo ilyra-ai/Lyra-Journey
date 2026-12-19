@@ -6,8 +6,10 @@ import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog';
 import { cn } from '@/lib/utils';
 import { buttonVariants } from '@/components/ui/button';
 import {
+  CLASSE_DA_FOLHA_NO_CELULAR,
   CLASSE_DO_FUNDO_DO_POPUP,
   CLASSE_DO_POPUP,
+  CLASSE_DO_RODAPE_DO_POPUP,
 } from '@/components/ui/dialog';
 
 const AlertDialog = AlertDialogPrimitive.Root;
@@ -46,6 +48,7 @@ const AlertDialogContent = React.forwardRef<
         // fundo, raio, margem no celular e título também divergiam.
         'fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-6 overflow-y-auto duration-(--duracao-media) data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
         CLASSE_DO_POPUP,
+        CLASSE_DA_FOLHA_NO_CELULAR,
         className
       )}
       {...props}
@@ -66,13 +69,7 @@ const AlertDialogFooter = ({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={cn(
-      'flex flex-col-reverse gap-3 sm:flex-row sm:justify-end',
-      className
-    )}
-    {...props}
-  />
+  <div className={cn(CLASSE_DO_RODAPE_DO_POPUP, className)} {...props} />
 );
 AlertDialogFooter.displayName = 'AlertDialogFooter';
 
@@ -122,11 +119,7 @@ const AlertDialogCancel = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Cancel
     ref={ref}
-    className={cn(
-      buttonVariants({ variant: 'outline' }),
-      'mt-2 sm:mt-0',
-      className
-    )}
+    className={cn(buttonVariants({ variant: 'outline' }), className)}
     {...props}
   />
 ));

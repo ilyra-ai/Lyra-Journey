@@ -82,7 +82,7 @@ export function HistoricoUsuario({
         if (!open) aoFechar();
       }}
     >
-      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <History aria-hidden="true" className="h-5 w-5 shrink-0" />

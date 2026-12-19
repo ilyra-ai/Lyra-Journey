@@ -211,7 +211,7 @@ function RodapeDoRegistro({
   aoCancelar: () => void;
 }) {
   return (
-    <DialogFooter className="gap-2 border-t border-border px-5 py-4 sm:px-6">
+    <DialogFooter className="bottom-0 m-0 gap-2 px-5 py-4 sm:bottom-0 sm:m-0 sm:px-6">
       <Button type="button" variant="outline" onClick={aoCancelar}>
         Cancelar
       </Button>

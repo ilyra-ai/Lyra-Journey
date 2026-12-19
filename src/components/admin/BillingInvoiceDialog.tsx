@@ -125,7 +125,7 @@ function Confirmar({
         if (!open && !ocupado) fechar();
       }}
     >
-      <AlertDialogContent className="max-h-[90dvh] overflow-y-auto">
+      <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{meta.nome}</AlertDialogTitle>
           <AlertDialogDescription>
@@ -349,7 +349,7 @@ export function BillingInvoiceDialog({
       }}
     >
       <DialogContent
-        className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl"
+        className="sm:max-w-4xl"
         onEscapeKeyDown={(e) => {
           if (busy) e.preventDefault();
         }}

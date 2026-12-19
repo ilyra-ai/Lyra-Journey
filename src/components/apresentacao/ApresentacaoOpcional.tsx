@@ -207,7 +207,7 @@ function ApresentacaoDaConta({ titular }: { titular: string }) {
             e.preventDefault();
             titulo.current?.focus();
           }}
-          className="max-h-[calc(100%-2rem)] overflow-y-auto sm:max-w-lg"
+          className="sm:max-w-lg"
           onCloseAutoFocus={(e) => {
             e.preventDefault();
             if (!registro) gatilho.current?.focus();

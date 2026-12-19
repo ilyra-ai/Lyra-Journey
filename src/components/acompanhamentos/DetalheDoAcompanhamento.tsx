@@ -588,7 +588,7 @@ export function DetalheDoAcompanhamento({
                 Excluir acompanhamento
               </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent className="max-h-[calc(100%-2rem)] overflow-y-auto">
+            <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogTitle>Excluir “{a.nome}”?</AlertDialogTitle>
                 <AlertDialogDescription>
@@ -614,7 +614,7 @@ export function DetalheDoAcompanhamento({
           if (!ocupada) setEditor(v);
         }}
       >
-        <DialogContent className="flex max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-2xl flex-col overflow-hidden">
+        <DialogContent className="flex max-w-2xl flex-col overflow-hidden">
           <DialogHeader className="shrink-0">
             <DialogTitle>Editar acompanhamento</DialogTitle>
             <DialogDescription>

@@ -163,10 +163,7 @@ export function AnexosDaConversa(p: Props) {
           </Button>
         </DialogTrigger>
       )}
-      <DialogContent
-        aria-modal="true"
-        className="max-h-[calc(100%-2rem)] grid-cols-[minmax(0,1fr)]"
-      >
+      <DialogContent aria-modal="true" className="grid-cols-[minmax(0,1fr)]">
         <DialogHeader>
           <DialogTitle>Anexos privados da conversa</DialogTitle>
           <DialogDescription>

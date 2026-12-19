@@ -325,7 +325,7 @@ function Lista({ abrir }: { abrir: (id: string | null) => void }) {
         }}
       >
         <DialogContent
-          className="flex max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-2xl flex-col overflow-hidden"
+          className="flex max-w-2xl flex-col overflow-hidden"
           onCloseAutoFocus={(ev) => {
             ev.preventDefault();
             const alvo =

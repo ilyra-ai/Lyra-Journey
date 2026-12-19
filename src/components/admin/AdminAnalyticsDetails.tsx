@@ -183,7 +183,7 @@ export function DetalhesAnaliticos({
         if (!open) fechar();
       }}
     >
-      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-4xl">
+      <DialogContent className="sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>
             {tipo === 'cadastros'

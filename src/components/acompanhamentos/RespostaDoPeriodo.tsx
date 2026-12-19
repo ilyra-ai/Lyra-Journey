@@ -160,7 +160,7 @@ export function RespostaDoPeriodo({
                 Excluir resposta
               </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent className="max-h-[calc(100%-2rem)] overflow-y-auto">
+            <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogTitle>
                   Excluir a resposta de {rotuloDoPeriodo}?

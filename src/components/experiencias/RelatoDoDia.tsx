@@ -181,7 +181,7 @@ export function RelatoDoDia({
               Excluir relato
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent className="max-h-[calc(100%-2rem)] overflow-y-auto">
+          <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Excluir o relato deste dia?</AlertDialogTitle>
               <AlertDialogDescription>

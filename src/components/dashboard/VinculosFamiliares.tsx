@@ -793,11 +793,7 @@ export function VinculosFamiliares({
         }}
       >
         <DialogContent
-          className={cn(
-            'max-h-[90dvh] overflow-y-auto sm:max-w-6xl sm:p-8',
-            identidade.theme,
-            estilo.janela
-          )}
+          className={cn('sm:max-w-6xl sm:p-8', identidade.theme, estilo.janela)}
         >
           <div className="min-w-0 space-y-5">
             <header className="flex items-start gap-4 pr-10 sm:pr-12">
@@ -916,11 +912,7 @@ export function VinculosFamiliares({
         }}
       >
         <DialogContent
-          className={cn(
-            'max-h-[90dvh] overflow-y-auto sm:max-w-2xl',
-            identidade.theme,
-            estilo.janela
-          )}
+          className={cn('sm:max-w-2xl', identidade.theme, estilo.janela)}
         >
           {aberto ? (
             <div className="min-w-0 space-y-4">

@@ -538,10 +538,7 @@ export function CentralDeFoco() {
           if (!v) setEditando(null);
         }}
       >
-        <DialogContent
-          aria-modal="true"
-          className="max-h-[calc(100%-2rem)] overflow-y-auto sm:max-w-lg"
-        >
+        <DialogContent aria-modal="true" className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Como você ficou depois?</DialogTitle>
             <DialogDescription>
@@ -618,10 +615,7 @@ export function CentralDeFoco() {
           if (!v) setRemovendo(null);
         }}
       >
-        <DialogContent
-          aria-modal="true"
-          className="max-h-[calc(100%-2rem)] overflow-y-auto sm:max-w-md"
-        >
+        <DialogContent aria-modal="true" className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Remover esta sessão?</DialogTitle>
             <DialogDescription>

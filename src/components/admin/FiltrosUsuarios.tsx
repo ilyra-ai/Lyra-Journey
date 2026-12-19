@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogDescription,
@@ -473,7 +474,7 @@ export function FiltrosUsuarios({
                 atualizar a lista.
               </p>
             )}
-            <div className="flex flex-wrap justify-end gap-2">
+            <DialogFooter>
               <Button
                 type="button"
                 variant="outline"
@@ -485,7 +486,7 @@ export function FiltrosUsuarios({
               <Button type="submit" disabled={busy || !name.trim()}>
                 {busy ? 'Salvando…' : 'Salvar segmento privado'}
               </Button>
-            </div>
+            </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>

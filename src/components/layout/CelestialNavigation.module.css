@@ -205,6 +205,15 @@
   overflow-y: auto;
   padding: clamp(20px, 3vw, 36px);
 }
+/* No celular, folha inferior como os demais pop-ups (tarefa 247). */
+@media (max-width: 639px) {
+  .plansDialog {
+    width: 100%;
+    max-height: 92dvh;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+}
 
 .adminMenu {
   width: min(640px, calc(100vw - 24px));
@@ -339,6 +348,8 @@
 :global(html.light) .mapasMenu,
 :global(html.light) .plansDialog,
 :global(html.light) .command {
+  /* Sem --background o botão de fechar herdava o fundo escuro (tarefa 247). */
+  --background: 45 30% 98%;
   --foreground: 30 22% 13%;
   --muted-foreground: 30 12% 33%;
   --primary: 37 68% 28%;

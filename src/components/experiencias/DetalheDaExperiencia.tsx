@@ -276,7 +276,7 @@ export function DetalheDaExperiencia({
                     Encerrar experiência
                   </Button>
                 </AlertDialogTrigger>
-                <AlertDialogContent className="max-h-[calc(100%-2rem)] overflow-y-auto">
+                <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle>
                       Encerrar o acompanhamento?
@@ -305,7 +305,7 @@ export function DetalheDaExperiencia({
                   Excluir experiência
                 </Button>
               </AlertDialogTrigger>
-              <AlertDialogContent className="max-h-[calc(100%-2rem)] overflow-y-auto">
+              <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle>Excluir esta experiência?</AlertDialogTitle>
                   <AlertDialogDescription>
@@ -671,7 +671,7 @@ export function DetalheDaExperiencia({
         }}
       >
         <DialogContent
-          className="flex max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-2xl flex-col overflow-hidden"
+          className="flex max-w-2xl flex-col overflow-hidden"
           onCloseAutoFocus={(ev) => {
             ev.preventDefault();
             const alvo =

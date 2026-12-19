@@ -147,7 +147,7 @@ function Dialogo({
           {rotuloDoBotao}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Qual palavra mais se parece com você?</DialogTitle>
           <DialogDescription>

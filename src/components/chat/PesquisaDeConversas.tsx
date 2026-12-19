@@ -320,7 +320,7 @@ export function PesquisaDeConversas({
         )}
       </DialogTrigger>
       <DialogContent
-        className="@container/pesquisa flex max-h-[calc(100%-2rem)] min-h-0 w-[calc(100%-2rem)] max-w-3xl flex-col gap-4 overflow-hidden"
+        className="@container/pesquisa flex min-h-0 max-w-3xl flex-col gap-4 overflow-hidden"
         onOpenAutoFocus={(e) => {
           e.preventDefault();
           document.getElementById('termo-busca')?.focus();

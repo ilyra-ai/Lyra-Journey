@@ -21,6 +21,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -278,7 +279,7 @@ function FormularioDeLembrete({
         Alterações valem para os próximos avisos. Um aviso já preparado hoje não
         será repetido ao editar ou reativar.
       </p>
-      <div className="flex flex-wrap justify-end gap-2">
+      <DialogFooter>
         <Button
           type="button"
           variant="outline"
@@ -290,7 +291,7 @@ function FormularioDeLembrete({
         <Button type="submit" disabled={ocupado}>
           {ocupado ? 'Salvando…' : 'Salvar lembrete'}
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }
@@ -790,10 +791,7 @@ export function CentralDeLembretes() {
           if (!aberto && !ocupado) setEdicao(null);
         }}
       >
-        <DialogContent
-          className="max-h-[90dvh] overflow-y-auto"
-          onCloseAutoFocus={devolverFoco}
-        >
+        <DialogContent onCloseAutoFocus={devolverFoco}>
           <DialogHeader>
             <DialogTitle>
               {edicao?.lembrete ? 'Editar lembrete' : 'Novo lembrete'}

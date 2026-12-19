@@ -867,7 +867,7 @@ export function CentralDeRotinas() {
         }}
       >
         <DialogContent
-          className="@container/editor-rotina flex max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-2xl flex-col overflow-hidden"
+          className="@container/editor-rotina flex max-w-2xl flex-col overflow-hidden"
           onCloseAutoFocus={(e) => {
             e.preventDefault();
             const elemento =

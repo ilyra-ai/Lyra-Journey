@@ -168,7 +168,7 @@ export function AgendamentosParaUsuarios() {
           if (!v && !ocupada) setAberto(false);
         }}
       >
-        <AlertDialogContent className="max-h-[calc(100%-2rem)] overflow-y-auto">
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
               {acao

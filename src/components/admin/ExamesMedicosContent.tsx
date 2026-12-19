@@ -467,7 +467,7 @@ function EditorDoExame({
 
   return (
     <Dialog open onOpenChange={(aberto) => (!aberto ? aoFechar() : undefined)}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <form onSubmit={(evento) => void salvar(evento)} className="space-y-5">
           <DialogHeader>
             <DialogTitle>{exame.nome}</DialogTitle>

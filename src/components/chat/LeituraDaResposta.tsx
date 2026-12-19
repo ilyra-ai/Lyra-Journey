@@ -57,7 +57,7 @@ export function LeituraDaResposta({
       <DialogContent
         aria-modal="true"
         aria-labelledby={titulo}
-        className="max-h-[calc(100%-2rem)] max-w-sm grid-cols-[minmax(0,1fr)] gap-3"
+        className="max-w-sm grid-cols-[minmax(0,1fr)] gap-3"
       >
         <DialogTitle id={titulo}>Ouvir esta resposta</DialogTitle>
         <DialogDescription>

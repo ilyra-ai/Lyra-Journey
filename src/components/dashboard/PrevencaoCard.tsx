@@ -393,7 +393,7 @@ export function PrevencaoCard({ className }: { className?: string }) {
       </Button>
 
       <Dialog open={aberto} onOpenChange={setAberto}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
+        <DialogContent className="sm:max-w-3xl">
           <div className="space-y-1 pr-6">
             <DialogTitle className="font-display text-2xl">
               Cuidar de você: prevenção

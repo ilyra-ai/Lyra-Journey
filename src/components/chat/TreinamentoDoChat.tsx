@@ -299,7 +299,7 @@ export function ControleDeTreinamento({ treino }: { treino: Treinamento }) {
         open={confirmar}
         onOpenChange={(v) => !ocupado && setConfirmar(v)}
       >
-        <AlertDialogContent className="max-h-[calc(100%-2rem)] overflow-y-auto">
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Finalizar o treinamento?</AlertDialogTitle>
             <AlertDialogDescription>

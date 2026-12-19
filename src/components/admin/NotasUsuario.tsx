@@ -195,7 +195,7 @@ export function NotasUsuario({
         }}
       >
         <DialogContent
-          className="max-h-[85dvh] min-w-0 grid-cols-[minmax(0,1fr)] overflow-y-auto sm:max-w-2xl"
+          className="min-w-0 grid-cols-[minmax(0,1fr)] sm:max-w-2xl"
           aria-busy={salvando}
         >
           <DialogHeader>

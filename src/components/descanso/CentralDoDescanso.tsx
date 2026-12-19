@@ -299,10 +299,7 @@ export function CentralDoDescanso() {
                 <AlertDialogTrigger asChild>
                   <Button disabled={ocupada || loading}>{tituloAcao}</Button>
                 </AlertDialogTrigger>
-                <AlertDialogContent
-                  aria-modal="true"
-                  className="max-h-[calc(100%-2rem)] overflow-y-auto"
-                >
+                <AlertDialogContent aria-modal="true">
                   <AlertDialogHeader>
                     <AlertDialogTitle>{tituloAcao}?</AlertDialogTitle>
                     <AlertDialogDescription>
@@ -489,7 +486,7 @@ export function CentralDoDescanso() {
       >
         <DialogContent
           aria-modal="true"
-          className="max-h-[calc(100%-2rem)] overflow-y-auto sm:max-w-2xl"
+          className="sm:max-w-2xl"
           onEscapeKeyDown={(e) => {
             if (ocupada) e.preventDefault();
           }}

@@ -675,7 +675,7 @@ export function DiarioAlimentar() {
                             </span>
                           </Button>
                         </AlertDialogTrigger>
-                        <AlertDialogContent className="max-h-[calc(100%-2rem)] overflow-y-auto">
+                        <AlertDialogContent>
                           <AlertDialogHeader>
                             <AlertDialogTitle>
                               Excluir este registro?
@@ -707,7 +707,7 @@ export function DiarioAlimentar() {
           if (!v && !ocupada) setEditor(null);
         }}
       >
-        <DialogContent className="flex max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-2xl flex-col overflow-hidden">
+        <DialogContent className="flex max-w-2xl flex-col overflow-hidden">
           <DialogHeader className="shrink-0">
             <DialogTitle>
               {editor?.atual ? 'Editar registro' : 'Novo registro'}

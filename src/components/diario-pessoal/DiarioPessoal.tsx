@@ -375,7 +375,7 @@ function CartaoDoRelato({
           if (ocupado !== 'excluir') setConfirmar(v);
         }}
       >
-        <AlertDialogContent className="max-h-[calc(100%-2rem)] overflow-y-auto">
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir este relato?</AlertDialogTitle>
             <AlertDialogDescription>
