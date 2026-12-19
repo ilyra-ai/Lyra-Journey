@@ -231,7 +231,6 @@
     order: 3;
     flex-basis: 100%;
     margin-left: 0;
-    text-align: left;
   }
 }
 .detalheNome {
@@ -259,13 +258,32 @@
   background: color-mix(in srgb, currentColor 16%, transparent);
   font-size: 0.82rem;
 }
+/* Botão em pílula cheia (tarefa 255): como link sublinhado passava
+   despercebido no cartão. */
 .leituraCompleta {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   margin-left: auto;
-  color: hsl(var(--primary));
-  font-size: 0.88rem;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-size: 0.9375rem;
+  font-weight: 600;
+  box-shadow: 0 6px 16px -8px hsl(var(--primary) / 0.7);
   cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.leituraCompleta:hover {
+  background: hsl(var(--primary-hover));
+}
+.leituraCompleta svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
 }
 .resumo {
   color: hsl(var(--foreground) / 0.9);

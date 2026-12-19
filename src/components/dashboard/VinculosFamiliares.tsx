@@ -697,6 +697,7 @@ export function VinculosFamiliares({
               onClick={() => abrirVinculo(selecionado)}
             >
               Ver leitura completa
+              <ArrowRight aria-hidden="true" />
             </button>
           </div>
           <p className={cn(estilo.resumo, 'line-clamp-2')}>
