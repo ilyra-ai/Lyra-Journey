@@ -35,6 +35,14 @@ No lugar onde a pessoa mora (sem moradia, no de nascimento):
 - **Períodos:** Brahma Muhurta, Abhijit Muhurta (não vale às quartas), Rahu Kalam, Yamaganda e Gulika Kalam (oitavos do dia pelas tabelas tradicionais) e Choghadiya do dia e da noite.
 - **Pessoal** (com mapa natal): Tara Bala (nakshatra do dia contado do natal, inclusive a troca de nakshatra durante o dia), Chandra Bala e Chandrashtama (Lua do dia na 8ª casa da Lua natal).
 
+## Cruzamento com um parente (`lib/parentesco`, tarefa 257)
+
+No detalhe de cada vínculo do Parentesco, o titular pode informar nome completo, data, hora e cidade de nascimento de um parente, todos opcionais. Com a data, `leitura-do-parente.ts` calcula o mapa natal do parente no servidor (sem a cidade, a hora não tem fuso e o mapa sai com a hora desconhecida). Esse mapa nunca vai para a tela nem para o banco.
+
+`cruzamento.ts` faz a sinastria: compara Sol, Lua, Mercúrio, Vênus, Marte, Júpiter, Saturno e Ascendente dos dois mapas nas longitudes tropicais (sideral + ayanamsha de cada nascimento). Procura conjunção, oposição, quadratura, trígono e sextil, e agrupa os contatos em cinco temas de convivência: carinho, raiva, cobrança, conversa e espaço para ser quem é. A Lua e o Ascendente ficam de fora quando a hora não é conhecida. A tela mostra até três temas de conflito e até dois de força, em linguagem simples, com o olhar de Freud, o de Jung e passos práticos. Não mostra graus, signos nem nomes de aspectos. Os textos são originais e não usam modelo de IA.
+
+Os dados do parente ficam na tabela `parentes_do_titular` (migration 088), inteiros cifrados com AES-256-GCM (`lib/security/cifra.ts`). A finalidade da cifra inclui o titular e o vínculo, então a chave é por titular e um valor copiado para outra conta ou outro vínculo não abre. Só a rota `/api/parentesco/[vinculo]` (GET, PUT, DELETE, pela sessão do próprio titular) e a exportação LGPD do próprio titular abrem os dados. A tabela não está na lista da API genérica de dados nem em nenhuma rota administrativa. Limite técnico: quem controla o servidor e o `AUTH_SECRET` consegue derivar a chave. A proteção vale contra o acesso pelo app, pelo painel administrativo e por quem só tem o banco.
+
 ## Validação
 
 Os testes `sideral.test.ts`, `tempo-e-dia.test.ts`, `engine.test.ts` e `painel-vedico.test.ts` comparam com o **Swiss Ephemeris 2.10.03** (pyswisseph, `SIDM_LAHIRI`), fonte independente:

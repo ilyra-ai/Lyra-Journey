@@ -6,6 +6,7 @@ import { rm } from 'node:fs/promises';
 import type { PoolConnection, RowDataPacket } from 'mysql2/promise';
 
 import { getStripeProviderName } from '@/lib/billing/config';
+import { exportarDadosDosParentes } from '@/lib/parentesco/dados-do-parente';
 import { HttpError } from '@/lib/http-error';
 import {
   TIPOS_DE_CONSENTIMENTO,
@@ -360,6 +361,9 @@ export async function exportarDadosDoTitular(userId: string) {
       'SELECT action, reason, created_at FROM admin_user_events WHERE user_id = ? ORDER BY created_at, id',
       [userId]
     ),
+    // Parentes informados no Parentesco (tarefa 257): cifrados no banco e
+    // abertos só aqui, na exportação pedida pelo próprio titular.
+    parentes: await exportarDadosDosParentes(userId),
     consentimentos: await listarConsentimentos(userId),
     compras: await listarComprasDoTitular(userId),
     assinaturas,

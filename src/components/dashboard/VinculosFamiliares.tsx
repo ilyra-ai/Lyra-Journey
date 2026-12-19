@@ -34,6 +34,7 @@ import sograArte from '@/assets/vinculos/sogra.webp';
 import sogroArte from '@/assets/vinculos/sogro.webp';
 import netosArte from '@/assets/vinculos/netos.webp';
 import { Button } from '@/components/ui/button';
+import { CruzamentoComParente } from './CruzamentoComParente';
 import {
   Dialog,
   DialogContent,
@@ -984,6 +985,14 @@ export function VinculosFamiliares({
                   <Lista itens={aberto.reflexoes} marcador="→" vazio="" />
                 </Secao>
               ) : null}
+              <Secao
+                icone={Users}
+                emoji="🔗"
+                titulo="Cruzar o seu mapa com o desta pessoa"
+                tom="representa"
+              >
+                <CruzamentoComParente key={aberto.id} vinculo={aberto.id} />
+              </Secao>
               <Secao
                 icone={HeartPulse}
                 emoji="🩺"
