@@ -9,6 +9,13 @@ import {
   Clock,
   RefreshCw,
 } from 'lucide-react';
+import caminho from '@/assets/celestial/temas/resistencias.png';
+import lua from '@/assets/celestial/lua-transparente.png';
+import {
+  ComoLer,
+  GuiaDaTela,
+  VazioIlustrado,
+} from '@/components/layout/GuiaDaTela';
 import { PageIntro } from '@/components/layout/PageIntro';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -30,10 +37,12 @@ import { useAuth } from '@/context/AuthContext';
 import { useKeyedResource } from '@/hooks/use-keyed-resource';
 import { somarDias } from '@/lib/acontecimentos/analise';
 import {
+  type Assunto,
   JANELA_MAXIMA,
   ORIGENS,
   type ItemDaLinhaDoTempo,
   type LinhaDoTempo,
+  type Origem,
 } from '@/lib/linha-do-tempo/esquema';
 import { requisitar, erroNaPagina } from '@/components/experiencias/transporte';
 
@@ -42,6 +51,47 @@ const PERIODOS = [
   { dias: 7, nome: '7 dias até este dia' },
   { dias: 14, nome: '14 dias até este dia' },
   { dias: JANELA_MAXIMA, nome: `${JANELA_MAXIMA} dias até este dia` },
+] as const;
+/** Emoji de cada assunto e de cada origem, para a lista ter vida (tarefa 246). */
+const EMOJI_DO_ASSUNTO: Record<Assunto, string> = {
+  registros: '📝',
+  praticas: '🧘',
+  metas: '🎯',
+  acontecimentos: '📌',
+  experiencias: '✨',
+};
+const EMOJI_DA_ORIGEM: Record<Origem, string> = {
+  registro: '📝',
+  reflexao: '🌙',
+  diario: '📔',
+  avaliacao: '💚',
+  acompanhamento: '📈',
+  refeicao: '🍽️',
+  respiracao: '🌬️',
+  meditacao: '🧘',
+  foco: '⏱️',
+  rotina: '🔁',
+  meta: '🎯',
+  acontecimento: '📌',
+  descanso: '😴',
+  experiencia: '✨',
+};
+const PASSOS = [
+  {
+    emoji: '📅',
+    titulo: 'Escolha o dia',
+    texto: 'Use a data ou os botões de dia anterior e próximo.',
+  },
+  {
+    emoji: '🔎',
+    titulo: 'Escolha os assuntos',
+    texto: 'Ligue e desligue registros, práticas, metas e mais.',
+  },
+  {
+    emoji: '🧭',
+    titulo: 'Volte à origem',
+    texto: 'Cada item tem um link para onde ele foi feito.',
+  },
 ] as const;
 const dataValida = (v: string | null) =>
   v && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) ? v : null;
@@ -95,7 +145,10 @@ function Item({ i }: { i: ItemDaLinhaDoTempo }) {
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 rounded-lg border border-border bg-card p-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary">{ORIGENS[i.origem].nome}</Badge>
+          <Badge variant="secondary" className="gap-1">
+            <span aria-hidden="true">{EMOJI_DA_ORIGEM[i.origem]}</span>
+            {ORIGENS[i.origem].nome}
+          </Badge>
         </div>
         <h4 className="font-semibold break-words [overflow-wrap:anywhere]">
           {i.titulo}
@@ -217,6 +270,23 @@ function Conteudo({ hoje, corte }: { hoje: string; corte: string | null }) {
           </Button>
         }
       />
+      <GuiaDaTela
+        imagem={caminho}
+        rotulo="Como usar a sua linha do tempo"
+        passos={PASSOS}
+      />
+      <ComoLer>
+        <p>
+          A linha do tempo junta, num lugar só, o que você registrou no app:
+          como se sentiu, o que praticou, suas metas e os acontecimentos que
+          marcou.
+        </p>
+        <p>
+          Os itens aparecem do mais recente para o mais antigo, com a hora
+          quando ela existe. &quot;No dia&quot; quer dizer que o registro vale
+          para o dia inteiro.
+        </p>
+      </ComoLer>
       <Card>
         <CardContent className="flex flex-col gap-5 pt-6">
           <div className="grid gap-4 sm:grid-cols-2 @3xl/linha:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
@@ -313,6 +383,7 @@ function Conteudo({ hoje, corte }: { hoje: string; corte: string | null }) {
                     variant="outline"
                     className="h-auto gap-2 px-3 py-1.5 data-[state=on]:border-primary data-[state=on]:bg-primary/8"
                   >
+                    <span aria-hidden="true">{EMOJI_DO_ASSUNTO[a.id]}</span>
                     {a.nome}
                     <span className="rounded-full bg-muted px-1.5 text-xs tabular-nums">
                       {a.total}
@@ -361,17 +432,15 @@ function Conteudo({ hoje, corte }: { hoje: string; corte: string | null }) {
               : `${data.total} ${data.total === 1 ? 'item' : 'itens'} de ${dataCurta(data.inicio)} a ${dataCurta(data.fim)}${itens.length < data.total ? ` · mostrando ${itens.length}` : ''}.`}
           </p>
           {data.total === 0 && (
-            <Card>
-              <CardContent className="flex flex-col gap-2 pt-6 text-sm text-muted-foreground">
-                <p>
-                  Não há registros dos assuntos escolhidos neste período. Um dia
-                  sem registro não significa que nada aconteceu.
-                </p>
-                <p>
-                  Experimente outro dia, um período maior ou outros assuntos.
-                </p>
-              </CardContent>
-            </Card>
+            <VazioIlustrado imagem={lua} titulo="Nada por aqui ainda">
+              <p>
+                Não há registros dos assuntos escolhidos neste período. Um dia
+                sem registro não significa que nada aconteceu.
+              </p>
+              <p>
+                💡 Experimente outro dia, um período maior ou outros assuntos.
+              </p>
+            </VazioIlustrado>
           )}
           {[...porDia.entries()].map(([d, lista]) => (
             <section

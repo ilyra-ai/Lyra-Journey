@@ -35,6 +35,7 @@ import {
   TEMA_DO_DASHA,
 } from '@/lib/lyra/conhecimento/jyotish';
 import { arteDoSigno } from '@/components/dashboard/signos';
+import { ComoLer } from '@/components/layout/GuiaDaTela';
 import { useLocalStorageValue } from '@/hooks/use-local-storage-value';
 import { cn } from '@/lib/utils';
 
@@ -121,17 +122,6 @@ function velocidade(valor: number) {
 }
 
 /** Explicação curta, para quem nunca leu um mapa védico. */
-function ComoLer({ children }: { children: React.ReactNode }) {
-  return (
-    <details className="group rounded-lg border border-border bg-secondary/40 px-3 py-2 text-sm leading-6">
-      <summary className="cursor-pointer font-medium text-foreground marker:text-muted-foreground">
-        Como ler esta parte
-      </summary>
-      <div className="mt-2 space-y-2 text-muted-foreground">{children}</div>
-    </details>
-  );
-}
-
 /** Emoji, palavra-chave e o "papel" de cada astro, em linguagem simples. */
 const JEITO_DO_GRAHA: Record<
   string,

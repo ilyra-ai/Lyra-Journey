@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Download, FileText } from 'lucide-react';
+import solNascente from '@/assets/celestial/temas/realizacao.png';
+import { GuiaDaTela } from '@/components/layout/GuiaDaTela';
 import { PageIntro } from '@/components/layout/PageIntro';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
@@ -28,7 +30,44 @@ import {
   type Selecao,
   type RelatorioPessoal,
 } from '@/lib/relatorio-pessoal/esquema';
+import type { CampoDoRegistro } from '@/lib/metricas/registro-do-dia';
 import { PreviaDoRelatorio } from './PreviaDoRelatorio';
+
+/** Emoji de cada registro do dia, para a lista ficar fácil de achar (tarefa 246). */
+const EMOJI_DO_CAMPO: Record<CampoDoRegistro, string> = {
+  sono: '😴',
+  humor: '🙂',
+  energia: '⚡',
+  estresse: '😮‍💨',
+  meditacao: '🧘',
+  passos: '👣',
+  minutosAtivos: '🏃',
+  agua: '💧',
+  cafeina: '☕',
+  proteina: '🥚',
+  peso: '⚖️',
+  fcRepouso: '❤️',
+  glicemia: '🩸',
+  pressaoSistolica: '🩺',
+  pressaoDiastolica: '🩺',
+};
+const PASSOS = [
+  {
+    emoji: '📅',
+    titulo: 'Escolha o período',
+    texto: 'Até 90 dias por arquivo.',
+  },
+  {
+    emoji: '✅',
+    titulo: 'Marque o que entra',
+    texto: 'Nada vem marcado: você decide cada parte.',
+  },
+  {
+    emoji: '📄',
+    titulo: 'Confira e baixe',
+    texto: 'Veja a prévia e baixe o PDF só se quiser.',
+  },
+] as const;
 const carregar = () => requisitar<OpcoesDoRelatorio>('/api/relatorio-pessoal');
 function Editor({ opcoes: o }: { opcoes: OpcoesDoRelatorio }) {
   const [p, setP] = useState<Selecao>(() => ({
@@ -130,6 +169,11 @@ function Editor({ opcoes: o }: { opcoes: OpcoesDoRelatorio }) {
         title="Meu relatório pessoal"
         description="Escolha o que incluir, confira a prévia e baixe seu PDF para compartilhar por sua própria decisão."
       />
+      <GuiaDaTela
+        imagem={solNascente}
+        rotulo="Como montar o seu relatório"
+        passos={PASSOS}
+      />
       <Card>
         <CardHeader>
           <CardTitle>Seu recorte</CardTitle>
@@ -183,6 +227,7 @@ function Editor({ opcoes: o }: { opcoes: OpcoesDoRelatorio }) {
                 </div>
                 <fieldset className="min-w-0">
                   <legend className="mb-3 font-medium">
+                    <span aria-hidden="true">📊 </span>
                     Registros numéricos consolidados
                   </legend>
                   {o.metricas ? (
@@ -204,6 +249,7 @@ function Editor({ opcoes: o }: { opcoes: OpcoesDoRelatorio }) {
                             }
                           />
                           <FieldLabel htmlFor={'relatorio-' + m}>
+                            <span aria-hidden="true">{EMOJI_DO_CAMPO[m]}</span>
                             {CAMPOS_DO_REGISTRO[m].rotulo} ({unidadeDoCampo(m)})
                           </FieldLabel>
                         </Field>
@@ -216,7 +262,10 @@ function Editor({ opcoes: o }: { opcoes: OpcoesDoRelatorio }) {
                   )}
                 </fieldset>
                 <fieldset className="flex min-w-0 flex-col gap-3">
-                  <legend className="mb-3 font-medium">Relatos pessoais</legend>
+                  <legend className="mb-3 font-medium">
+                    <span aria-hidden="true">📝 </span>
+                    Relatos pessoais
+                  </legend>
                   {o.reflexoes && (
                     <Field orientation="horizontal">
                       <Checkbox
@@ -314,7 +363,8 @@ function Editor({ opcoes: o }: { opcoes: OpcoesDoRelatorio }) {
                 </fieldset>
               </FieldGroup>
             </fieldset>
-            <p className="text-sm text-muted-foreground">
+            <p className="rounded-lg bg-secondary/40 px-3 py-2 text-sm text-muted-foreground">
+              <span aria-hidden="true">🔒 </span>
               Conversas não entram neste relatório. Sem envio automático,
               destinatário cadastrado ou link público. Nenhuma seleção altera
               seus registros.
