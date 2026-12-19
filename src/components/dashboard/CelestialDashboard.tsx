@@ -23,6 +23,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { PlanUpgradeNotice } from '@/components/subscription/PlanUpgradeNotice';
+import { useTelaMenor } from '@/hooks/use-recursos-do-navegador';
 import { useAuth } from '@/context/AuthContext';
 import { useProfile } from '@/hooks/use-profile';
 import { useKeyedResource } from '@/hooks/use-keyed-resource';
@@ -135,6 +136,7 @@ const lerPontoDoLink = () => {
 };
 
 export function CelestialDashboard() {
+  const telaMenor = useTelaMenor();
   const { session } = useAuth();
   const { profile } = useProfile();
   const acesso = usePlanFeatureAccess('vedic_insights');
@@ -247,6 +249,44 @@ export function CelestialDashboard() {
     .filter(Boolean)
     .join(' ');
   const aba = ABAS.find((item) => item.id === tipo)!;
+  // No celular e no tablet o signo abre a página (tarefa 280). Muda o lugar
+  // no documento, e não só no CSS, para a leitura em voz alta seguir a tela.
+  const cartaoDoSigno = (
+    <section
+      className={cn(styles.card, styles.signCard, telaMenor && 'mb-4')}
+      aria-labelledby="titulo-signo"
+    >
+      <h2 id="titulo-signo">Seu signo</h2>
+      {sol && imagemSigno ? (
+        <div className={styles.signBody}>
+          <Image
+            src={imagemSigno}
+            alt={`Representação de ${sol.signo}`}
+            className={styles.signArt}
+            sizes="(max-width: 699px) 38vw, 240px"
+          />
+          <div className={styles.signCopy}>
+            <h3>{sol.signo} · hoje</h3>
+            <p className={styles.excerpt}>
+              {data?.leitura?.vedico.sol}{' '}
+              {hoje?.dia?.pessoal
+                ? `Hoje: ${hoje.dia.pessoal.tara.conselho}.`
+                : ''}
+            </p>
+            <button
+              type="button"
+              className={styles.textLink}
+              onClick={() => setModal('signo')}
+            >
+              Ver leitura do signo <ChevronRight aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <p>Seu signo será exibido após completar os dados de nascimento.</p>
+      )}
+    </section>
+  );
   return (
     <div className={styles.panel}>
       <section
@@ -356,6 +396,7 @@ export function CelestialDashboard() {
               </button>
             </div>
           ) : null}
+          {telaMenor ? cartaoDoSigno : null}
           <div className={styles.mainGrid}>
             <section
               className={cn(styles.card, styles.mapCard)}
@@ -473,42 +514,7 @@ export function CelestialDashboard() {
             </div>
           </div>
           <div className={styles.bottomGrid}>
-            <section
-              className={cn(styles.card, styles.signCard)}
-              aria-labelledby="titulo-signo"
-            >
-              <h2 id="titulo-signo">Seu signo</h2>
-              {sol && imagemSigno ? (
-                <div className={styles.signBody}>
-                  <Image
-                    src={imagemSigno}
-                    alt={`Representação de ${sol.signo}`}
-                    className={styles.signArt}
-                    sizes="(max-width: 699px) 38vw, 240px"
-                  />
-                  <div className={styles.signCopy}>
-                    <h3>{sol.signo} · hoje</h3>
-                    <p className={styles.excerpt}>
-                      {data.leitura?.vedico.sol}{' '}
-                      {hoje?.dia?.pessoal
-                        ? `Hoje: ${hoje.dia.pessoal.tara.conselho}.`
-                        : ''}
-                    </p>
-                    <button
-                      type="button"
-                      className={styles.textLink}
-                      onClick={() => setModal('signo')}
-                    >
-                      Ver leitura do signo <ChevronRight aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <p>
-                  Seu signo será exibido após completar os dados de nascimento.
-                </p>
-              )}
-            </section>
+            {telaMenor ? null : cartaoDoSigno}
             <section
               className={cn(styles.card, styles.timelineCard)}
               aria-labelledby="titulo-linha-temporal"

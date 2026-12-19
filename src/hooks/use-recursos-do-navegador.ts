@@ -25,6 +25,24 @@ export function useMovimentoReduzido() {
   );
 }
 
+/** Abaixo da largura de computador do painel (o mesmo corte do CSS). */
+const CONSULTA_DE_TELA_MENOR = '(max-width: 1023px)';
+
+function assinarTelaMenor(aoMudar: () => void) {
+  const consulta = window.matchMedia(CONSULTA_DE_TELA_MENOR);
+  consulta.addEventListener('change', aoMudar);
+  return () => consulta.removeEventListener('change', aoMudar);
+}
+
+/** `true` no celular e no tablet; para mudar a ordem real dos elementos. */
+export function useTelaMenor() {
+  return useSyncExternalStore(
+    assinarTelaMenor,
+    () => window.matchMedia(CONSULTA_DE_TELA_MENOR).matches,
+    () => false
+  );
+}
+
 function semAssinatura() {
   return () => {};
 }
