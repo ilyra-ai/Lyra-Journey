@@ -83,7 +83,7 @@ export const navigationItems: NavigationDefinition[] = [
     href: '/inovacoes',
     label: 'Meu céu avançado',
     description:
-      'Trânsitos exatos, D9/D10, astrocartografia, retornos e eclipses calculados pela Lyra.',
+      'Datas marcantes, amor, trabalho, lugares, seu novo ciclo e eclipses, explicados pela Lyra.',
     icon: Orbit,
     section: 'Principal',
     sectionKey: 'principal',

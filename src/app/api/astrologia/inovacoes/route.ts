@@ -16,6 +16,7 @@ import {
 } from '@/lib/astrology/inovacoes/astrocartografia';
 import { calcularCalendarioDeEclipses } from '@/lib/astrology/inovacoes/eclipses';
 import { DIA_MS, limitarLocal } from '@/lib/astrology/inovacoes/numerica';
+import { cidadePorId } from '@/lib/geo/cidades';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -60,6 +61,15 @@ function periodo(parametros: URLSearchParams, tipo: string) {
   return { inicio, fim: new Date(inicio.getTime() + dias * DIA_MS) };
 }
 
+/** Cidade escolhida na tela (tarefa 273); sem ela, vale a do perfil. */
+function cidadeEscolhida(parametros: URLSearchParams) {
+  const texto = parametros.get('cidade');
+  if (texto === null) return null;
+  const cidade = /^\d{1,10}$/.test(texto) ? cidadePorId(Number(texto)) : null;
+  if (!cidade) throw new HttpError('Escolha uma cidade da lista.', 400);
+  return cidade;
+}
+
 /** Rota autenticada e protegida pelo plano; cálculo exclusivo do motor local. */
 export async function GET(request: Request) {
   try {
@@ -82,7 +92,10 @@ export async function GET(request: Request) {
 
     const { perfil, mapa } = await carregarNatalDoTitular(session.user.id);
     const nascimento = perfil.nascimento;
-    const local = perfil.localDoDia ?? nascimento.local;
+    const local =
+      cidadeEscolhida(url.searchParams) ??
+      perfil.localDoDia ??
+      nascimento.local;
     if (!local)
       throw new HttpError(
         'Informe uma cidade válida no perfil para os cálculos geográficos.',
@@ -150,7 +163,7 @@ export async function GET(request: Request) {
       }
     }
     return NextResponse.json(
-      { tipo, zodiaco, dados },
+      { tipo, zodiaco, local: local.rotulo, dados },
       {
         headers: {
           'Cache-Control': 'private, no-store',

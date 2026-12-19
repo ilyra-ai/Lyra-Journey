@@ -37,6 +37,10 @@ No lugar onde a pessoa mora (sem moradia, no de nascimento):
 - **Períodos:** Brahma Muhurta, Abhijit Muhurta (não vale às quartas), Rahu Kalam, Yamaganda e Gulika Kalam (oitavos do dia pelas tabelas tradicionais) e Choghadiya do dia e da noite.
 - **Pessoal** (com mapa natal): Tara Bala (nakshatra do dia contado do natal, inclusive a troca de nakshatra durante o dia), Chandra Bala e Chandrashtama (Lua do dia na 8ª casa da Lua natal).
 
+## Meu céu avançado (`/inovacoes`, tarefa 273)
+
+Seis cálculos com nome simples e o termo técnico como apoio: Datas marcantes (trânsitos exatos), Amor e maturidade (Navamsa D9), Trabalho e carreira (Dashamsa D10), Lugares do mundo (astrocartografia), Seus recomeços (retornos solar e lunar) e Eclipses. As frases saem de `inovacoes/linguagem.ts`, sempre sobre o que o motor calculou. Em Lugares, só conta a linha que passa a até 800 km da cidade. A rota aceita `cidade` (id da base) e, sem ela, usa a do perfil.
+
 ## Cruzamento com um parente (`lib/parentesco`, tarefa 257)
 
 No detalhe de cada vínculo do Parentesco, o titular pode informar nome completo, data, hora e cidade de nascimento de um parente, todos opcionais. Com a data, `leitura-do-parente.ts` calcula o mapa natal do parente no servidor (sem a cidade, a hora não tem fuso e o mapa sai com a hora desconhecida). Esse mapa nunca vai para a tela nem para o banco.
