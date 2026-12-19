@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import Image from 'next/image';
 import { ChevronRight } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -20,7 +21,17 @@ import {
   subperiodos,
 } from '@/lib/astrology/dasha-niveis';
 import type { PainelVedicoJson } from '@/lib/astrology/painel-vedico';
+import type { Graha } from '@/lib/astrology/sideral';
+import {
+  CASAS_INFO,
+  GRAHAS_INFO,
+  SIGNOS_INFO,
+  TEMA_DO_DASHA,
+} from '@/lib/lyra/conhecimento/jyotish';
+import { arteDoSigno } from '@/components/dashboard/signos';
 import { cn } from '@/lib/utils';
+
+import { ArteDoPlaneta } from './ArteDoPlaneta';
 
 /**
  * Painel védico completo (tarefa 243): o que um software de Jyotish mostra ao
@@ -91,6 +102,10 @@ function dataBr(data: Date | string) {
   }).format(typeof data === 'string' ? new Date(data) : data);
 }
 
+function maiuscula(texto: string) {
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
 function velocidade(valor: number) {
   return `${valor > 0 ? '+' : ''}${valor.toLocaleString('pt-BR', {
     minimumFractionDigits: 3,
@@ -110,156 +125,347 @@ function ComoLer({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Posicoes({ painel }: { painel: PainelVedicoJson }) {
+/** Emoji, palavra-chave e o "papel" de cada astro, em linguagem simples. */
+const JEITO_DO_GRAHA: Record<
+  string,
+  { emoji: string; palavra: string; papel: string }
+> = {
+  sol: { emoji: '☀️', palavra: 'Essência', papel: 'quem você é no fundo' },
+  lua: { emoji: '🌙', palavra: 'Emoções', papel: 'o que você sente' },
+  marte: { emoji: '🔥', palavra: 'Ação', papel: 'como você age e luta' },
+  mercurio: { emoji: '💬', palavra: 'Mente', papel: 'como você pensa e fala' },
+  jupiter: { emoji: '🎓', palavra: 'Sabedoria', papel: 'onde você cresce' },
+  venus: { emoji: '💖', palavra: 'Amor', papel: 'como você ama e aprecia' },
+  saturno: { emoji: '⏳', palavra: 'Disciplina', papel: 'onde você amadurece' },
+  rahu: {
+    emoji: '🐉',
+    palavra: 'Desejo',
+    papel: 'o que você busca nesta vida',
+  },
+  ketu: {
+    emoji: '🕊️',
+    palavra: 'Desapego',
+    papel: 'o que você já sabe e solta',
+  },
+};
+
+/** Emoji e frase curta da dignidade, para quem não conhece o termo. */
+const JEITO_DA_DIGNIDADE: Record<string, { emoji: string; frase: string }> = {
+  exaltado: {
+    emoji: '🌟',
+    frase: 'no auge: mostra o melhor de si com facilidade',
+  },
+  moolatrikona: {
+    emoji: '💪',
+    frase: 'muito forte: trabalha com firmeza e foco',
+  },
+  proprio: { emoji: '👑', frase: 'em casa: age com naturalidade e autonomia' },
+  'grande-amigo': { emoji: '🤗', frase: 'muito bem acolhido neste signo' },
+  amigo: { emoji: '🙂', frase: 'bem acolhido neste signo' },
+  neutro: { emoji: '😐', frase: 'nem ajudado nem atrapalhado pelo signo' },
+  inimigo: { emoji: '😕', frase: 'um pouco desconfortável: rende com esforço' },
+  'grande-inimigo': {
+    emoji: '😣',
+    frase: 'desconfortável: pede paciência e consciência',
+  },
+  debilitado: {
+    emoji: '🥀',
+    frase: 'ponto de aprendizado: pede prática para dar o seu melhor',
+  },
+};
+
+function SeloDoSigno({
+  signo,
+  tamanho = 'h-9 w-9',
+}: {
+  signo: string;
+  tamanho?: string;
+}) {
+  const arte = arteDoSigno(signo);
+  return arte ? (
+    <Image
+      src={arte}
+      alt=""
+      className={cn(tamanho, 'shrink-0 object-contain')}
+    />
+  ) : null;
+}
+
+function CartaoDoAstro({
+  planeta,
+}: {
+  planeta: PainelVedicoJson['planetas'][number];
+}) {
+  const jeito = JEITO_DO_GRAHA[planeta.graha];
+  const info = GRAHAS_INFO[planeta.graha as Graha];
+  const casa = planeta.casa ? CASAS_INFO[planeta.casa - 1] : null;
+  const dignidade = planeta.dignidade
+    ? JEITO_DA_DIGNIDADE[planeta.dignidade.codigo]
+    : null;
+  const [nome, sanscrito] = planeta.nome.replace(')', '').split(' (');
   return (
-    <div className="space-y-3">
+    <li className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm sm:p-4">
+      <div className="flex items-center gap-3">
+        <ArteDoPlaneta graha={planeta.graha} className="h-14 w-14" />
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-lg font-semibold leading-6 text-foreground">
+            {jeito?.emoji} {nome}
+            {sanscrito ? (
+              <span className="ml-1.5 text-sm font-normal text-muted-foreground">
+                {sanscrito}
+              </span>
+            ) : null}
+          </p>
+          {jeito ? (
+            <p className="text-sm text-muted-foreground">
+              <strong className="font-semibold text-primary">
+                {jeito.palavra}
+              </strong>
+              {' · '}
+              {jeito.papel}
+            </p>
+          ) : null}
+        </div>
+      </div>
+      <div className="flex items-center gap-2.5 rounded-xl bg-secondary/60 px-3 py-2">
+        <SeloDoSigno signo={planeta.signo} />
+        <p className="min-w-0 text-sm leading-5 text-foreground">
+          em <strong className="font-semibold">{planeta.signo}</strong>{' '}
+          <span className="tabular-nums text-muted-foreground">
+            {planeta.grau}
+          </span>
+          <span className="block text-xs text-muted-foreground">
+            ✨ estrela-guia {planeta.nakshatra} (pada {planeta.pada})
+          </span>
+        </p>
+      </div>
+      {casa && planeta.casa ? (
+        <p className="text-sm leading-6 text-foreground">
+          🧭 <strong className="font-semibold">Casa {planeta.casa}</strong>:{' '}
+          {casa.temas}.
+        </p>
+      ) : null}
+      {info ? (
+        <p className="text-sm leading-6 text-muted-foreground">
+          Representa {info.significa}. Floresce quando você consegue{' '}
+          {info.florescer}.
+        </p>
+      ) : null}
+      <div className="flex flex-wrap gap-1.5">
+        {dignidade && planeta.dignidade ? (
+          <Badge
+            variant={VARIANTE_DA_DIGNIDADE[planeta.dignidade.codigo]}
+            title={dignidade.frase}
+          >
+            {dignidade.emoji} {planeta.dignidade.nome}
+          </Badge>
+        ) : null}
+        {planeta.retrogrado ? (
+          <Badge
+            variant="warning"
+            title="Andando para trás no céu: o tema pede revisão"
+          >
+            ℞ Retrógrado
+          </Badge>
+        ) : null}
+        {planeta.karaka ? (
+          <Badge variant="cosmic" title={planeta.karaka.tema}>
+            🎭 {planeta.karaka.nome}
+          </Badge>
+        ) : null}
+      </div>
+      {dignidade ? (
+        <p className="-mt-1 text-xs leading-5 text-muted-foreground">
+          {dignidade.emoji} {dignidade.frase}.
+        </p>
+      ) : null}
+    </li>
+  );
+}
+
+function Posicoes({ painel }: { painel: PainelVedicoJson }) {
+  const lagna = painel.lagna;
+  const infoDoLagna = lagna ? SIGNOS_INFO[lagna.indiceDoSigno] : null;
+  return (
+    <div className="space-y-4">
       <ComoLer>
         <p>
-          Cada linha é um astro (graha) no momento do seu nascimento. O{' '}
-          <strong>signo e grau</strong> dizem onde ele estava no céu; o{' '}
-          <strong>nakshatra</strong> é uma das 27 &quot;mansões da Lua&quot;, um
-          recorte mais fino do signo; a <strong>casa</strong> diz em que área da
-          vida ele atua (1 = você, 7 = parcerias, 10 = carreira...).
+          Cada cartão é um astro (graha) no momento do seu nascimento: o{' '}
+          <strong>signo</strong> diz o estilo dele, a{' '}
+          <strong>estrela-guia</strong> (nakshatra) é uma das 27 &quot;mansões
+          da Lua&quot;, um recorte mais fino do signo, e a <strong>casa</strong>{' '}
+          diz em que área da vida ele atua.
         </p>
         <p>
-          A <strong>velocidade</strong> mostra quanto o astro andava por dia;
-          negativa, com ℞, quer dizer retrógrado: o tema dele pede revisão e
-          olhar para dentro. A <strong>dignidade</strong> diz o quanto o astro
-          está à vontade no signo: exaltado e signo próprio = forte e
-          confortável; debilitado = precisa de mais esforço para render.
-        </p>
-        <p>
-          O <strong>karaka</strong> é o papel que o astro assume na sua vida
-          (por exemplo, AK, Atmakaraka, fala da alma). Urano, Netuno e Plutão
-          aparecem só como referência: a astrologia védica clássica não os usa.
+          Os selos resumem a força do astro: 🌟 exaltado e 👑 em casa = forte e
+          confortável; 😕 e 🥀 = pede mais esforço, um ponto de aprendizado. ℞
+          retrógrado quer dizer que o tema pede revisão e olhar para dentro. 🎭
+          é o papel que o astro assume na sua vida (veja a aba Karakas).
         </p>
       </ComoLer>
-      <Table
-        scrollLabel="Posições védicas completas (rolável)"
-        caption="Grau com segundos, nakshatra, casa, velocidade, dignidade e karaka de cada graha"
-      >
-        <TableHeader>
-          <TableRow>
-            <TableHead>Graha</TableHead>
-            <TableHead>Signo e grau</TableHead>
-            <TableHead>Nakshatra</TableHead>
-            <TableHead className="text-right">Casa</TableHead>
-            <TableHead className="text-right">Velocidade</TableHead>
-            <TableHead>Dignidade</TableHead>
-            <TableHead>Karaka</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {painel.lagna ? (
-            <TableRow>
-              <TableCell className="font-medium">Lagna</TableCell>
-              <TableCell className="whitespace-nowrap tabular-nums">
-                {painel.lagna.signo} {painel.lagna.grau}
-              </TableCell>
-              <TableCell>
-                {painel.lagna.nakshatra} ({painel.lagna.pada})
-              </TableCell>
-              <TableCell className="text-right tabular-nums">1</TableCell>
-              <TableCell className="text-right text-muted-foreground">
-                —
-              </TableCell>
-              <TableCell className="text-muted-foreground">
-                regente {painel.lagna.regente.split(' (')[0]}
-              </TableCell>
-              <TableCell className="text-muted-foreground">—</TableCell>
-            </TableRow>
-          ) : null}
-          {painel.planetas.map((p) => (
-            <TableRow key={p.graha}>
-              <TableCell className="whitespace-nowrap font-medium">
-                {p.nome}
-                {p.retrogrado ? (
-                  <span
-                    className="ml-1.5 text-xs font-semibold text-warning"
-                    title="Retrógrado"
-                  >
-                    ℞<span className="sr-only"> retrógrado</span>
-                  </span>
-                ) : null}
-              </TableCell>
-              <TableCell className="whitespace-nowrap tabular-nums">
-                {p.signo} {p.grau}
-              </TableCell>
-              <TableCell className="whitespace-nowrap">
-                {p.nakshatra} ({p.pada})
-              </TableCell>
-              <TableCell className="text-right tabular-nums">
-                {p.casa ?? '—'}
-              </TableCell>
-              <TableCell className="whitespace-nowrap text-right tabular-nums">
-                {velocidade(p.velocidade)}
-              </TableCell>
-              <TableCell>
-                {p.dignidade ? (
-                  <span className="flex flex-col items-start gap-0.5">
-                    <Badge variant={VARIANTE_DA_DIGNIDADE[p.dignidade.codigo]}>
-                      {p.dignidade.nome}
-                    </Badge>
-                    {p.relacaoComRegente &&
-                    p.relacaoComRegente !== p.dignidade.nome ? (
-                      <span className="text-xs text-muted-foreground">
-                        regente: {p.relacaoComRegente.toLowerCase()}
+      {lagna ? (
+        <div className="flex flex-col items-start gap-3 rounded-2xl border border-primary/40 bg-golden-light/40 p-4 sm:flex-row sm:items-center sm:gap-4">
+          <SeloDoSigno signo={lagna.signo} tamanho="h-16 w-16" />
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+              🌅 Seu ascendente (Lagna)
+            </p>
+            <p className="font-display text-xl font-semibold text-foreground">
+              {lagna.signo}{' '}
+              <span className="text-sm font-normal tabular-nums text-muted-foreground">
+                {lagna.grau}
+              </span>
+            </p>
+            {infoDoLagna ? (
+              <p className="text-sm leading-6 text-muted-foreground">
+                O jeito como você chega ao mundo: {infoDoLagna.qualidades}.
+                Estrela-guia {lagna.nakshatra}.
+              </p>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {painel.planetas.map((p) => (
+          <CartaoDoAstro key={p.graha} planeta={p} />
+        ))}
+      </ul>
+      <details className="rounded-xl border border-border bg-background px-3 py-2">
+        <summary className="cursor-pointer text-sm font-medium text-foreground">
+          📊 Ver tabela técnica (graus, velocidade e planetas externos)
+        </summary>
+        <div className="mt-3 space-y-2">
+          <Table
+            scrollLabel="Posições védicas completas (rolável)"
+            caption="Grau com segundos, nakshatra, casa, velocidade, dignidade e karaka de cada graha"
+          >
+            <TableHeader>
+              <TableRow>
+                <TableHead>Graha</TableHead>
+                <TableHead>Signo e grau</TableHead>
+                <TableHead>Nakshatra</TableHead>
+                <TableHead className="text-right">Casa</TableHead>
+                <TableHead className="text-right">Velocidade</TableHead>
+                <TableHead>Dignidade</TableHead>
+                <TableHead>Karaka</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {painel.lagna ? (
+                <TableRow>
+                  <TableCell className="font-medium">Lagna</TableCell>
+                  <TableCell className="whitespace-nowrap tabular-nums">
+                    {painel.lagna.signo} {painel.lagna.grau}
+                  </TableCell>
+                  <TableCell>
+                    {painel.lagna.nakshatra} ({painel.lagna.pada})
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">1</TableCell>
+                  <TableCell className="text-right text-muted-foreground">
+                    —
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    regente {painel.lagna.regente.split(' (')[0]}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">—</TableCell>
+                </TableRow>
+              ) : null}
+              {painel.planetas.map((p) => (
+                <TableRow key={p.graha}>
+                  <TableCell className="whitespace-nowrap font-medium">
+                    {p.nome}
+                    {p.retrogrado ? (
+                      <span
+                        className="ml-1.5 text-xs font-semibold text-warning"
+                        title="Retrógrado"
+                      >
+                        ℞<span className="sr-only"> retrógrado</span>
                       </span>
                     ) : null}
-                  </span>
-                ) : (
-                  <span className="text-xs text-muted-foreground">
-                    nodo lunar
-                  </span>
-                )}
-              </TableCell>
-              <TableCell className="whitespace-nowrap">
-                {p.karaka ? (
-                  <span title={p.karaka.tema}>
-                    <span className="font-semibold">{p.karaka.sigla}</span>{' '}
-                    <span className="text-xs text-muted-foreground">
-                      {p.karaka.nome}
-                    </span>
-                  </span>
-                ) : (
-                  <span className="text-muted-foreground">—</span>
-                )}
-              </TableCell>
-            </TableRow>
-          ))}
-          {painel.externos.map((p) => (
-            <TableRow key={p.planeta} className="text-muted-foreground">
-              <TableCell className="whitespace-nowrap">
-                {p.nome}
-                {p.retrogrado ? (
-                  <span className="ml-1.5 text-xs" title="Retrógrado">
-                    ℞<span className="sr-only"> retrógrado</span>
-                  </span>
-                ) : null}
-              </TableCell>
-              <TableCell className="whitespace-nowrap tabular-nums">
-                {p.signo} {p.grau}
-              </TableCell>
-              <TableCell className="whitespace-nowrap">
-                {p.nakshatra} ({p.pada})
-              </TableCell>
-              <TableCell className="text-right tabular-nums">
-                {p.casa ?? '—'}
-              </TableCell>
-              <TableCell className="whitespace-nowrap text-right tabular-nums">
-                {velocidade(p.velocidade)}
-              </TableCell>
-              <TableCell className="text-xs">externo</TableCell>
-              <TableCell>—</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      <p className="text-xs leading-5 text-muted-foreground">
-        Rahu e Ketu pelo nodo lunar verdadeiro. Dignidade pela ordem clássica:
-        exaltação, queda, moolatrikona, signo próprio e, nos demais casos, a
-        relação (natural + temporária) com o regente do signo.
-      </p>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap tabular-nums">
+                    {p.signo} {p.grau}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {p.nakshatra} ({p.pada})
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {p.casa ?? '—'}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap text-right tabular-nums">
+                    {velocidade(p.velocidade)}
+                  </TableCell>
+                  <TableCell>
+                    {p.dignidade ? (
+                      <span className="flex flex-col items-start gap-0.5">
+                        <Badge
+                          variant={VARIANTE_DA_DIGNIDADE[p.dignidade.codigo]}
+                        >
+                          {p.dignidade.nome}
+                        </Badge>
+                        {p.relacaoComRegente &&
+                        p.relacaoComRegente !== p.dignidade.nome ? (
+                          <span className="text-xs text-muted-foreground">
+                            regente: {p.relacaoComRegente.toLowerCase()}
+                          </span>
+                        ) : null}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">
+                        nodo lunar
+                      </span>
+                    )}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {p.karaka ? (
+                      <span title={p.karaka.tema}>
+                        <span className="font-semibold">{p.karaka.sigla}</span>{' '}
+                        <span className="text-xs text-muted-foreground">
+                          {p.karaka.nome}
+                        </span>
+                      </span>
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+              {painel.externos.map((p) => (
+                <TableRow key={p.planeta} className="text-muted-foreground">
+                  <TableCell className="whitespace-nowrap">
+                    {p.nome}
+                    {p.retrogrado ? (
+                      <span className="ml-1.5 text-xs" title="Retrógrado">
+                        ℞<span className="sr-only"> retrógrado</span>
+                      </span>
+                    ) : null}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap tabular-nums">
+                    {p.signo} {p.grau}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {p.nakshatra} ({p.pada})
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {p.casa ?? '—'}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap text-right tabular-nums">
+                    {velocidade(p.velocidade)}
+                  </TableCell>
+                  <TableCell className="text-xs">externo</TableCell>
+                  <TableCell>—</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <p className="text-xs leading-5 text-muted-foreground">
+            Rahu e Ketu pelo nodo lunar verdadeiro. Dignidade pela ordem
+            clássica: exaltação, queda, moolatrikona, signo próprio e, nos
+            demais casos, a relação (natural + temporária) com o regente do
+            signo. Urano, Netuno e Plutão aparecem só como referência.
+          </p>
+        </div>
+      </details>
     </div>
   );
 }
@@ -305,8 +511,14 @@ function CartaDoVarga({
               ehLagna && 'bg-golden-light/60'
             )}
           >
-            <span className="text-[0.65rem] uppercase tracking-wide text-muted-foreground">
-              {SIGLA_DO_SIGNO[signo]}
+            <span className="flex items-start justify-between gap-1">
+              <span className="text-[0.65rem] uppercase tracking-wide text-muted-foreground">
+                {SIGLA_DO_SIGNO[signo]}
+              </span>
+              <SeloDoSigno
+                signo={NOME_DO_SIGNO[signo]}
+                tamanho="h-5 w-5 opacity-70 sm:h-7 sm:w-7"
+              />
             </span>
             <span className="flex flex-wrap gap-x-1 font-medium leading-4 text-foreground">
               {pontos.map((sigla) => (
@@ -379,9 +591,16 @@ function Vargas({ painel }: { painel: PainelVedicoJson }) {
       <CartaDoVarga varga={varga} />
       <ul className="grid gap-1.5 text-sm sm:grid-cols-2">
         {varga.planetas.map((p) => (
-          <li key={p.ponto} className="flex justify-between gap-2">
-            <span>{nomeDe.get(p.ponto) ?? p.ponto}</span>
-            <span className="text-muted-foreground">
+          <li
+            key={p.ponto}
+            className="flex items-center justify-between gap-2 rounded-lg px-1 py-0.5"
+          >
+            <span className="flex items-center gap-2">
+              <ArteDoPlaneta graha={p.ponto} className="h-7 w-7" />
+              {(nomeDe.get(p.ponto) ?? p.ponto).split(' (')[0]}
+            </span>
+            <span className="flex items-center gap-1.5 text-muted-foreground">
+              <SeloDoSigno signo={p.nomeDoSigno} tamanho="h-6 w-6" />
               {p.nomeDoSigno}
               {p.casa ? ` · casa ${p.casa}` : ''}
             </span>
@@ -414,14 +633,20 @@ function Karakas({ painel }: { painel: PainelVedicoJson }) {
         {painel.karakas.map((k) => (
           <li
             key={k.sigla}
-            className="flex items-start gap-3 rounded-lg border border-border bg-background p-3"
+            className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm"
           >
-            <span className="flex h-10 w-12 shrink-0 items-center justify-center rounded-md bg-cosmic-light font-semibold text-cosmic">
-              {k.sigla}
+            <span className="relative shrink-0">
+              <ArteDoPlaneta graha={k.graha} />
+              <span className="absolute -bottom-1 -right-1 rounded-md bg-cosmic px-1 text-[0.65rem] font-bold leading-4 text-white">
+                {k.sigla}
+              </span>
             </span>
             <span className="min-w-0">
               <span className="block font-medium text-foreground">
-                {k.karaka} · {k.nome}
+                {JEITO_DO_GRAHA[k.graha]?.emoji} {k.karaka}{' '}
+                <span className="font-normal text-muted-foreground">
+                  · {k.nome.split(' (')[0]}
+                </span>
               </span>
               <span className="block text-sm text-muted-foreground">
                 {k.tema}
@@ -490,6 +715,9 @@ function LinhaDoDasha({
           )}
         />
         <span className="min-w-0 flex-1">
+          <span aria-hidden="true">
+            {JEITO_DO_GRAHA[periodo.graha]?.emoji}{' '}
+          </span>
           {nome}
           <span className="sr-only">, {NIVEIS_DO_DASHA[nivel]}</span>
           {vigente ? (
@@ -522,7 +750,8 @@ function LinhaDoDasha({
 function Dasha({ painel }: { painel: PainelVedicoJson }) {
   const [agora] = React.useState(() => Date.now());
   const nomes = React.useMemo(
-    () => new Map(painel.planetas.map((p) => [p.graha, p.nome])),
+    () =>
+      new Map<string, string>(painel.planetas.map((p) => [p.graha, p.nome])),
     [painel.planetas]
   );
   const raiz = React.useMemo<NoDoDasha[]>(
@@ -535,6 +764,14 @@ function Dasha({ painel }: { painel: PainelVedicoJson }) {
       })),
     [painel.dasha]
   );
+  const atual = raiz.find(
+    (p) => agora >= p.inicio.getTime() && agora < p.fim.getTime()
+  );
+  const subAtual = atual
+    ? subperiodos(atual).find(
+        (p) => agora >= p.inicio.getTime() && agora < p.fim.getTime()
+      )
+    : undefined;
   if (!painel.dasha) {
     return (
       <p className="text-sm leading-6 text-muted-foreground">
@@ -559,7 +796,30 @@ function Dasha({ painel }: { painel: PainelVedicoJson }) {
           nascimento e usa o ano de 365,25 dias.
         </p>
       </ComoLer>
-      <ul className="max-h-[28rem] overflow-y-auto rounded-lg border border-border bg-background p-1">
+      {atual ? (
+        <div className="flex flex-col items-start gap-3 rounded-2xl border border-primary/40 bg-golden-light/40 p-4 sm:flex-row sm:items-center sm:gap-4">
+          <ArteDoPlaneta graha={atual.graha} className="h-16 w-16" />
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+              ⏳ A fase que você vive agora
+            </p>
+            <p className="font-display text-xl font-semibold text-foreground">
+              {JEITO_DO_GRAHA[atual.graha]?.emoji}{' '}
+              {(nomes.get(atual.graha) ?? atual.graha).split(' (')[0]}{' '}
+              <span className="text-sm font-normal tabular-nums text-muted-foreground">
+                {dataBr(atual.inicio)} a {dataBr(atual.fim)}
+              </span>
+            </p>
+            <p className="text-sm leading-6 text-muted-foreground">
+              {maiuscula(TEMA_DO_DASHA[atual.graha as Graha])}.
+              {subAtual
+                ? ` Dentro dela, até ${dataBr(subAtual.fim)}, a subfase de ${(nomes.get(subAtual.graha) ?? subAtual.graha).split(' (')[0]} ${JEITO_DO_GRAHA[subAtual.graha]?.emoji ?? ''} colore o momento com ${JEITO_DO_GRAHA[subAtual.graha]?.palavra.toLowerCase() ?? 'os seus temas'}.`
+                : ''}
+            </p>
+          </div>
+        </div>
+      ) : null}
+      <ul className="max-h-[28rem] overflow-y-auto rounded-xl border border-border bg-card p-1">
         {raiz.map((md) => (
           <LinhaDoDasha
             key={md.chave}

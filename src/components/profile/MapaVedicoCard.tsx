@@ -210,8 +210,8 @@ export function MapaVedicoCard({
   );
 
   return (
-    <Card className="min-w-0">
-      <CardHeader>
+    <Card className="min-w-0 max-sm:rounded-lg max-sm:border-0 max-sm:shadow-none">
+      <CardHeader className="max-sm:px-1 max-sm:pt-2">
         <CardTitle className="flex items-center gap-2">
           <Orbit className="h-5 w-5 text-cosmic" aria-hidden="true" />
           Meu mapa védico
@@ -221,7 +221,7 @@ export function MapaVedicoCard({
           Vimshottari Dasha.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-5">
+      <CardContent className="space-y-5 max-sm:px-1 max-sm:pb-2">
         {loading ? (
           <div className="space-y-3">
             <Skeleton className="h-16 w-full" />
