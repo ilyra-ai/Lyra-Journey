@@ -28,7 +28,7 @@ export function CartaoDaSemana() {
           id="titulo-cartao-semana"
           className="mt-1 font-display text-lg font-semibold text-foreground"
         >
-          Sua semana
+          Semanal
           {semana ? (
             <span className="ml-1.5 text-sm font-normal text-muted-foreground">
               {dataCurta(semana.inicio)} a {dataCurta(semana.fim)}

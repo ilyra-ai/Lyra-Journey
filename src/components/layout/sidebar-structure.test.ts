@@ -38,6 +38,7 @@ describe('categorias reais da navegação lateral', () => {
         // Conexões da Alma é só do administrador (tarefa 268).
         ...(admin ? ['/conexoes'] : []),
         '/dia',
+        '/semana',
       ]);
     }
   );

@@ -372,7 +372,7 @@ const defaultAppPageConfig: AppPageConfig = {
       },
       {
         href: '/semana',
-        label: 'Sua semana',
+        label: 'Semanal',
         description:
           'A semana que passou e a que vem pelo seu mapa, com prontidão, sono, prática, reflexões e metas.',
         visible: true,

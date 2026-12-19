@@ -139,7 +139,7 @@ describe('navegação com configuração salva', () => {
     expect(rotuloDaLyra('Minha companhia')).toBe('Minha companhia');
   });
 
-  it('a configuração padrão começa por Lyra, Painel, Meu dia e Sua semana', () => {
+  it('a configuração padrão começa por Lyra, Painel, Meu dia e Semanal', () => {
     const config: AppPageConfig = getDefaultPageConfig('app');
     expect(config.sidebar.items.map((i) => i.href).slice(0, 6)).toEqual(
       INICIO_DA_NAVEGACAO
@@ -157,7 +157,7 @@ describe('navegação com configuração salva', () => {
     expect(hrefs.some((h) => h.startsWith('/admin'))).toBe(false);
   });
 
-  it('configuração salva antes da tarefa 44 ganha Sua semana e Respiração depois do Meu dia', () => {
+  it('configuração salva antes da tarefa 44 ganha Semanal e Respiração depois do Meu dia', () => {
     const itens = getVisibleNavigation(
       false,
       semAsPaginas(['/semana', '/respiracao'])
@@ -165,7 +165,7 @@ describe('navegação com configuração salva', () => {
     expect(
       itens.map((i) => i.href).slice(0, INICIO_COM_CEU_AVANCADO.length)
     ).toEqual(INICIO_COM_CEU_AVANCADO);
-    expect(itens.find((i) => i.href === '/semana')?.label).toBe('Sua semana');
+    expect(itens.find((i) => i.href === '/semana')?.label).toBe('Semanal');
     expect(itens.find((i) => i.href === '/respiracao')?.label).toBe(
       'Respiração'
     );

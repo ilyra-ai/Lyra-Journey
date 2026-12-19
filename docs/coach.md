@@ -60,9 +60,11 @@ Fecha o ciclo do dia no "Meu dia" (`#reflexao`): a pessoa dá uma nota de 1 a 5 
 - Tabela `daily_reflections` (migração `024_reflexao_da_noite.sql`), uma por pessoa e data, com `CHECK` das notas; entra na exportação LGPD e é apagada com a conta.
 - As notas e as frases alimentam a retrospectiva "Sua semana" (médias, frases e a percepção sobre prática e nota emocional).
 
-## Sua semana (tarefa 44)
+## Semanal (tarefas 44 e 271)
 
-Página `/semana` (item "Sua semana" da navegação) e cartão no "Meu dia". Cobre os últimos 7 dias locais da pessoa (hoje e os 6 anteriores); a semana anterior entra só para a variação.
+O topo da página são dias clicáveis: "Próximos dias" (hoje e os 7 seguintes) e "Semana que passou". Cada dia abre a própria leitura (tema, conselho, para que é bom, Lua, clima e o que foi registrado), com imagem e os botões de dia anterior e próximo. No celular, a fileira desliza. A tabela completa fica recolhida no fim da página.
+
+Página `/semana` (item "Semanal" do menu superior, do menu do celular e da navegação; antes "Sua semana") e cartão no "Meu dia". Cobre os últimos 7 dias locais da pessoa (hoje e os 6 anteriores); a semana anterior entra só para a variação.
 
 - **Dados** (`src/lib/semana/servico.ts`, `GET /api/semana`): prontidão, sono e meditação de `daily_metrics`, minutos de respiração guiada, reflexões da noite, metas automáticas diárias (peso fica de fora) e o Tara Bala de cada dia, calculado pelo mapa natal e pelo Panchang da cidade (sem mapa, o céu não aparece e a tela pede os dados de nascimento).
 - **Resumo:** médias só com os dias medidos (dia sem registro é "—", nunca zero); a variação contra a semana anterior só aparece com pelo menos 2 dias medidos em cada semana.

@@ -50,7 +50,15 @@ const SECOES: DefinicaoDeSecao[] = [
     titulo: 'Dia a dia',
     chave: 'principal',
     rotuloAnterior: 'Principal',
-    destinos: ['/chat', '/', '/inovacoes', '/futuros', '/conexoes', '/dia'],
+    destinos: [
+      '/chat',
+      '/',
+      '/semana',
+      '/inovacoes',
+      '/futuros',
+      '/conexoes',
+      '/dia',
+    ],
     submenus: [],
   },
   {
@@ -64,7 +72,7 @@ const SECOES: DefinicaoDeSecao[] = [
         id: 'planejamento',
         titulo: 'Planejamento e hábitos',
         icone: CalendarRange,
-        destinos: ['/semana', '/plan', '/goals', '/rotinas', '/lembretes'],
+        destinos: ['/plan', '/goals', '/rotinas', '/lembretes'],
       },
       {
         id: 'bem-estar',

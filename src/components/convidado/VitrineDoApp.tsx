@@ -54,7 +54,7 @@ const AMOSTRAS: readonly Amostra[] = [
     arte: esfera,
   },
   {
-    titulo: 'Sua semana',
+    titulo: 'Semanal',
     texto: 'Os melhores dias da sua semana e o que guardar para depois.',
     arte: bemEstar,
   },

@@ -1,0 +1,262 @@
+/* Página "Semanal" (tarefa 271), com as cores e os cards do app. */
+.cartao {
+  min-width: 0;
+  padding: clamp(18px, 2.4vw, 28px);
+  border: 1px solid hsl(var(--border) / 0.5);
+  border-radius: 20px;
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+}
+.titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-celestial-editorial), cursive;
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+}
+.abas {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid hsl(var(--border) / 0.5);
+  border-radius: 999px;
+}
+.abas button {
+  min-height: 40px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  color: hsl(var(--foreground));
+}
+.abas button[data-state='active'] {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  box-shadow: none;
+}
+.resumo {
+  margin: 16px 0 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+}
+
+/* Os dias: em fileira no computador, deslizando no celular. */
+.dias {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dia {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 12px 6px 14px;
+  border: 1px solid hsl(var(--border) / 0.5);
+  border-radius: 16px;
+  background: transparent;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    transform 0.2s;
+}
+.dia:hover {
+  border-color: hsl(var(--primary));
+  transform: translateY(-2px);
+}
+.dia:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+.dia[aria-pressed='true'] {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary) / 0.12);
+  box-shadow: inset 0 0 0 1px hsl(var(--primary));
+}
+.dia strong {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.dia small {
+  font-size: 0.82rem;
+  color: hsl(var(--muted-foreground));
+}
+.artePequena {
+  width: 60px;
+  height: 60px;
+  margin: 4px 0;
+  object-fit: contain;
+}
+.tema {
+  font-size: 0.88rem;
+  line-height: 1.25;
+}
+.tom {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+}
+.tom::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: hsl(var(--muted-foreground));
+}
+.favoravel::before {
+  background: hsl(var(--success));
+}
+.cautela::before {
+  background: hsl(var(--warning));
+}
+
+/* A leitura do dia escolhido. */
+.leitura {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px clamp(18px, 3vw, 40px);
+  margin-top: 16px;
+  padding: clamp(16px, 2vw, 24px);
+  border: 1px solid hsl(var(--border) / 0.5);
+  border-radius: 18px;
+  background: hsl(var(--background) / 0.55);
+}
+.arteGrande {
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+  margin-inline: auto;
+}
+.leitura h4 {
+  margin: 4px 0 8px;
+  font-family: var(--font-celestial-editorial), cursive;
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.quando {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 0;
+  font-size: 0.92rem;
+  color: hsl(var(--primary));
+}
+.quando .tom {
+  color: hsl(var(--foreground));
+}
+.conselho {
+  margin: 0;
+  max-width: 68ch;
+  line-height: 1.6;
+}
+.fatos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px 20px;
+  margin: 16px 0 0;
+}
+.fatos dt {
+  font-size: 0.82rem;
+  color: hsl(var(--muted-foreground));
+}
+.fatos dd {
+  margin: 2px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+.passos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.fase {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.fase p {
+  margin: 10px 0 0;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+}
+.tabela summary {
+  cursor: pointer;
+}
+.tabela summary:focus-visible {
+  border-radius: 8px;
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 4px;
+}
+.tabela summary .titulo {
+  display: inline;
+}
+
+@media (max-width: 899px) {
+  .dias {
+    grid-auto-columns: 116px;
+    margin-inline: calc(-1 * clamp(18px, 2.4vw, 28px));
+    padding: 4px clamp(18px, 2.4vw, 28px) 10px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 18px;
+  }
+  .dias li {
+    scroll-snap-align: start;
+  }
+  .fase {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 639px) {
+  .abas {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .abas button {
+    padding-inline: 8px;
+  }
+  .leitura {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .arteGrande {
+    max-width: 132px;
+  }
+  .passos > * {
+    flex: 1 1 130px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dia {
+    transition: none;
+  }
+  .dia:hover {
+    transform: none;
+  }
+}

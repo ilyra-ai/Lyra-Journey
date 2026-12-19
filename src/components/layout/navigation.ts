@@ -118,7 +118,7 @@ export const navigationItems: NavigationDefinition[] = [
   },
   {
     href: '/semana',
-    label: 'Sua semana',
+    label: 'Semanal',
     description:
       'A semana que passou e a que vem pelo seu mapa, com prontidão, sono, prática, reflexões e metas.',
     icon: CalendarRange,
@@ -566,6 +566,7 @@ export function getVisibleNavigation(
 export const ROTAS_DO_MENU_SUPERIOR: readonly string[] = [
   '/',
   '/chat',
+  '/semana',
   '/futuros',
   '/conexoes',
   '/linha-do-tempo',

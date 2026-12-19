@@ -8,9 +8,6 @@ import {
   CalendarRange,
   Info,
   MoonStar,
-  Orbit,
-  ScrollText,
-  Sparkles,
   Target,
   TriangleAlert,
 } from 'lucide-react';
@@ -26,52 +23,21 @@ import {
   MINIMO_POR_GRUPO,
   praticaDoDia,
 } from '@/lib/semana/analise';
-import type { CeuDoDia } from '@/lib/semana/leitura';
 import type { SemanaDaPessoa } from '@/lib/semana/servico';
 import { cn } from '@/lib/utils';
 
-import { dataCurta, GraficoDaSemana, rotuloDoDia } from './GraficoDaSemana';
+import { DiasDaSemana } from './DiasDaSemana';
+import { GraficoDaSemana, rotuloDoDia } from './GraficoDaSemana';
+import styles from './Semana.module.css';
 
 /**
- * Página "Sua semana" (tarefa 44): retrospectiva dos últimos 7 dias com
+ * Página "Semanal", antes "Sua semana" (tarefas 44 e 271): retrospectiva dos últimos 7 dias com
  * prontidão, sono, prática, reflexões, metas e o céu de cada dia, e só as
  * percepções que os registros da pessoa sustentam. Desde a tarefa 50 abre
  * com a leitura da semana pelo motor da Lyra (a que passou e a que vem, pelo
  * mapa da pessoa), que existe mesmo sem registros, e cada cartão vazio diz o
  * que falta e leva à ação.
  */
-
-const TOM_DO_DIA = {
-  favoravel: {
-    rotulo: 'Favorável',
-    cartao: 'border-success/30 bg-success-light',
-    ponto: 'bg-success',
-  },
-  neutro: {
-    rotulo: 'Neutro',
-    cartao: 'border-border bg-muted',
-    ponto: 'bg-cosmic',
-  },
-  desfavoravel: {
-    rotulo: 'Cautela',
-    cartao: 'border-warning/30 bg-warning-light',
-    ponto: 'bg-warning',
-  },
-} as const;
-
-const NOME_LONGO = new Intl.DateTimeFormat('pt-BR', {
-  weekday: 'short',
-  day: 'numeric',
-  timeZone: 'UTC',
-});
-
-function rotuloCurto(data: string) {
-  const texto = NOME_LONGO.format(new Date(`${data}T12:00:00Z`)).replace(
-    '.',
-    ''
-  );
-  return texto.charAt(0).toLocaleUpperCase('pt-BR') + texto.slice(1);
-}
 
 function primeiraMaiuscula(texto: string) {
   return texto.charAt(0).toLocaleUpperCase('pt-BR') + texto.slice(1);
@@ -96,7 +62,7 @@ function Indicador({
   return (
     <div className="rounded-2xl border border-border bg-card p-4">
       <dt className="text-xs text-muted-foreground">{rotulo}</dt>
-      <dd className="mt-1 font-display text-2xl font-semibold tabular-nums text-foreground">
+      <dd className="mt-1 text-2xl font-semibold tabular-nums text-foreground">
         {valor}
         {unidade ? (
           <>
@@ -132,211 +98,87 @@ function SemDados({
   );
 }
 
-function DiaDoCeu({ dia }: { dia: CeuDoDia }) {
-  const tom = dia.paraVoce ? TOM_DO_DIA[dia.paraVoce.qualidade] : null;
-  return (
-    <li
-      className={cn(
-        'flex min-w-0 flex-col gap-1 rounded-2xl border px-3 py-3',
-        dia.paraVoce?.pontoSensivel
-          ? TOM_DO_DIA.desfavoravel.cartao
-          : (tom?.cartao ?? 'border-border bg-background/70')
-      )}
-    >
-      <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-        {rotuloCurto(dia.data)}
-        {tom ? (
-          <span className="inline-flex items-center gap-1 font-medium text-foreground">
-            <span
-              aria-hidden="true"
-              className={cn(
-                'h-1.5 w-1.5 rounded-full',
-                dia.paraVoce?.pontoSensivel
-                  ? TOM_DO_DIA.desfavoravel.ponto
-                  : tom.ponto
-              )}
-            />
-            {dia.paraVoce?.pontoSensivel ? 'Prudência' : tom.rotulo}
-          </span>
-        ) : null}
-      </span>
-      {dia.paraVoce?.pontoSensivel ? (
-        <>
-          <span className="text-sm font-semibold text-foreground">
-            Ponto sensível do seu mapa
-          </span>
-          <span className="text-xs leading-relaxed text-muted-foreground">
-            Prudência, sem confrontos nem riscos
-          </span>
-        </>
-      ) : dia.paraVoce ? (
-        <>
-          <span className="text-sm font-semibold text-foreground">
-            Dia de {dia.paraVoce.tema}
-          </span>
-          <span className="text-xs leading-relaxed text-muted-foreground">
-            Bom para {dia.paraVoce.area}
-          </span>
-        </>
-      ) : (
-        <span className="text-sm font-semibold text-foreground">
-          Clima {dia.clima}
-        </span>
-      )}
-      <span className="mt-auto pt-1 text-xs text-muted-foreground">
-        Lua em {dia.luaEm} · {dia.diaDaLua}
-      </span>
-    </li>
-  );
-}
-
 function LeituraDaSemanaSecao({ semana }: { semana: SemanaDaPessoa }) {
   const { leitura } = semana;
-  const semCidade = leitura.passados.length === 0;
+  if (leitura.passados.length === 0)
+    return (
+      <section
+        aria-labelledby="titulo-leitura-da-semana"
+        className={cn(styles.cartao, 'grid gap-4')}
+      >
+        <h3 id="titulo-leitura-da-semana" className={styles.titulo}>
+          Seu mapa védico na semana
+        </h3>
+        <SemDados
+          acao={
+            <Button asChild size="sm">
+              <Link href="/profile">
+                Completar o perfil
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          }
+        >
+          {leitura.faltando}
+        </SemDados>
+      </section>
+    );
   return (
-    <section
-      aria-labelledby="titulo-leitura-da-semana"
-      className="relative overflow-hidden rounded-3xl border border-border bg-card p-5 sm:p-7"
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-[-10%] h-64 w-[70%] rounded-full bg-linear-to-br from-cosmic/15 via-golden/10 to-transparent blur-3xl"
-      />
-      <div className="relative flex flex-col gap-6">
-        <header className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
-              Seu mapa védico na semana
-            </p>
-            <h3
-              id="titulo-leitura-da-semana"
-              className="mt-1 flex items-center gap-2 font-display text-2xl font-semibold tracking-[-0.02em] text-foreground"
-            >
-              <ScrollText
-                className="h-6 w-6 shrink-0 text-cosmic"
-                aria-hidden="true"
-              />
-              Leitura da semana
-            </h3>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/70 px-3 py-1 text-xs font-medium text-foreground">
-            <Sparkles className="h-3.5 w-3.5 text-cosmic" aria-hidden="true" />
-            Motor védico da Lyra
-          </span>
-        </header>
-
-        {semCidade ? (
-          <SemDados
-            acao={
-              <Button asChild size="sm">
-                <Link href="/profile">
-                  Completar o perfil
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-            }
-          >
+    <>
+      <section
+        aria-labelledby="titulo-leitura-da-semana"
+        className={styles.cartao}
+      >
+        <DiasDaSemana semana={semana} />
+        {leitura.faltando ? (
+          <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+            <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
             {leitura.faltando}
-          </SemDados>
-        ) : (
-          <>
-            <div className="grid gap-6 lg:grid-cols-2">
-              <div>
-                <h4 className="text-sm font-semibold text-foreground">
-                  A semana que passou
-                </h4>
-                <p className="mt-2 text-base leading-relaxed text-foreground">
-                  {leitura.resumo}
-                </p>
-              </div>
-              <div>
-                <h4 className="text-sm font-semibold text-foreground">
-                  A semana que vem para você
-                </h4>
-                <p className="mt-2 text-base leading-relaxed text-foreground">
-                  {leitura.proxima.resumo}
-                </p>
-              </div>
-            </div>
-
-            <div>
-              <h4
-                id="titulo-proximos-dias"
-                className="text-sm font-semibold text-foreground"
-              >
-                Os próximos 7 dias
-              </h4>
-              <ul
-                aria-labelledby="titulo-proximos-dias"
-                className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7"
-              >
-                {leitura.proxima.dias.map((dia) => (
-                  <DiaDoCeu key={dia.data} dia={dia} />
-                ))}
-              </ul>
-            </div>
-
-            {leitura.fase || leitura.transitos.length > 0 ? (
-              <div className="grid gap-4 rounded-2xl border border-border bg-background/60 p-4 sm:p-5 lg:grid-cols-2">
-                {leitura.fase ? (
-                  <div>
-                    <h4 className="text-sm font-semibold text-foreground">
-                      Sua fase de vida
-                    </h4>
-                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                      {leitura.fase}
-                    </p>
-                  </div>
-                ) : null}
-                {leitura.transitos.length > 0 ? (
-                  <div>
-                    <h4 className="text-sm font-semibold text-foreground">
-                      Os planetas lentos para você
-                    </h4>
-                    <ul className="mt-1.5 flex flex-col gap-1.5">
-                      {leitura.transitos.map((texto) => (
-                        <li
-                          key={texto}
-                          className="text-sm leading-relaxed text-muted-foreground"
-                        >
-                          {texto}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-
-            {leitura.faltando ? (
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-                <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {leitura.faltando}
-                <Link
-                  href="/profile"
-                  className="font-medium text-primary underline-offset-4 hover:underline"
-                >
-                  Abrir o perfil
-                </Link>
-              </p>
-            ) : null}
-          </>
-        )}
-      </div>
-    </section>
+            <Link
+              href="/profile"
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              Abrir o perfil
+            </Link>
+          </p>
+        ) : null}
+      </section>
+      {leitura.fase || leitura.transitos.length > 0 ? (
+        <div className={styles.fase}>
+          {leitura.fase ? (
+            <section
+              aria-labelledby="titulo-fase-de-vida"
+              className={styles.cartao}
+            >
+              <h3 id="titulo-fase-de-vida" className={styles.titulo}>
+                Sua fase de vida
+              </h3>
+              <p>{leitura.fase}</p>
+            </section>
+          ) : null}
+          {leitura.transitos.length > 0 ? (
+            <section
+              aria-labelledby="titulo-planetas-lentos"
+              className={styles.cartao}
+            >
+              <h3 id="titulo-planetas-lentos" className={styles.titulo}>
+                Os planetas lentos para você
+              </h3>
+              {leitura.transitos.map((texto) => (
+                <p key={texto}>{texto}</p>
+              ))}
+            </section>
+          ) : null}
+        </div>
+      ) : null}
+    </>
   );
 }
 
 function Percepcoes({ semana }: { semana: SemanaDaPessoa }) {
   return (
-    <section
-      aria-labelledby="titulo-percepcoes"
-      className="rounded-3xl border border-border bg-card p-5 sm:p-6"
-    >
-      <h3
-        id="titulo-percepcoes"
-        className="font-display text-lg font-semibold text-foreground"
-      >
+    <section aria-labelledby="titulo-percepcoes" className={styles.cartao}>
+      <h3 id="titulo-percepcoes" className={styles.titulo}>
         O que a semana mostra
       </h3>
       {semana.percepcoes.length > 0 ? (
@@ -379,14 +221,8 @@ function Percepcoes({ semana }: { semana: SemanaDaPessoa }) {
 
 function Metas({ semana }: { semana: SemanaDaPessoa }) {
   return (
-    <section
-      aria-labelledby="titulo-metas-da-semana"
-      className="rounded-3xl border border-border bg-card p-5 sm:p-6"
-    >
-      <h3
-        id="titulo-metas-da-semana"
-        className="flex items-center gap-2 font-display text-lg font-semibold text-foreground"
-      >
+    <section aria-labelledby="titulo-metas-da-semana" className={styles.cartao}>
+      <h3 id="titulo-metas-da-semana" className={styles.titulo}>
         <Target className="h-5 w-5 text-primary" aria-hidden="true" />
         Metas dia a dia
       </h3>
@@ -450,14 +286,8 @@ function Reflexoes({
   const { mediasDaReflexao } = semana.resumo;
   const frases = semana.dias.filter((d) => d.reflexao?.frase);
   return (
-    <section
-      aria-labelledby="titulo-reflexoes"
-      className="rounded-3xl border border-border bg-card p-5 sm:p-6"
-    >
-      <h3
-        id="titulo-reflexoes"
-        className="flex items-center gap-2 font-display text-lg font-semibold text-foreground"
-      >
+    <section aria-labelledby="titulo-reflexoes" className={styles.cartao}>
+      <h3 id="titulo-reflexoes" className={styles.titulo}>
         <MoonStar className="h-5 w-5 text-cosmic" aria-hidden="true" />
         Reflexões da noite
       </h3>
@@ -473,7 +303,7 @@ function Reflexoes({
             ).map(([rotulo, valor]) => (
               <div key={rotulo} className="rounded-2xl bg-muted p-3">
                 <dt className="text-xs text-muted-foreground">{rotulo}</dt>
-                <dd className="font-display text-xl font-semibold tabular-nums text-foreground">
+                <dd className="text-xl font-semibold tabular-nums text-foreground">
                   {valor.toFixed(1).replace('.', ',')}
                   <span className="text-xs font-normal text-muted-foreground">
                     {' '}
@@ -527,143 +357,104 @@ function Reflexoes({
   );
 }
 
-function CeuDaSemana({ semana }: { semana: SemanaDaPessoa }) {
-  const { leitura } = semana;
-  return (
-    <section
-      aria-labelledby="titulo-ceu-da-semana"
-      className="rounded-3xl border border-border bg-card p-5 sm:p-6"
-    >
-      <h3
-        id="titulo-ceu-da-semana"
-        className="flex items-center gap-2 font-display text-lg font-semibold text-foreground"
-      >
-        <Orbit className="h-5 w-5 text-cosmic" aria-hidden="true" />O céu da
-        semana para você
-      </h3>
-      {leitura.passados.length > 0 ? (
-        <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {leitura.passados.map((dia) => (
-            <DiaDoCeu key={dia.data} dia={dia} />
-          ))}
-        </ul>
-      ) : (
-        <div className="mt-4">
-          <SemDados
-            acao={
-              <Button asChild size="sm" variant="outline">
-                <Link href="/profile">
-                  Completar o perfil
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-            }
-          >
-            {leitura.faltando}
-          </SemDados>
-        </div>
-      )}
-    </section>
-  );
-}
-
 function TabelaDaSemana({ semana }: { semana: SemanaDaPessoa }) {
   const ceuPorData = new Map(semana.leitura.passados.map((d) => [d.data, d]));
   return (
     <section
       aria-labelledby="titulo-tabela-da-semana"
-      className="rounded-3xl border border-border bg-card p-5 sm:p-6"
+      className={cn(styles.cartao, styles.tabela)}
     >
-      <h3
-        id="titulo-tabela-da-semana"
-        className="font-display text-lg font-semibold text-foreground"
-      >
-        Dia a dia
-      </h3>
-      {semana.resumo.diasComRegistro === 0 ? (
-        <p className="mt-2 text-sm text-muted-foreground">
-          Sem registros nesta semana: a tabela mostra o que o seu mapa disse de
-          cada dia e se completa com o check-in e a reflexão da noite.
-        </p>
-      ) : null}
-      {/* Rolável no celular: focável para quem navega pelo teclado. */}
-      <div
-        className="mt-4 overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        role="region"
-        // Nome diferente da seção (tarefa 62): as duas regiões se chamavam
-        // "Dia a dia".
-        aria-label="Tabela do dia a dia (rolável)"
-        tabIndex={0}
-      >
-        <table className="w-full min-w-[44rem] text-left text-sm">
-          <caption className="sr-only">
-            Registros e céu de cada dia da semana
-          </caption>
-          <thead>
-            <tr className="border-b border-border text-xs text-muted-foreground">
-              <th scope="col" className="py-2 pr-3 font-medium">
-                Dia
-              </th>
-              <th scope="col" className="py-2 pr-3 font-medium">
-                Prontidão
-              </th>
-              <th scope="col" className="py-2 pr-3 font-medium">
-                Sono
-              </th>
-              <th scope="col" className="py-2 pr-3 font-medium">
-                Prática
-              </th>
-              <th scope="col" className="py-2 pr-3 font-medium">
-                Reflexão (E · C · S)
-              </th>
-              <th scope="col" className="py-2 pr-3 font-medium">
-                Para você (mapa)
-              </th>
-              <th scope="col" className="py-2 font-medium">
-                Lua em
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {semana.dias.map((dia) => {
-              const pratica = praticaDoDia(dia);
-              const ceu = ceuPorData.get(dia.data);
-              return (
-                <tr key={dia.data} className="border-b border-border/60">
-                  <th
-                    scope="row"
-                    className="py-2 pr-3 font-medium text-foreground"
-                  >
-                    {rotuloDoDia(dia)}
-                  </th>
-                  <td className="py-2 pr-3 tabular-nums">
-                    {dia.prontidao ?? '—'}
-                  </td>
-                  <td className="py-2 pr-3 tabular-nums">
-                    {dia.sonoMinutos === null
-                      ? '—'
-                      : formatarSono(dia.sonoMinutos)}
-                  </td>
-                  <td className="py-2 pr-3 tabular-nums">
-                    {pratica > 0 ? `${pratica} min` : '—'}
-                  </td>
-                  <td className="py-2 pr-3 tabular-nums">
-                    {dia.reflexao
-                      ? `${dia.reflexao.emocional} · ${dia.reflexao.corpo} · ${dia.reflexao.espiritual}`
-                      : '—'}
-                  </td>
-                  <td className="py-2 pr-3">
-                    {ceu?.paraVoce
-                      ? `${ceu.paraVoce.qualidade === 'favoravel' && !ceu.paraVoce.pontoSensivel ? '★ ' : ''}${primeiraMaiuscula(ceu.paraVoce.pontoSensivel ? 'prudência' : ceu.paraVoce.tema)}`
-                      : '—'}
-                  </td>
-                  <td className="py-2">{ceu?.luaEm ?? '—'}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <details>
+        <summary>
+          <h3 id="titulo-tabela-da-semana" className={styles.titulo}>
+            Ver a tabela da semana
+          </h3>
+        </summary>
+        {semana.resumo.diasComRegistro === 0 ? (
+          <p className="mt-2 text-sm text-muted-foreground">
+            Sem registros nesta semana: a tabela mostra o que o seu mapa disse
+            de cada dia e se completa com o check-in e a reflexão da noite.
+          </p>
+        ) : null}
+        {/* Rolável no celular: focável para quem navega pelo teclado. */}
+        <div
+          className="mt-4 overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          role="region"
+          // Nome diferente da seção (tarefa 62): as duas regiões se chamavam
+          // "Dia a dia".
+          aria-label="Tabela do dia a dia (rolável)"
+          tabIndex={0}
+        >
+          <table className="w-full min-w-[44rem] text-left text-sm">
+            <caption className="sr-only">
+              Registros e céu de cada dia da semana
+            </caption>
+            <thead>
+              <tr className="border-b border-border text-xs text-muted-foreground">
+                <th scope="col" className="py-2 pr-3 font-medium">
+                  Dia
+                </th>
+                <th scope="col" className="py-2 pr-3 font-medium">
+                  Prontidão
+                </th>
+                <th scope="col" className="py-2 pr-3 font-medium">
+                  Sono
+                </th>
+                <th scope="col" className="py-2 pr-3 font-medium">
+                  Prática
+                </th>
+                <th scope="col" className="py-2 pr-3 font-medium">
+                  Reflexão (E · C · S)
+                </th>
+                <th scope="col" className="py-2 pr-3 font-medium">
+                  Para você (mapa)
+                </th>
+                <th scope="col" className="py-2 font-medium">
+                  Lua em
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {semana.dias.map((dia) => {
+                const pratica = praticaDoDia(dia);
+                const ceu = ceuPorData.get(dia.data);
+                return (
+                  <tr key={dia.data} className="border-b border-border/60">
+                    <th
+                      scope="row"
+                      className="py-2 pr-3 font-medium text-foreground"
+                    >
+                      {rotuloDoDia(dia)}
+                    </th>
+                    <td className="py-2 pr-3 tabular-nums">
+                      {dia.prontidao ?? '—'}
+                    </td>
+                    <td className="py-2 pr-3 tabular-nums">
+                      {dia.sonoMinutos === null
+                        ? '—'
+                        : formatarSono(dia.sonoMinutos)}
+                    </td>
+                    <td className="py-2 pr-3 tabular-nums">
+                      {pratica > 0 ? `${pratica} min` : '—'}
+                    </td>
+                    <td className="py-2 pr-3 tabular-nums">
+                      {dia.reflexao
+                        ? `${dia.reflexao.emocional} · ${dia.reflexao.corpo} · ${dia.reflexao.espiritual}`
+                        : '—'}
+                    </td>
+                    <td className="py-2 pr-3">
+                      {ceu?.paraVoce
+                        ? `${ceu.paraVoce.qualidade === 'favoravel' && !ceu.paraVoce.pontoSensivel ? '★ ' : ''}${primeiraMaiuscula(ceu.paraVoce.pontoSensivel ? 'prudência' : ceu.paraVoce.tema)}`
+                        : '—'}
+                    </td>
+                    <td className="py-2">{ceu?.luaEm ?? '—'}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </details>
     </section>
   );
 }
@@ -679,12 +470,11 @@ export function SuaSemana() {
   return (
     <div className="flex flex-col gap-6 pb-12">
       <PageIntro
-        eyebrow="Retrospectiva"
-        title="Sua semana"
+        title="Semanal"
         description={
           semana
-            ? `De ${dataCurta(semana.inicio)} a ${dataCurta(semana.fim)}${semana.lugar ? ` · ${semana.lugar}` : ''}. O seu mapa e os seus registros, lado a lado.`
-            : 'Os últimos 7 dias e os próximos: o seu mapa, a prontidão, o sono, a prática, as reflexões e as metas.'
+            ? `Toque em um dia para ver a leitura dele.${semana.lugar ? ` Horários de ${semana.lugar}.` : ''}`
+            : 'Os seus dias pelo mapa, um a um.'
         }
       />
 
@@ -714,7 +504,7 @@ export function SuaSemana() {
             <h3 id="titulo-numeros-da-semana" className="sr-only">
               Números da semana
             </h3>
-            <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <dl className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
               <Indicador
                 rotulo="Prontidão média"
                 valor={
@@ -766,13 +556,10 @@ export function SuaSemana() {
 
           <section
             aria-labelledby="titulo-grafico-da-semana"
-            className="rounded-3xl border border-border bg-card p-5 sm:p-6"
+            className={styles.cartao}
           >
             <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-              <h3
-                id="titulo-grafico-da-semana"
-                className="flex items-center gap-2 font-display text-lg font-semibold text-foreground"
-              >
+              <h3 id="titulo-grafico-da-semana" className={styles.titulo}>
                 <CalendarRange
                   className="h-5 w-5 text-primary"
                   aria-hidden="true"
@@ -799,7 +586,7 @@ export function SuaSemana() {
                 </SemDados>
               </div>
             ) : null}
-            <GraficoDaSemana dias={semana.dias} />
+            <GraficoDaSemana dias={semana.dias} compacto={semProntidao} />
           </section>
 
           {/* Metas só com o acompanhamento de metas no plano. */}
@@ -807,12 +594,9 @@ export function SuaSemana() {
             <Percepcoes semana={semana} />
             {metasLiberadas ? <Metas semana={semana} /> : null}
           </div>
-          <div className="grid gap-6 lg:grid-cols-2">
-            <PlanFeatureGate features={['evening_reflection']} ocultar>
-              <Reflexoes semana={semana} diaLiberado={diaLiberado} />
-            </PlanFeatureGate>
-            <CeuDaSemana semana={semana} />
-          </div>
+          <PlanFeatureGate features={['evening_reflection']} ocultar>
+            <Reflexoes semana={semana} diaLiberado={diaLiberado} />
+          </PlanFeatureGate>
           <TabelaDaSemana semana={semana} />
         </>
       )}
