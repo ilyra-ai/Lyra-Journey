@@ -360,3 +360,69 @@
     transition: none;
   }
 }
+
+/* Janelas de Parentesco (tarefa 246): o diálogo vai para um portal, fora do
+   .cartao, então repete as cores de tom da constelação para seguir a mesma
+   paleta do app (verde-terra, dourado e terracota), e não os tokens
+   genéricos de sucesso, aviso e informação. */
+.janela {
+  --apoio: #7fd6b0;
+  --equilibrio: #f1df94;
+  --atrito: #f0a08c;
+}
+:global(html.light) .janela {
+  --apoio: #2f8a5f;
+  --equilibrio: #8a6a1c;
+  --atrito: #b5452a;
+  /* O diálogo usa o tema celestial (.theme, escuro); no claro, a mesma
+     paleta clara do diálogo dos mapas (CelestialDashboard .dialog). */
+  --foreground: 30 22% 13%;
+  --muted-foreground: 30 12% 33%;
+  --primary: 37 68% 28%;
+  --border: 36 24% 52%;
+  --ring: 37 68% 28%;
+  --background: 45 40% 96%;
+  --card: 45 30% 98%;
+  --card-foreground: 30 22% 13%;
+  --muted: 43 24% 88%;
+  --primary-foreground: 0 0% 100%;
+  --primary-hover: 37 70% 22%;
+  --popover: 45 30% 98%;
+  --popover-foreground: 30 22% 13%;
+  --secondary: 43 24% 90%;
+  --secondary-foreground: 30 22% 13%;
+  --accent: 43 28% 86%;
+  --accent-foreground: 30 22% 13%;
+  --input: 36 14% 46%;
+  --control: 36 12% 46%;
+  --destructive: 346 78% 40%;
+  --destructive-foreground: 0 0% 100%;
+  color-scheme: light;
+  color: hsl(var(--foreground));
+  background: #faf6eb;
+}
+.janela {
+  border-radius: 20px;
+}
+.faixa {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: currentColor;
+}
+.avatar {
+  border-color: color-mix(in srgb, currentColor 55%, transparent);
+}
+.bloco {
+  border-color: color-mix(in srgb, currentColor 30%, transparent);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.bloco > * {
+  color: hsl(var(--foreground));
+}
+.bloco > h3 {
+  color: hsl(var(--foreground));
+}
+.dourado {
+  color: hsl(var(--primary));
+}

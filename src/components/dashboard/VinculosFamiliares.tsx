@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -44,24 +43,63 @@ import {
   vinculoInicial,
   vinculosDaFamilia,
 } from './constelacao-dos-vinculos';
+import identidade from '@/components/public/CelestialIdentity.module.css';
+
 import estilo from './VinculosFamiliares.module.css';
 
 const TOM = {
   apoio: {
     rotulo: 'Mais apoio',
-    variante: 'success',
     ponto: 'bg-success',
+    emoji: '🌿',
   },
   atrito: {
     rotulo: 'Pede atenção',
-    variante: 'warning',
     ponto: 'bg-warning',
+    emoji: '🌊',
   },
   equilibrio: {
     rotulo: 'Em equilíbrio',
-    variante: 'info',
     ponto: 'bg-info',
+    emoji: '⚖️',
   },
+} as const;
+
+/**
+ * Rosto de cada vínculo (tarefa 246): emoji e palavra-chave do tema, para a
+ * pessoa reconhecer o parente de relance antes de ler o texto.
+ */
+const JEITO_DO_VINCULO: Record<
+  IdDoVinculo,
+  { emoji: string; palavra: string }
+> = {
+  mae: { emoji: '🤱', palavra: 'Acolhimento' },
+  pai: { emoji: '🧭', palavra: 'Orientação' },
+  'irmaos-mais-novos': { emoji: '🧒', palavra: 'Parceria' },
+  'irmaos-mais-velhos': { emoji: '🤝', palavra: 'Rede de apoio' },
+  'tios-maternos': { emoji: '💬', palavra: 'Conselho' },
+  'avos-paternos': { emoji: '🌳', palavra: 'Tradição' },
+  'avos-maternos': { emoji: '🏡', palavra: 'Raízes afetivas' },
+  filhos: { emoji: '👶', palavra: 'Criação' },
+  conjuge: { emoji: '💞', palavra: 'Parceria de vida' },
+  sogra: { emoji: '🌸', palavra: 'Família do par' },
+  sogro: { emoji: '🏛️', palavra: 'Família do par' },
+  netos: { emoji: '🌱', palavra: 'Continuidade' },
+};
+
+const maiuscula = (texto: string) =>
+  texto.charAt(0).toUpperCase() + texto.slice(1);
+
+/**
+ * Blocos do detalhe: cada um herda uma cor da paleta do app (as cores de
+ * tom da constelação e o dourado principal) pelo `currentColor` do módulo.
+ */
+const BLOCO = {
+  representa: estilo.dourado,
+  atrito: estilo.atrito,
+  apoio: estilo.apoio,
+  reflexao: estilo.equilibrio,
+  cuidado: estilo.dourado,
 } as const;
 
 const PESO = [
@@ -90,29 +128,96 @@ const registrarErroDaPrevencao = (erro: unknown) =>
 
 function Secao({
   icone: Icone,
+  emoji,
   titulo,
+  tom,
   children,
 }: {
   icone: typeof Users;
+  emoji: string;
   titulo: string;
+  tom: keyof typeof BLOCO;
   children: React.ReactNode;
 }) {
   return (
-    <section className="space-y-2">
-      <h3 className="flex items-center gap-2 font-display text-base font-semibold text-foreground">
-        <Icone className="size-4 text-primary" aria-hidden="true" />
+    <section
+      className={cn(
+        'space-y-2 rounded-xl border p-4',
+        estilo.bloco,
+        BLOCO[tom]
+      )}
+    >
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+        <span aria-hidden="true">{emoji}</span>
         {titulo}
+        <Icone
+          className="ml-auto size-4 text-muted-foreground"
+          aria-hidden="true"
+        />
       </h3>
       {children}
     </section>
   );
 }
 
-function Lista({ itens, vazio }: { itens: readonly string[]; vazio: string }) {
+/** Avatar do parente: emoji num círculo com a cor do tom. */
+function Avatar({
+  vinculo,
+  grande = false,
+}: {
+  vinculo: LeituraDoVinculo;
+  grande?: boolean;
+}) {
+  return (
+    <span
+      className={cn(
+        'grid shrink-0 place-items-center rounded-full border-2 bg-background shadow-sm',
+        estilo.avatar,
+        estilo[vinculo.tom],
+        grande ? 'size-14 text-3xl' : 'size-11 text-2xl'
+      )}
+      aria-hidden="true"
+    >
+      {JEITO_DO_VINCULO[vinculo.id].emoji}
+    </span>
+  );
+}
+
+function Contagem({ vinculo }: { vinculo: LeituraDoVinculo }) {
+  return (
+    <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+      <span>
+        🌱 {vinculo.apoios.length}{' '}
+        {vinculo.apoios.length === 1 ? 'sinal de apoio' : 'sinais de apoio'}
+      </span>
+      <span>
+        🌊 {vinculo.atritos.length}{' '}
+        {vinculo.atritos.length === 1
+          ? 'ponto de atenção'
+          : 'pontos de atenção'}
+      </span>
+    </p>
+  );
+}
+
+function Lista({
+  itens,
+  vazio,
+  marcador = '•',
+}: {
+  itens: readonly string[];
+  vazio: string;
+  marcador?: string;
+}) {
   return itens.length > 0 ? (
-    <ul className="list-disc space-y-1.5 pl-5 text-sm leading-6 text-foreground/90">
+    <ul className="space-y-2 text-sm leading-6 text-foreground/90">
       {itens.map((item) => (
-        <li key={item}>{item}</li>
+        <li key={item} className="flex gap-2">
+          <span aria-hidden="true" className="shrink-0">
+            {marcador}
+          </span>
+          <span className="min-w-0">{item}</span>
+        </li>
       ))}
     </ul>
   ) : (
@@ -495,43 +600,70 @@ export function VinculosFamiliares({
           if (!valor) aoFecharTodos?.();
         }}
       >
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-5xl">
+        <DialogContent
+          className={cn(
+            'max-h-[90dvh] overflow-y-auto sm:max-w-5xl',
+            identidade.theme,
+            estilo.janela
+          )}
+        >
           <div className="space-y-4">
             <div className="space-y-1 pr-6">
-              <DialogTitle className="flex items-center gap-2 font-display text-2xl">
+              <DialogTitle className="flex items-center gap-2 text-3xl">
                 <Users className="size-6 text-primary" aria-hidden="true" />
                 Vínculos familiares no seu mapa
               </DialogTitle>
               <DialogDescription className="leading-6">
-                Possíveis pontos de atrito e de apoio com a família, lidos de
-                forma simbólica no mapa védico. Servem para reflexão, não
-                descrevem as pessoas reais.
+                Toque em um parente para ver o que fortalece o laço, o que pede
+                atenção e o que refletir. É uma leitura simbólica do mapa
+                védico, para reflexão: não descreve as pessoas reais.
               </DialogDescription>
             </div>
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {dados.vinculos.map((vinculo) => (
-                <li
-                  key={vinculo.id}
-                  className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-background p-4"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="font-display text-lg font-semibold text-foreground">
-                      {vinculo.nome}
-                    </h3>
-                    <Badge variant={TOM[vinculo.tom].variante}>
-                      {TOM[vinculo.tom].rotulo}
-                    </Badge>
-                  </div>
-                  <p className="line-clamp-4 text-sm leading-6 text-foreground/90">
-                    {vinculo.resumo}
-                  </p>
+                <li key={vinculo.id} className="min-w-0">
                   <button
                     type="button"
-                    className="mt-auto inline-flex items-center gap-1.5 self-start text-sm font-medium text-primary underline underline-offset-4 hover:text-primary/80 focus-visible:rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                    className={cn(
+                      'group relative flex h-full w-full flex-col gap-3 overflow-hidden rounded-xl border border-border bg-background p-4 pl-5 text-left transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0'
+                    )}
                     onClick={() => abrirVinculo(vinculo)}
                   >
-                    Abrir para saber mais
-                    <ChevronRight className="size-4" aria-hidden="true" />
+                    <span
+                      className={cn(estilo.faixa, estilo[vinculo.tom])}
+                      aria-hidden="true"
+                    />
+                    <span className="flex items-center gap-3">
+                      <Avatar vinculo={vinculo} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-display text-lg font-semibold leading-tight text-foreground">
+                          {vinculo.nome}
+                        </span>
+                        <span className="block text-xs font-medium uppercase tracking-wide text-primary">
+                          {JEITO_DO_VINCULO[vinculo.id].palavra}
+                        </span>
+                      </span>
+                    </span>
+                    <span
+                      className={cn(
+                        estilo.chip,
+                        estilo[vinculo.tom],
+                        'self-start font-medium'
+                      )}
+                    >
+                      {TOM[vinculo.tom].emoji} {TOM[vinculo.tom].rotulo}
+                    </span>
+                    <span className="line-clamp-2 text-sm leading-6 text-foreground/90">
+                      Fala de {vinculo.tema}.
+                    </span>
+                    <Contagem vinculo={vinculo} />
+                    <span className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-primary">
+                      Ver a leitura
+                      <ChevronRight
+                        className="size-4 transition group-hover:translate-x-0.5 motion-reduce:transition-none"
+                        aria-hidden="true"
+                      />
+                    </span>
                   </button>
                 </li>
               ))}
@@ -551,44 +683,90 @@ export function VinculosFamiliares({
           if (!valor) setAberto(null);
         }}
       >
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+        <DialogContent
+          className={cn(
+            'max-h-[90dvh] overflow-y-auto sm:max-w-2xl',
+            identidade.theme,
+            estilo.janela
+          )}
+        >
           {aberto ? (
-            <div className="space-y-5">
-              <div className="space-y-2 pr-6">
-                <Badge variant={TOM[aberto.tom].variante}>
-                  {TOM[aberto.tom].rotulo}
-                </Badge>
-                <DialogTitle className="font-display text-2xl">
-                  {aberto.nome}
-                </DialogTitle>
-                <DialogDescription className="leading-6">
-                  {aberto.resumo}
-                </DialogDescription>
+            <div className="space-y-4">
+              <div className="flex items-start gap-4 pr-6">
+                <Avatar vinculo={aberto} grande />
+                <div className="min-w-0 space-y-1.5">
+                  <p className="text-xs font-medium uppercase tracking-wide text-primary">
+                    {JEITO_DO_VINCULO[aberto.id].palavra}
+                  </p>
+                  <DialogTitle className="text-3xl leading-tight">
+                    {aberto.nome}
+                  </DialogTitle>
+                  <span
+                    className={cn(
+                      estilo.chip,
+                      estilo[aberto.tom],
+                      'inline-block font-medium'
+                    )}
+                  >
+                    {TOM[aberto.tom].emoji} {TOM[aberto.tom].rotulo}
+                  </span>
+                </div>
               </div>
+              <DialogDescription className="text-sm leading-6 text-foreground/90">
+                {aberto.resumo}
+              </DialogDescription>
               <Secao
                 icone={HeartHandshake}
+                emoji="💛"
                 titulo="O que este vínculo representa"
+                tom="representa"
               >
                 <p className="text-sm leading-6 text-foreground/90">
-                  Na tradição védica, este vínculo fala de {aberto.tema}.
+                  {maiuscula(aberto.tema)}.
                 </p>
               </Secao>
-              <Secao icone={Waves} titulo="Possíveis pontos de atrito">
-                <Lista
-                  itens={aberto.atritos}
-                  vazio="O mapa não mostra sinais tradicionais de atrito neste vínculo."
-                />
-              </Secao>
-              <Secao icone={Sprout} titulo="O que fortalece o vínculo">
-                <Lista
-                  itens={aberto.apoios}
-                  vazio="O mapa não mostra sinais tradicionais de apoio destacados neste vínculo."
-                />
-              </Secao>
-              <Secao icone={Lightbulb} titulo="Para refletir">
-                <Lista itens={aberto.reflexoes} vazio="" />
-              </Secao>
-              <Secao icone={HeartPulse} titulo="Cuidar de você">
+              <div className="grid gap-4 md:grid-cols-2">
+                <Secao
+                  icone={Waves}
+                  emoji="🌊"
+                  titulo="Pontos de atenção"
+                  tom="atrito"
+                >
+                  <Lista
+                    itens={aberto.atritos}
+                    marcador="•"
+                    vazio="O mapa não mostra sinais tradicionais de atrito neste vínculo."
+                  />
+                </Secao>
+                <Secao
+                  icone={Sprout}
+                  emoji="🌱"
+                  titulo="O que fortalece"
+                  tom="apoio"
+                >
+                  <Lista
+                    itens={aberto.apoios}
+                    marcador="•"
+                    vazio="O mapa não mostra sinais tradicionais de apoio destacados neste vínculo."
+                  />
+                </Secao>
+              </div>
+              {aberto.reflexoes.length ? (
+                <Secao
+                  icone={Lightbulb}
+                  emoji="💭"
+                  titulo="Para refletir"
+                  tom="reflexao"
+                >
+                  <Lista itens={aberto.reflexoes} marcador="→" vazio="" />
+                </Secao>
+              ) : null}
+              <Secao
+                icone={HeartPulse}
+                emoji="🩺"
+                titulo="Cuidar de você"
+                tom="cuidado"
+              >
                 {salvando ? (
                   <p
                     role="status"
@@ -608,14 +786,27 @@ export function VinculosFamiliares({
                   aoResponder={(id, peso) => void responder(id, peso)}
                 />
               </Secao>
-              <Secao icone={ScrollText} titulo="De onde vem esta leitura">
-                <p className="text-sm leading-6 text-foreground/90">
-                  {aberto.origem}
-                </p>
-                <p className="text-xs leading-5 text-muted-foreground">
-                  {dados.limite}
-                </p>
-              </Secao>
+              <details className="group rounded-xl border border-border px-4 py-3 text-sm">
+                <summary className="flex cursor-pointer list-none items-center gap-2 font-medium text-foreground">
+                  <ScrollText
+                    className="size-4 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  De onde vem esta leitura
+                  <ChevronRight
+                    className="ml-auto size-4 transition group-open:rotate-90 motion-reduce:transition-none"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <div className="mt-2 space-y-2">
+                  <p className="leading-6 text-foreground/90">
+                    {aberto.origem}
+                  </p>
+                  <p className="text-xs leading-5 text-muted-foreground">
+                    {dados.limite}
+                  </p>
+                </div>
+              </details>
             </div>
           ) : null}
         </DialogContent>
