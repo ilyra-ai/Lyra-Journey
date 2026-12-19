@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, MessageCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, MessageCircle, Sparkles } from 'lucide-react';
 
 import { arteDoTema } from '@/components/dashboard/temas-do-dia';
 import { Button } from '@/components/ui/button';
@@ -267,6 +267,26 @@ function Dias({
   );
 }
 
+/** Convite para voltar todos os dias (tarefa 272), com o tema de amanhã. */
+function ConviteDiario({ amanha }: { amanha: CeuDoDia | undefined }) {
+  const tema =
+    amanha?.paraVoce && !amanha.paraVoce.pontoSensivel
+      ? amanha.paraVoce.tema
+      : null;
+  return (
+    <p className={styles.convite}>
+      <Sparkles aria-hidden="true" />
+      <span>
+        <strong>Entre todos os dias na Lyra.</strong> O céu muda a cada dia, e a
+        sua leitura também.{' '}
+        {tema
+          ? `Amanhã é dia de ${tema}: volte para ver os detalhes dele e dos próximos dias.`
+          : 'Volte amanhã para ver mais detalhes dos próximos dias.'}
+      </span>
+    </p>
+  );
+}
+
 /**
  * Os dias da semana pelo mapa da pessoa (tarefa 271): cada dia é um botão e
  * abre a própria leitura. Uma aba vai de hoje aos próximos 7 dias; a outra
@@ -286,6 +306,7 @@ export function DiasDaSemana({ semana }: { semana: SemanaDaPessoa }) {
           <TabsTrigger value="passados">Semana que passou</TabsTrigger>
         </TabsList>
       </div>
+      <ConviteDiario amanha={leitura.proxima.dias[0]} />
       <TabsContent value="proximos" className="mt-0">
         <p className={styles.resumo}>{leitura.proxima.resumo}</p>
         <Dias
