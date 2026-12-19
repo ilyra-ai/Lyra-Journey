@@ -26,6 +26,8 @@ Montado a partir do mapa natal e devolvido em `painel` pela rota `GET /api/astro
 - **Urano, Netuno e Plutão** como referência, fora de dignidade, karakas e dasha.
 - **Vimshottari inteiro** (9 Mahadashas com as 9 Antardashas cada). Sem hora de nascimento, não há Lagna nem dasha.
 
+- **Cartas do norte e do sul da Índia** (`carta-vedica.ts`, tarefa 243): a aba Vargas desenha cada varga nos dois estilos tradicionais e a pessoa escolhe (a escolha fica no aparelho, em `localStorage`). No norte, as casas são fixas (a casa 1 é o losango de cima, em sentido anti-horário) e cada casa traz o número do signo; no sul, os signos são fixos e o ascendente aparece como "Asc". Os astros vêm empilhados na ordem tradicional e, no D1, com o grau inteiro no signo. Sem hora de nascimento não há casas, e a carta cai para o estilo do sul. O teste confere que signos, casas e o eixo Rahu–Ketu (sempre opostos) são os mesmos do motor.
+
 ## Dia védico (`panchang.ts`, `dia-pessoal.ts`)
 
 No lugar onde a pessoa mora (sem moradia, no de nascimento):

@@ -14,7 +14,13 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { SIGLA_DO_GRAHA } from '@/lib/astrology/astrolabio';
+import {
+  CASAS_DO_NORTE,
+  linhasDaCasa,
+  type OcupanteDaCarta,
+  ocupantesPorSigno,
+  signoDaCasa,
+} from '@/lib/astrology/carta-vedica';
 import {
   type IntervaloDoDasha,
   NIVEIS_DO_DASHA,
@@ -29,6 +35,7 @@ import {
   TEMA_DO_DASHA,
 } from '@/lib/lyra/conhecimento/jyotish';
 import { arteDoSigno } from '@/components/dashboard/signos';
+import { useLocalStorageValue } from '@/hooks/use-local-storage-value';
 import { cn } from '@/lib/utils';
 
 import { ArteDoPlaneta } from './ArteDoPlaneta';
@@ -494,18 +501,128 @@ function Posicoes({ painel }: { painel: PainelVedicoJson }) {
   );
 }
 
-function CartaDoVarga({
+/** Grau inteiro do texto do motor ("6°35'20\""), no máximo 29. */
+function grauInteiro(grau: string) {
+  return Math.min(29, Number.parseInt(grau, 10) || 0);
+}
+
+type EstiloDaCarta = 'norte' | 'sul';
+const CHAVE_DO_ESTILO = 'lyra:estilo-da-carta-vedica';
+
+/** Estilo escolhido pela pessoa, guardado no aparelho (tarefa 243). */
+function useEstiloDaCarta(): [EstiloDaCarta, (estilo: EstiloDaCarta) => void] {
+  const [salvo, salvar] = useLocalStorageValue(CHAVE_DO_ESTILO);
+  return [salvo === 'sul' ? 'sul' : 'norte', salvar];
+}
+
+type VargaDoPainel = PainelVedicoJson['vargas'][number];
+
+function rotuloDosOcupantes(signo: number, ocupantes: OcupanteDaCarta[]) {
+  return `${NOME_DO_SIGNO[signo]}: ${
+    ocupantes.length
+      ? ocupantes
+          .map((o) => (o.grau === null ? o.sigla : `${o.sigla} ${o.grau}°`))
+          .join(', ')
+      : 'vazio'
+  }`;
+}
+
+/**
+ * Carta do norte da Índia: as casas ficam fixas (a 1 é o losango de cima,
+ * seguindo no sentido anti-horário) e cada casa mostra o número do signo.
+ */
+function CartaDoNorte({
   varga,
+  graus,
 }: {
-  varga: PainelVedicoJson['vargas'][number];
+  varga: VargaDoPainel;
+  graus?: ReadonlyMap<string, number>;
 }) {
-  const porSigno = new Map<number, string[]>();
-  if (varga.lagna) porSigno.set(varga.lagna.indiceDoSigno, ['Asc']);
-  for (const p of varga.planetas) {
-    const lista = porSigno.get(p.indiceDoSigno) ?? [];
-    lista.push(SIGLA_DO_GRAHA[p.ponto] ?? p.ponto);
-    porSigno.set(p.indiceDoSigno, lista);
-  }
+  const ascendente = varga.lagna?.indiceDoSigno;
+  if (ascendente === undefined) return null;
+  const porSigno = ocupantesPorSigno(varga, graus);
+  return (
+    <svg
+      viewBox="-4 -4 408 408"
+      role="group"
+      aria-label={`Carta ${varga.codigo} ${varga.nome}, no estilo do norte da Índia`}
+      className="mx-auto block aspect-square w-full max-w-md text-foreground"
+    >
+      <rect
+        x="0"
+        y="0"
+        width="400"
+        height="400"
+        rx="14"
+        className="fill-background stroke-border"
+        strokeWidth="1.5"
+      />
+      {CASAS_DO_NORTE.map(({ casa, pontos, centro, numero, linhas }) => {
+        const signo = signoDaCasa(casa, ascendente);
+        const ocupantes = porSigno.get(signo) ?? [];
+        const textos = linhasDaCasa(ocupantes, linhas);
+        const altura = 18;
+        const inicio = centro[1] - ((textos.length - 1) * altura) / 2;
+        return (
+          <g
+            key={casa}
+            aria-label={`Casa ${casa}, ${rotuloDosOcupantes(signo, ocupantes)}`}
+            role="img"
+          >
+            <polygon
+              points={pontos}
+              className={cn(
+                'stroke-border',
+                casa === 1 ? 'fill-golden-light/60' : 'fill-transparent'
+              )}
+              strokeWidth="1.2"
+              strokeLinejoin="round"
+            />
+            <text
+              x={numero[0]}
+              y={numero[1]}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              className="fill-muted-foreground"
+              fontSize="13"
+            >
+              {signo + 1}
+            </text>
+            {textos.map((linha, i) => (
+              <text
+                key={linha}
+                x={centro[0]}
+                y={inicio + i * altura}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                fontSize="15"
+                fontWeight="600"
+                className={
+                  linha.startsWith('Asc') ? 'fill-golden' : 'fill-foreground'
+                }
+              >
+                {linha}
+              </text>
+            ))}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/**
+ * Carta do sul da Índia: os signos ficam fixos (Peixes no canto superior
+ * esquerdo, seguindo no sentido horário) e o centro (2 × 2) mostra o varga.
+ */
+function CartaDoSul({
+  varga,
+  graus,
+}: {
+  varga: VargaDoPainel;
+  graus?: ReadonlyMap<string, number>;
+}) {
+  const porSigno = ocupantesPorSigno(varga, graus);
   return (
     <div
       role="group"
@@ -524,12 +641,12 @@ function CartaDoVarga({
         </span>
       </div>
       {ORDEM_DO_SUL.map((signo) => {
-        const pontos = porSigno.get(signo) ?? [];
+        const ocupantes = porSigno.get(signo) ?? [];
         const ehLagna = varga.lagna?.indiceDoSigno === signo;
         return (
           <div
             key={signo}
-            aria-label={`${NOME_DO_SIGNO[signo]}: ${pontos.length ? pontos.join(', ') : 'vazio'}`}
+            aria-label={rotuloDosOcupantes(signo, ocupantes)}
             className={cn(
               'flex min-w-0 flex-col justify-between border border-border/60 p-1.5',
               ehLagna && 'bg-golden-light/60'
@@ -545,12 +662,18 @@ function CartaDoVarga({
               />
             </span>
             <span className="flex flex-wrap gap-x-1 font-medium leading-4 text-foreground">
-              {pontos.map((sigla) => (
+              {ocupantes.map((o) => (
                 <span
-                  key={sigla}
-                  className={sigla === 'Asc' ? 'text-golden' : undefined}
+                  key={o.ponto}
+                  className={o.ponto === 'lagna' ? 'text-golden' : undefined}
                 >
-                  {sigla}
+                  {o.sigla}
+                  {o.grau === null ? null : (
+                    <span className="font-normal text-muted-foreground">
+                      {' '}
+                      {o.grau}°
+                    </span>
+                  )}
                 </span>
               ))}
             </span>
@@ -558,6 +681,23 @@ function CartaDoVarga({
         );
       })}
     </div>
+  );
+}
+
+function CartaDoVarga({
+  varga,
+  estilo,
+  graus,
+}: {
+  varga: VargaDoPainel;
+  estilo: EstiloDaCarta;
+  graus?: ReadonlyMap<string, number>;
+}) {
+  // Sem ascendente (hora desconhecida) não há casas: só o estilo do sul.
+  return estilo === 'norte' && varga.lagna ? (
+    <CartaDoNorte varga={varga} graus={graus} />
+  ) : (
+    <CartaDoSul varga={varga} graus={graus} />
   );
 }
 
@@ -571,6 +711,19 @@ function Vargas({ painel }: { painel: PainelVedicoJson }) {
   const nomeDe = new Map<string, string>(
     painel.planetas.map((p) => [p.graha, p.nome])
   );
+  const [estilo, escolherEstilo] = useEstiloDaCarta();
+  // Graus só no D1: nos divisionais o grau no signo não tem o mesmo sentido.
+  const graus =
+    varga.codigo === 'D1'
+      ? new Map<string, number>([
+          ...painel.planetas.map(
+            (p) => [p.graha, grauInteiro(p.grau)] as [string, number]
+          ),
+          ...(painel.lagna
+            ? [['lagna', grauInteiro(painel.lagna.grau)] as [string, number]]
+            : []),
+        ])
+      : undefined;
   return (
     <div className="space-y-4">
       <ComoLer>
@@ -581,11 +734,15 @@ function Vargas({ painel }: { painel: PainelVedicoJson }) {
           carreira. Escolha um código abaixo e veja o tema no centro da carta.
         </p>
         <p>
-          A carta segue o estilo do sul da Índia: os signos ficam sempre no
-          mesmo lugar (Peixes no canto de cima, à esquerda, seguindo no sentido
-          do relógio). &quot;Asc&quot; marca o ascendente daquele varga, em
-          dourado. Vargottama é o astro que cai no mesmo signo no D1 e no varga:
-          sinal de firmeza naquele tema.
+          Há dois jeitos tradicionais de desenhar a carta. No estilo do norte da
+          Índia, as casas ficam fixas: a casa 1 (o ascendente) é o losango de
+          cima, em dourado, e as outras seguem no sentido contrário ao do
+          relógio; o número pequeno é o signo (1 = Áries, 12 = Peixes). No
+          estilo do sul, os signos ficam sempre no mesmo lugar (Peixes no canto
+          de cima, à esquerda) e o ascendente aparece como &quot;Asc&quot;, em
+          dourado. No D1, o número ao lado de cada astro é o grau dele no signo.
+          Vargottama é o astro que cai no mesmo signo no D1 e no varga: sinal de
+          firmeza naquele tema.
         </p>
       </ComoLer>
       <div
@@ -612,7 +769,42 @@ function Vargas({ painel }: { painel: PainelVedicoJson }) {
           </button>
         ))}
       </div>
-      <CartaDoVarga varga={varga} />
+      <div
+        role="radiogroup"
+        aria-label="Estilo da carta"
+        className="flex flex-wrap items-center gap-1.5"
+      >
+        <span className="mr-1 text-sm text-muted-foreground">Estilo:</span>
+        {(
+          [
+            ['norte', 'Norte da Índia'],
+            ['sul', 'Sul da Índia'],
+          ] as const
+        ).map(([valor, rotulo]) => (
+          <button
+            key={valor}
+            type="button"
+            role="radio"
+            aria-checked={estilo === valor}
+            onClick={() => escolherEstilo(valor)}
+            className={cn(
+              'min-h-9 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              estilo === valor
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-border bg-background text-foreground hover:bg-secondary'
+            )}
+          >
+            {rotulo}
+          </button>
+        ))}
+      </div>
+      {estilo === 'norte' && !varga.lagna ? (
+        <p className="text-xs leading-5 text-muted-foreground">
+          Sem a hora de nascimento não há ascendente nem casas, então a carta
+          aparece no estilo do sul, que não depende delas.
+        </p>
+      ) : null}
+      <CartaDoVarga varga={varga} estilo={estilo} graus={graus} />
       <ul className="grid gap-1.5 text-sm sm:grid-cols-2">
         {varga.planetas.map((p) => (
           <li
