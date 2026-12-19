@@ -672,6 +672,14 @@
     font-size: 1rem;
   }
 }
+/* Celular e tablet abrem direto no mapa e, depois, nos vínculos (tarefa 266).
+   Lua, período e destaque continuam na linha temporal e em "Explorar meu
+   mapa". */
+@media (max-width: 1023px) {
+  .highlights {
+    display: none;
+  }
+}
 @media (max-width: 699px) {
   .headingRow {
     display: block;
@@ -680,16 +688,6 @@
     display: block;
     margin-top: 12px;
     color: hsl(var(--muted-foreground));
-  }
-  .highlights {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-  .highlight {
-    min-height: 80px;
-  }
-  .highlight strong {
-    font-size: 1.3rem;
   }
   .mapCard,
   .chatCard,
