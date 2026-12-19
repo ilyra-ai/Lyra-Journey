@@ -14,7 +14,10 @@
   margin: 0;
   font-family: var(--font-celestial-editorial), cursive;
   font-size: 1.6rem;
-  font-weight: 600;
+  font-weight: 400;
+  /* Mesmo reforço dos títulos h2 do app: o negrito sintetizado borra. */
+  -webkit-text-stroke: 0.028em currentColor;
+  paint-order: stroke fill;
   line-height: 1.25;
 }
 .cabecalho {
@@ -179,7 +182,10 @@
   margin: 4px 0 8px;
   font-family: var(--font-celestial-editorial), cursive;
   font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.9rem);
-  font-weight: 600;
+  font-weight: 400;
+  /* Mesmo reforço dos títulos h2 do app: o negrito sintetizado borra. */
+  -webkit-text-stroke: 0.028em currentColor;
+  paint-order: stroke fill;
   line-height: 1.2;
 }
 .quando {

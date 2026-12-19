@@ -9,7 +9,10 @@ import { CadeadoDoMenu } from '@/components/layout/ItemBloqueado';
 import { MenuDoParentesco } from '@/components/layout/MenuDoParentesco';
 import { MenuDosMapas } from '@/components/layout/MenuDosMapas';
 import { MobileSidebar } from '@/components/layout/MobileSidebar';
-import { navegacaoDoConvidado } from '@/components/layout/navigation';
+import {
+  navegacaoDoConvidado,
+  ROTAS_DO_MENU_SUPERIOR,
+} from '@/components/layout/navigation';
 import { CelestialBrand } from '@/components/public/CelestialBrand';
 import identidade from '@/components/public/CelestialIdentity.module.css';
 import { ThemeToggleButton } from '@/components/theme/ThemeControls';
@@ -21,9 +24,6 @@ import { cn } from '@/lib/utils';
 
 import { DESTINO_DOS_PLANOS } from './destinos';
 
-/** Os mesmos itens do menu principal de quem assina, na mesma ordem. */
-const PRINCIPAIS = ['/', '/chat', '/futuros'];
-
 /**
  * Cabeçalho do app em modo convidado (tarefa 269): os mesmos menus de quem
  * assina, visíveis e com cadeado. Só o Painel está aberto.
@@ -32,8 +32,11 @@ export function CabecalhoDoConvidado() {
   const { config } = usePublicSitePageConfig('app');
   const router = useRouter();
   const itens = navegacaoDoConvidado(config);
-  const principais = PRINCIPAIS.flatMap((href) => {
-    const item = itens.find((candidato) => candidato.href === href);
+  // Os mesmos itens do menu de quem assina; "Planos" vem no fim, à parte.
+  const principais = ROTAS_DO_MENU_SUPERIOR.flatMap((href) => {
+    const item = itens.find(
+      (candidato) => candidato.href === href && href !== '/planos'
+    );
     return item ? [item] : [];
   });
 
