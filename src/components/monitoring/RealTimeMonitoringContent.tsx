@@ -33,7 +33,7 @@ import {
 } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { usePublicSitePageConfig } from '@/hooks/use-public-site-page-config';
-import { scaleRem } from '@/lib/site-page-config/runtime';
+import { escalaTexto } from '@/lib/site-page-config/runtime';
 import { cn } from '@/lib/utils';
 
 interface AlertaDaSessao {
@@ -106,19 +106,19 @@ export function RealTimeMonitoringContent({
   const hasLiveData = liveData.lastUpdatedAt !== null;
   const monitoringConfig = appConfig.monitoring;
   const titleStyle = {
-    fontSize: scaleRem(1.875, appConfig.typography.pageTitle),
+    fontSize: escalaTexto('pagina', appConfig.typography.pageTitle),
   };
   const bodyStyle = {
-    fontSize: scaleRem(0.95, appConfig.typography.pageBody),
+    fontSize: escalaTexto('corpo', appConfig.typography.pageBody),
   };
   const cardTitleStyle = {
-    fontSize: scaleRem(1.5, appConfig.typography.cardTitle),
+    fontSize: escalaTexto('cartao', appConfig.typography.cardTitle),
   };
   const cardBodyStyle = {
-    fontSize: scaleRem(0.95, appConfig.typography.cardBody),
+    fontSize: escalaTexto('corpo', appConfig.typography.cardBody),
   };
   const buttonStyle = {
-    fontSize: scaleRem(0.875, appConfig.typography.buttonLabel),
+    fontSize: escalaTexto('apoio', appConfig.typography.buttonLabel),
   };
   const lastSyncLabel = liveData.lastUpdatedAt
     ? new Intl.DateTimeFormat('pt-BR', {

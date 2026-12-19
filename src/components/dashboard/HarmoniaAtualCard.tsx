@@ -9,7 +9,7 @@ import { useVedicInsights } from '@/hooks/use-vedic-insights';
 import { resumoDaCobertura } from '@/lib/integrativo/cobertura';
 import { isPlanFeatureEnabled } from '@/lib/plans/access';
 import type { AppPageConfig } from '@/lib/site-page-config/schema';
-import { scaleRem } from '@/lib/site-page-config/runtime';
+import { escalaTexto, scaleRem } from '@/lib/site-page-config/runtime';
 
 /**
  * Cartão "Harmonia atual" do topo do dashboard: exibe o Índice de Coerência
@@ -62,7 +62,7 @@ export function HarmoniaAtualCard({ appConfig }: { appConfig: AppPageConfig }) {
         <p
           className="font-medium text-muted-foreground"
           style={{
-            fontSize: scaleRem(0.8125, appConfig.typography.cardBody),
+            fontSize: escalaTexto('apoio', appConfig.typography.cardBody),
           }}
         >
           {dashboardConfig.harmonyEyebrow}
@@ -78,7 +78,7 @@ export function HarmoniaAtualCard({ appConfig }: { appConfig: AppPageConfig }) {
         <p
           className="text-muted-foreground"
           style={{
-            fontSize: scaleRem(0.76, appConfig.typography.cardBody),
+            fontSize: escalaTexto('legenda', appConfig.typography.cardBody),
           }}
         >
           {detalhe}

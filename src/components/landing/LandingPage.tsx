@@ -55,6 +55,8 @@ const editorial = localFont({
 
 const imprima = localFont({
   src: '../../assets/fonts/imprima/Imprima-Regular.ttf',
+  // Iguala a altura das minúsculas (0,52) à da fonte de reserva (tarefa 249).
+  declarations: [{ prop: 'size-adjust', value: '104%' }],
   variable: '--font-imprima',
   display: 'swap',
   weight: '400',
@@ -62,6 +64,8 @@ const imprima = localFont({
 
 const varela = localFont({
   src: '../../assets/fonts/varela/varela-latin-400-normal.ttf',
+  // Iguala a altura das minúsculas (0,52) à da fonte de reserva (tarefa 249).
+  declarations: [{ prop: 'size-adjust', value: '102%' }],
   variable: '--font-varela',
   display: 'swap',
   weight: '400',
@@ -69,6 +73,8 @@ const varela = localFont({
 
 const varelaEstendida = localFont({
   src: '../../assets/fonts/varela/varela-latin-ext-400-normal.ttf',
+  // Iguala a altura das minúsculas (0,52) à da fonte de reserva (tarefa 249).
+  declarations: [{ prop: 'size-adjust', value: '102%' }],
   variable: '--font-varela-estendida',
   display: 'swap',
   weight: '400',

@@ -12,7 +12,7 @@
     radial-gradient(ellipse at 8% 32%, #33313e66, transparent 50%),
     var(--celestial-bg);
   font-family: var(--font-imprima), sans-serif;
-  font-size: 1rem;
+  font-size: var(--texto-corpo);
   line-height: 1.6;
   overflow-x: clip;
 }
@@ -95,7 +95,7 @@
   align-items: center;
   justify-content: center;
   gap: 1.75rem;
-  font-size: 0.9375rem;
+  font-size: var(--texto-corpo);
 }
 .nav a {
   white-space: nowrap;
@@ -117,7 +117,7 @@
   min-height: 44px;
   display: flex;
   align-items: center;
-  font-size: 0.875rem;
+  font-size: var(--texto-apoio);
   line-height: 1.4;
 }
 .primaryButton {
@@ -132,7 +132,7 @@
   background: linear-gradient(135deg, #f7e9b5, #f0d078);
   box-shadow: inset 0 1px 0 #fff8dc99;
   color: #15151a !important;
-  font-size: calc(0.875rem * var(--celestial-button-label-scale, 1));
+  font-size: calc(var(--texto-apoio) * var(--celestial-button-label-scale, 1));
   font-weight: 600;
   line-height: 1.35;
   text-align: center;
@@ -162,7 +162,7 @@
   padding: 0.5rem 1rem;
   min-height: 44px;
   white-space: nowrap;
-  font-size: 0.8125rem;
+  font-size: var(--texto-apoio);
 }
 .menuToggle {
   display: none;
@@ -192,7 +192,7 @@
   white-space: nowrap;
   align-items: center;
   gap: 1.8rem;
-  font-size: 0.75rem;
+  font-size: var(--texto-legenda);
   text-transform: uppercase;
   letter-spacing: 0.28em;
   color: var(--celestial-gold);
@@ -218,7 +218,7 @@
 .heroDescription {
   margin-top: 1.5rem !important;
   max-width: 33rem;
-  font-size: calc(clamp(1rem, 1.7vw, 1.5rem) * var(--celestial-body-scale, 1));
+  font-size: calc(var(--texto-cartao) * var(--celestial-body-scale, 1));
   color: var(--celestial-text);
   line-height: 1.5;
 }
@@ -245,7 +245,7 @@
 }
 .heroActions .textLink {
   color: var(--celestial-text) !important;
-  font-size: 1.1rem;
+  font-size: var(--texto-corpo);
 }
 .heroVisual {
   position: relative;
@@ -276,7 +276,7 @@
   border-radius: 16px;
   background: #242431eb;
   font-family: var(--font-varela), var(--font-varela-estendida), sans-serif;
-  font-size: clamp(0.9375rem, 1.15vw, 1.125rem);
+  font-size: var(--texto-corpo);
   line-height: 1.3;
 }
 .heroCaption svg {
@@ -323,13 +323,11 @@
   padding-right: 1.8rem;
 }
 .highlight h2 {
-  font-size: calc(
-    clamp(1.5rem, 2.3vw, 2.5rem) * var(--celestial-card-scale, 1)
-  );
+  font-size: calc(var(--texto-secao) * var(--celestial-card-scale, 1));
   margin-bottom: 0.8rem;
 }
 .highlight p {
-  font-size: calc(0.9375rem * var(--celestial-card-body-scale, 1));
+  font-size: calc(var(--texto-corpo) * var(--celestial-card-body-scale, 1));
   line-height: 1.5;
   color: var(--celestial-muted);
 }
@@ -349,19 +347,15 @@
   margin-bottom: 2rem;
 }
 .sectionIntro h2 {
-  font-size: calc(
-    clamp(2.25rem, 3.8vw, 3.75rem) * var(--celestial-section-scale, 1)
-  );
+  font-size: calc(var(--texto-pagina) * var(--celestial-section-scale, 1));
   letter-spacing: -0.02em;
 }
 :global(#mapas) .sectionIntro h2 {
-  font-size: calc(
-    clamp(2.5rem, 4.2vw, 4.125rem) * var(--celestial-section-scale, 1)
-  );
+  font-size: calc(var(--texto-pagina) * var(--celestial-section-scale, 1));
 }
 .sectionIntro > p:last-child {
   margin-top: 0.9rem;
-  font-size: calc(1.0625rem * var(--celestial-section-body-scale, 1));
+  font-size: calc(var(--texto-corpo) * var(--celestial-section-body-scale, 1));
   line-height: 1.7;
   color: var(--celestial-muted);
 }
@@ -400,16 +394,16 @@
   padding: 0 1.75rem 1.25rem;
 }
 .mapCopy h3 {
-  font-size: calc(2rem * var(--celestial-card-scale, 1));
+  font-size: calc(var(--texto-secao) * var(--celestial-card-scale, 1));
   color: var(--celestial-gold);
   margin-bottom: 0.75rem;
 }
 .mapCopy p {
-  font-size: calc(1rem * var(--celestial-card-body-scale, 1));
+  font-size: calc(var(--texto-corpo) * var(--celestial-card-body-scale, 1));
   color: var(--celestial-muted);
 }
 .note {
-  font-size: 0.8125rem;
+  font-size: var(--texto-apoio);
   color: var(--celestial-muted);
   line-height: 1.7;
   margin-top: 1.25rem !important;
@@ -444,10 +438,10 @@
   margin-bottom: 0.6rem;
 }
 .planTitle h3 {
-  font-size: calc(2.75rem * var(--celestial-card-scale, 1));
+  font-size: calc(var(--texto-secao) * var(--celestial-card-scale, 1));
 }
 .planTitle > span {
-  font-size: 0.75rem;
+  font-size: var(--texto-legenda);
   color: var(--celestial-gold);
   border: 1px solid var(--celestial-border);
   border-radius: 100px;
@@ -458,23 +452,23 @@
 }
 .planDescription {
   margin-top: 0.75rem !important;
-  font-size: 0.875rem;
+  font-size: var(--texto-apoio);
 }
 .planCopy .price {
   margin-top: 1.5rem;
-  font-size: 2.3rem;
+  font-size: var(--texto-secao);
   line-height: 1.15;
   color: var(--celestial-text);
   font-family: var(--font-celestial-editorial), Georgia, serif;
   font-weight: 600;
 }
 .price span {
-  font-size: 1rem;
+  font-size: var(--texto-corpo);
   font-family: var(--font-imprima), sans-serif;
   font-weight: 400;
 }
 .annual {
-  font-size: 0.8125rem;
+  font-size: var(--texto-apoio);
   margin-top: 0.5rem !important;
 }
 .benefits {
@@ -486,7 +480,7 @@
 .benefits li {
   display: flex;
   gap: 0.75rem;
-  font-size: 0.875rem;
+  font-size: var(--texto-apoio);
   line-height: 1.5;
   margin-bottom: 0.5rem;
 }
@@ -545,7 +539,7 @@
   display: flex;
   gap: 1rem;
   color: var(--celestial-muted);
-  font-size: 0.9375rem;
+  font-size: var(--texto-corpo);
 }
 .aiDescription svg {
   color: var(--celestial-gold);
@@ -619,7 +613,7 @@
 }
 .finalCta h2 {
   max-width: 850px;
-  font-size: clamp(2.25rem, 3.3vw, 3.3rem);
+  font-size: var(--texto-pagina);
 }
 .finalCta .primaryButton {
   flex-shrink: 0;
@@ -635,7 +629,7 @@
   align-items: center;
   gap: 1.5rem;
   font-family: var(--font-imprima), sans-serif;
-  font-size: 1.5rem;
+  font-size: var(--texto-cartao);
   white-space: nowrap;
 }
 .footerSignature span {
@@ -647,7 +641,7 @@
   display: flex;
   align-items: center;
   gap: 1.5rem;
-  font-size: 0.875rem;
+  font-size: var(--texto-apoio);
 }
 .footer nav a {
   min-height: 44px;
@@ -657,7 +651,7 @@
 .footer > p {
   grid-column: 1 / -1;
   color: var(--celestial-muted);
-  font-size: 0.75rem;
+  font-size: var(--texto-legenda);
   text-align: center;
 }
 .anchor {
@@ -684,7 +678,7 @@
   }
   .nav {
     gap: 1.75vw;
-    font-size: clamp(0.875rem, 1.05vw, 1.25rem);
+    font-size: var(--texto-corpo);
   }
   .hero {
     min-height: clamp(320px, 59svh, 900px);
@@ -705,9 +699,7 @@
     );
   }
   .heroDescription {
-    font-size: calc(
-      clamp(1rem, min(1.65vw, 2.9svh), 1.75rem) * var(--celestial-body-scale, 1)
-    );
+    font-size: calc(var(--texto-cartao) * var(--celestial-body-scale, 1));
     max-width: 35rem;
   }
   .heroActions {
@@ -715,7 +707,7 @@
   }
   .heroCaption {
     max-width: clamp(220px, 18vw, 350px);
-    font-size: clamp(1rem, 1.15vw, 1.25rem);
+    font-size: var(--texto-corpo);
   }
   .highlights {
     padding-block: 1.2svh 4svh;
@@ -727,9 +719,7 @@
     height: clamp(132px, 22svh, 300px);
   }
   .highlight h2 {
-    font-size: calc(
-      clamp(1.6rem, min(2.4vw, 4svh), 3.25rem) * var(--celestial-card-scale, 1)
-    );
+    font-size: calc(var(--texto-secao) * var(--celestial-card-scale, 1));
   }
 }
 @media (max-width: 1250px) {
@@ -742,7 +732,7 @@
   }
   .nav {
     gap: 1rem;
-    font-size: 0.875rem;
+    font-size: var(--texto-apoio);
   }
   .headerActions {
     gap: 1rem;
@@ -757,7 +747,7 @@
     padding-left: 0.75rem;
   }
   .highlight p {
-    font-size: 0.8125rem;
+    font-size: var(--texto-apoio);
   }
 }
 @media (max-width: 1050px) {
@@ -779,7 +769,7 @@
   .heroCaption {
     right: 0;
     max-width: 220px;
-    font-size: 1rem;
+    font-size: var(--texto-corpo);
     padding: 0.8rem;
   }
   .heroCaption svg {
@@ -855,7 +845,9 @@
     min-height: 44px;
     padding: 0.5rem 1rem;
     gap: 0.5rem;
-    font-size: calc(0.875rem * var(--celestial-button-label-scale, 1));
+    font-size: calc(
+      var(--texto-apoio) * var(--celestial-button-label-scale, 1)
+    );
   }
   .primaryButton svg {
     width: 18px;
@@ -890,7 +882,7 @@
     );
   }
   .eyebrow {
-    font-size: 0.6875rem;
+    font-size: var(--texto-legenda);
     letter-spacing: 0.2em;
   }
   .heroDescription {
@@ -903,7 +895,7 @@
     padding-inline: 1.125rem;
   }
   .heroActions .textLink {
-    font-size: 1rem;
+    font-size: var(--texto-corpo);
   }
   .heroVisual {
     min-height: calc(310px * var(--celestial-hero-card-scale, 1));
@@ -917,7 +909,7 @@
   }
   .heroCaption {
     max-width: 190px;
-    font-size: 0.9375rem;
+    font-size: var(--texto-corpo);
     top: 45%;
   }
   .heroCaption svg {
@@ -938,14 +930,14 @@
     height: 150px;
   }
   .highlight h2 {
-    font-size: calc(1.9rem * var(--celestial-card-scale, 1));
+    font-size: calc(var(--texto-secao) * var(--celestial-card-scale, 1));
     margin-bottom: 0.5rem;
   }
   .highlight:nth-child(n + 2) h2 {
-    font-size: calc(1.65rem * var(--celestial-card-scale, 1));
+    font-size: calc(var(--texto-secao) * var(--celestial-card-scale, 1));
   }
   .highlight p {
-    font-size: calc(0.875rem * var(--celestial-card-body-scale, 1));
+    font-size: calc(var(--texto-apoio) * var(--celestial-card-body-scale, 1));
   }
   .section {
     padding-block: 2.5rem;
@@ -1023,7 +1015,7 @@
   min-height: 52px;
   padding: 0.75rem clamp(1rem, 2vw, 1.75rem);
   gap: 0.75rem;
-  font-size: clamp(1.125rem, 1.4vw, 1.25rem);
+  font-size: var(--texto-cartao);
   border: 2px solid #fff0b5;
   background: linear-gradient(115deg, #fff0ae, #f2cf65);
   box-shadow:
@@ -1041,7 +1033,7 @@
 
 .page .heroCaption {
   max-width: min(270px, 90%);
-  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  font-size: var(--texto-cartao);
   line-height: 1.4;
   border-color: var(--celestial-gold);
   background: #242431f5;

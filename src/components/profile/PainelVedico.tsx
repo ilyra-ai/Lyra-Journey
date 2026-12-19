@@ -626,7 +626,7 @@ function CartaDoSul({
         <span className="text-sm font-medium text-foreground">
           {varga.nome}
         </span>
-        <span className="text-[0.7rem] leading-4 text-muted-foreground">
+        <span className="text-xs leading-4 text-muted-foreground">
           {varga.tema}
         </span>
       </div>
@@ -643,7 +643,7 @@ function CartaDoSul({
             )}
           >
             <span className="flex items-start justify-between gap-1">
-              <span className="text-[0.65rem] uppercase tracking-wide text-muted-foreground">
+              <span className="text-xs uppercase tracking-wide text-muted-foreground">
                 {SIGLA_DO_SIGNO[signo]}
               </span>
               <SeloDoSigno
@@ -843,7 +843,7 @@ function Karakas({ painel }: { painel: PainelVedicoJson }) {
           >
             <span className="relative shrink-0">
               <ArteDoPlaneta graha={k.graha} />
-              <span className="absolute -bottom-1 -right-1 rounded-md bg-cosmic px-1 text-[0.65rem] font-bold leading-4 text-white">
+              <span className="absolute -bottom-1 -right-1 rounded-md bg-cosmic px-1 text-xs font-bold leading-4 text-white">
                 {k.sigla}
               </span>
             </span>

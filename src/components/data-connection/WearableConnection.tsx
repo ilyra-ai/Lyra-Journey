@@ -20,7 +20,7 @@ import {
   Zap,
 } from 'lucide-react';
 import type { AppPageConfig } from '@/lib/site-page-config/schema';
-import { scaleRem } from '@/lib/site-page-config/runtime';
+import { escalaTexto } from '@/lib/site-page-config/runtime';
 import { useBluetoothVitals } from '@/hooks/use-bluetooth-vitals';
 
 // Capacidades do navegador não mudam durante a sessão: não há o que assinar.
@@ -196,14 +196,14 @@ export function WearableConnection({
         <CardTitle
           className="text-2xl tracking-[-0.02em]"
           style={{
-            fontSize: scaleRem(1.5, typography.pageTitle),
+            fontSize: escalaTexto('cartao', typography.pageTitle),
           }}
         >
           {config.cardTitle}
         </CardTitle>
         <CardDescription
           style={{
-            fontSize: scaleRem(0.95, typography.pageBody),
+            fontSize: escalaTexto('corpo', typography.pageBody),
           }}
         >
           {config.cardDescription}

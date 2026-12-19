@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { MarcaLyra } from '@/components/marca/MarcaLyra';
 import { cn } from '@/lib/utils';
-import { scalePx, scaleRem } from '@/lib/site-page-config/runtime';
+import { scalePx, escalaTexto } from '@/lib/site-page-config/runtime';
 import { destinoLateralAtivo } from './sidebar-structure';
 
 type SidebarLinkProps = {
@@ -46,7 +46,7 @@ export function SidebarLink({
           : 'text-foreground/80 hover:bg-muted hover:text-foreground',
         className
       )}
-      style={{ fontSize: scaleRem(0.875, labelScale) }}
+      style={{ fontSize: escalaTexto('apoio', labelScale) }}
     >
       {href === '/chat' ? (
         <MarcaLyra tamanho={scalePx(22, iconScale)} />

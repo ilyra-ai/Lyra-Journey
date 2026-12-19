@@ -142,7 +142,7 @@ function ListaDasAreas({
         const unica = area.destinos.length === 1 ? area.destinos[0] : null;
         const Icone = area.icone;
         const classeDaArea = cn(
-          'flex min-h-11 w-full items-center gap-2.5 rounded-2xl px-3 py-2 text-left text-[0.92rem] leading-snug transition-colors',
+          'flex min-h-11 w-full items-center gap-2.5 rounded-2xl px-3 py-2 text-left text-sm leading-snug transition-colors',
           'hover:bg-foreground/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           atual && 'bg-primary/12 font-medium text-foreground'
         );

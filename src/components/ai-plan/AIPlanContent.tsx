@@ -40,7 +40,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePublicSitePageConfig } from '@/hooks/use-public-site-page-config';
 import { useRotaLiberada } from '@/hooks/use-rota-liberada';
-import { scaleRem } from '@/lib/site-page-config/runtime';
+import { escalaTexto } from '@/lib/site-page-config/runtime';
 import { cn } from '@/lib/utils';
 
 interface PlanItemData {
@@ -527,7 +527,10 @@ export function AIPlanContent() {
                   <CardTitle
                     className="text-2xl tracking-[-0.02em] md:text-3xl"
                     style={{
-                      fontSize: scaleRem(2, appConfig.typography.pageTitle),
+                      fontSize: escalaTexto(
+                        'pagina',
+                        appConfig.typography.pageTitle
+                      ),
                     }}
                   >
                     {plan
@@ -537,7 +540,10 @@ export function AIPlanContent() {
                   <CardDescription
                     className="max-w-3xl text-base leading-relaxed text-foreground/80"
                     style={{
-                      fontSize: scaleRem(1, appConfig.typography.pageBody),
+                      fontSize: escalaTexto(
+                        'corpo',
+                        appConfig.typography.pageBody
+                      ),
                     }}
                   >
                     {plan ? plan.summary : planConfig.heroEmptyDescription}

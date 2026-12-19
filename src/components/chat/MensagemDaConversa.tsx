@@ -84,7 +84,7 @@ export function MensagemDaConversa({
       data-densidade={densidade}
       className={cn(
         'flex min-w-0 flex-col',
-        densidade === 'compacto' && 'text-[0.9375rem]'
+        densidade === 'compacto' && 'text-base'
       )}
     >
       <ChatBubble

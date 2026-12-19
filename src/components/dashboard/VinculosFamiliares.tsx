@@ -734,7 +734,7 @@ export function VinculosFamiliares({
               <OrnamentoDoPopup className={estilo.ornamento} />
               <div className="min-w-0 space-y-2.5">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <DialogTitle className="text-[1.9rem] leading-tight sm:text-4xl">
+                  <DialogTitle className="text-3xl leading-tight sm:text-4xl">
                     Vínculos familiares no seu mapa
                   </DialogTitle>
                   <DialogSelo>
@@ -808,7 +808,7 @@ export function VinculosFamiliares({
                             <span className="block font-display text-xl font-semibold leading-tight text-foreground">
                               {vinculo.nome}
                             </span>
-                            <span className="block text-[0.7rem] font-medium uppercase tracking-[0.08em] text-muted-foreground">
+                            <span className="block text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
                               {JEITO_DO_VINCULO[vinculo.id].palavra}
                             </span>
                             <SeloDoTom tom={vinculo.tom} />

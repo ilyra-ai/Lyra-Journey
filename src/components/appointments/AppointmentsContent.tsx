@@ -49,7 +49,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/context/AuthContext';
 import { usePublicSitePageConfig } from '@/hooks/use-public-site-page-config';
-import { scaleRem } from '@/lib/site-page-config/runtime';
+import { escalaTexto } from '@/lib/site-page-config/runtime';
 
 interface Professional {
   id: string;
@@ -324,19 +324,19 @@ export function AppointmentsContent() {
 
   const appointmentsConfig = appConfig.appointments;
   const titleStyle = {
-    fontSize: scaleRem(1.875, appConfig.typography.pageTitle),
+    fontSize: escalaTexto('pagina', appConfig.typography.pageTitle),
   };
   const bodyStyle = {
-    fontSize: scaleRem(0.95, appConfig.typography.pageBody),
+    fontSize: escalaTexto('corpo', appConfig.typography.pageBody),
   };
   const cardTitleStyle = {
-    fontSize: scaleRem(1.5, appConfig.typography.cardTitle),
+    fontSize: escalaTexto('cartao', appConfig.typography.cardTitle),
   };
   const cardBodyStyle = {
-    fontSize: scaleRem(0.95, appConfig.typography.cardBody),
+    fontSize: escalaTexto('corpo', appConfig.typography.cardBody),
   };
   const buttonStyle = {
-    fontSize: scaleRem(0.875, appConfig.typography.buttonLabel),
+    fontSize: escalaTexto('apoio', appConfig.typography.buttonLabel),
   };
 
   return (

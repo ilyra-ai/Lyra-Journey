@@ -91,9 +91,26 @@ Marca **iLyra** (tarefa 173), aprovada pelo titular em 24/11/2026. A companheira
 - Títulos em Space Grotesk semibold (`font-display`), texto em Inter.
   Rótulos pequenos em `text-sm font-medium text-muted-foreground`, sem caixa
   alta. Métricas em `font-display` (não `font-mono`).
-- Escala de texto do tema além da do Tailwind: `text-micro` (11 px),
-  `text-caption` (13 px) e `text-body` (15 px). O `cn()` conhece essas escalas
-  (`src/lib/utils.ts`) para não apagar a cor do texto ao juntar classes.
+- Escala única de texto (tarefa 249), em `globals.css`, com seis tamanhos:
+
+  | Variável          | Tamanho    | Uso                        | Classes do Tailwind              |
+  | ----------------- | ---------- | -------------------------- | -------------------------------- |
+  | `--texto-legenda` | 12 px      | etiquetas, datas, gráficos | `text-xs`, `text-micro`          |
+  | `--texto-apoio`   | 14 px      | apoio, botões, menus       | `text-sm`, `text-caption`        |
+  | `--texto-corpo`   | 16 px      | leitura                    | `text-base`, `text-body`         |
+  | `--texto-cartao`  | 20 px      | título de cartão, números  | `text-lg`, `text-xl`, `text-2xl` |
+  | `--texto-secao`   | 28 a 32 px | título de seção e pop-up   | `text-3xl`                       |
+  | `--texto-pagina`  | 36 a 48 px | título da página           | `text-4xl`, `text-5xl`           |
+
+  Nada abaixo de 12 px e nenhum valor solto: `src/app/tipografia.test.ts`
+  barra `text-[13px]` e `font-size: 0.82rem`. Exceções: a frase de abertura
+  da página pública e a tela de abertura do app. No construtor, use
+  `escalaTexto('cartao', ajuste)`, que multiplica o tamanho da escala.
+
+- Na moldura celeste, `h1` e `h2` recebem página e seção por padrão: a Clicker
+  Script tem minúsculas de 0,30 em, contra 0,50 da Imprima, e some em tamanho
+  de texto. Imprima e Varela usam `size-adjust` (104% e 102%) para ficar com
+  minúsculas de 0,52 em, iguais às da fonte de reserva.
 - Movimento: `--duracao-rapida` (150 ms), `--duracao-media` (220 ms),
   `--duracao-lenta` (320 ms) e as curvas `ease-saida` e `ease-entrada`; tudo
   desligado com `prefers-reduced-motion`.

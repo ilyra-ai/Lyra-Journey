@@ -189,13 +189,13 @@
   display: block;
   font-family: var(--font-varela), sans-serif;
   font-weight: 400;
-  font-size: 0.98rem;
+  font-size: var(--texto-corpo);
   color: hsl(var(--foreground));
 }
 .mapaItem small {
   display: block;
   margin-top: 2px;
-  font-size: 0.82rem;
+  font-size: var(--texto-apoio);
   color: hsl(var(--muted-foreground));
 }
 /* "Parentesco" (tarefa 275): duas colunas, com "Todos" na linha de cima. */

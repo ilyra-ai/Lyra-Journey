@@ -39,7 +39,7 @@ import { useAccountSubscription } from '@/hooks/use-account-subscription';
 import { usePublicSitePageConfig } from '@/hooks/use-public-site-page-config';
 import { useHealthOrchestrator } from '@/context/HealthOrchestratorContext';
 import { isPlanFeatureEnabled } from '@/lib/plans/access';
-import { scaleRem } from '@/lib/site-page-config/runtime';
+import { escalaTexto } from '@/lib/site-page-config/runtime';
 import { cn } from '@/lib/utils';
 import { PlanUpgradeNotice } from '@/components/subscription/PlanUpgradeNotice';
 import { MetricGrid } from './MetricGrid';
@@ -770,8 +770,8 @@ export function Dashboard() {
                         <CardTitle
                           className="md:text-3xl"
                           style={{
-                            fontSize: scaleRem(
-                              1.5,
+                            fontSize: escalaTexto(
+                              'cartao',
                               appConfig.typography.pageTitle
                             ),
                           }}
@@ -781,8 +781,8 @@ export function Dashboard() {
                         <CardDescription
                           className="max-w-2xl"
                           style={{
-                            fontSize: scaleRem(
-                              0.95,
+                            fontSize: escalaTexto(
+                              'corpo',
                               appConfig.typography.pageBody
                             ),
                           }}

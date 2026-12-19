@@ -35,13 +35,13 @@
 }
 .modo {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: var(--texto-apoio);
   color: hsl(var(--primary));
 }
 .faixa h1,
 .faixa h2 {
   margin: 4px 0 6px;
-  font-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.5rem);
+  font-size: var(--texto-pagina);
   line-height: 1.2;
 }
 .faixa p:last-child {
@@ -65,7 +65,7 @@
 .cartao > h2,
 .subtitulo {
   margin: 0 0 14px;
-  font-size: 1.6rem;
+  font-size: var(--texto-secao);
   line-height: 1.25;
 }
 .amostras {
@@ -104,12 +104,12 @@
   display: block;
   font-family: var(--font-varela), sans-serif;
   font-weight: 400;
-  font-size: 1.02rem;
+  font-size: var(--texto-corpo);
 }
 .amostra small {
   display: block;
   margin-top: 4px;
-  font-size: 0.9rem;
+  font-size: var(--texto-apoio);
   line-height: 1.45;
   color: hsl(var(--muted-foreground));
 }

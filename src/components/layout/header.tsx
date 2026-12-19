@@ -22,7 +22,7 @@ import { useAuth } from '@/context/AuthContext';
 import { MarcaLyra } from '@/components/marca/MarcaLyra';
 import { useAccountSubscription } from '@/hooks/use-account-subscription';
 import { usePublicSitePageConfig } from '@/hooks/use-public-site-page-config';
-import { scaleRem } from '@/lib/site-page-config/runtime';
+import { escalaTexto } from '@/lib/site-page-config/runtime';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -238,7 +238,9 @@ export function Header() {
           <nav
             aria-label="Navegação principal"
             className={styles.primary}
-            style={{ fontSize: scaleRem(0.9, appConfig.typography.navLabel) }}
+            style={{
+              fontSize: escalaTexto('apoio', appConfig.typography.navLabel),
+            }}
           >
             {principais.map((item, indice) => (
               <React.Fragment key={item.href}>

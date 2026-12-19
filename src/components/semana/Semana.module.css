@@ -13,7 +13,7 @@
   gap: 10px;
   margin: 0;
   font-family: var(--font-celestial-editorial), cursive;
-  font-size: 1.6rem;
+  font-size: var(--texto-secao);
   font-weight: 400;
   /* Mesmo reforço dos títulos h2 do app: o negrito sintetizado borra. */
   -webkit-text-stroke: 0.028em currentColor;
@@ -39,7 +39,7 @@
   min-height: 40px;
   padding: 6px 18px;
   border-radius: 999px;
-  font-size: 0.92rem;
+  font-size: var(--texto-apoio);
   color: hsl(var(--foreground));
 }
 .abas button[data-state='active'] {
@@ -49,7 +49,7 @@
 }
 .resumo {
   margin: 16px 0 0;
-  font-size: 1rem;
+  font-size: var(--texto-corpo);
   line-height: 1.6;
   color: hsl(var(--muted-foreground));
 }
@@ -64,7 +64,7 @@
   border: 1px solid hsl(var(--primary) / 0.45);
   border-radius: 16px;
   background: hsl(var(--primary) / 0.1);
-  font-size: 1.05rem;
+  font-size: var(--texto-corpo);
   line-height: 1.5;
 }
 .convite svg {
@@ -123,10 +123,10 @@
 }
 .dia strong {
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: var(--texto-corpo);
 }
 .dia small {
-  font-size: 0.82rem;
+  font-size: var(--texto-apoio);
   color: hsl(var(--muted-foreground));
 }
 .artePequena {
@@ -136,14 +136,14 @@
   object-fit: contain;
 }
 .tema {
-  font-size: 0.88rem;
+  font-size: var(--texto-apoio);
   line-height: 1.25;
 }
 .tom {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.82rem;
+  font-size: var(--texto-apoio);
 }
 .tom::before {
   content: '';
@@ -181,7 +181,7 @@
 .leitura h4 {
   margin: 4px 0 8px;
   font-family: var(--font-celestial-editorial), cursive;
-  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.9rem);
+  font-size: var(--texto-secao);
   font-weight: 400;
   /* Mesmo reforço dos títulos h2 do app: o negrito sintetizado borra. */
   -webkit-text-stroke: 0.028em currentColor;
@@ -194,7 +194,7 @@
   align-items: center;
   gap: 4px 14px;
   margin: 0;
-  font-size: 0.92rem;
+  font-size: var(--texto-apoio);
   color: hsl(var(--primary));
 }
 .quando .tom {
@@ -212,12 +212,12 @@
   margin: 16px 0 0;
 }
 .fatos dt {
-  font-size: 0.82rem;
+  font-size: var(--texto-apoio);
   color: hsl(var(--muted-foreground));
 }
 .fatos dd {
   margin: 2px 0 0;
-  font-size: 0.95rem;
+  font-size: var(--texto-corpo);
   line-height: 1.4;
 }
 .passos {

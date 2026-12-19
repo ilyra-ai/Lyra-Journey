@@ -53,7 +53,7 @@ import { useConversaLyra } from '@/hooks/use-conversa-lyra';
 import { usePublicSitePageConfig } from '@/hooks/use-public-site-page-config';
 import { usePrivacyMode } from '@/hooks/use-privacy-mode';
 import { useLocalStorageValue } from '@/hooks/use-local-storage-value';
-import { scaleRem } from '@/lib/site-page-config/runtime';
+import { escalaTexto } from '@/lib/site-page-config/runtime';
 import { MensagemDaConversa } from './MensagemDaConversa';
 import type { ParteDoChat } from '@/lib/chat/partes';
 import { sugestoesDoDia } from '@/lib/chat/sugestoes-do-dia';
@@ -555,7 +555,7 @@ export function ChatAssistantContent({
         {/* h2: o h1 da página é o título do cabeçalho do app. */}
         <h2
           id="titulo-do-chat"
-          className="truncate text-center font-display text-[1.9rem] leading-tight text-foreground lg:text-left"
+          className="truncate text-center font-display text-3xl leading-tight text-foreground lg:text-left"
         >
           {chatConfig.assistantTitle}
         </h2>
@@ -683,9 +683,9 @@ export function ChatAssistantContent({
           // ficam logo acima do campo.
           <div className="flex min-h-full flex-col items-center justify-center gap-3 px-2 text-center">
             <h3
-              className="max-w-xl font-[family-name:var(--font-celestial-editorial)] text-[2.4rem] font-normal leading-tight text-foreground sm:text-[2.9rem]"
+              className="max-w-xl font-[family-name:var(--font-celestial-editorial)] text-4xl font-normal leading-tight text-foreground sm:text-4xl"
               style={{
-                fontSize: scaleRem(2.9, appConfig.typography.pageTitle),
+                fontSize: escalaTexto('pagina', appConfig.typography.pageTitle),
               }}
             >
               {chatConfig.pageTitle}

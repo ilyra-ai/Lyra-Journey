@@ -47,7 +47,7 @@
 .abertura h2 {
   margin: 0;
   outline: none;
-  font-size: clamp(2rem, 1.6rem + 1.6vw, 2.8rem);
+  font-size: var(--texto-pagina);
   line-height: 1.15;
 }
 .abertura > p:last-child {
@@ -101,7 +101,7 @@
 }
 .espera h2 {
   margin: 0 0 8px;
-  font-size: 1.9rem;
+  font-size: var(--texto-secao);
 }
 
 @media (max-width: 899px) {

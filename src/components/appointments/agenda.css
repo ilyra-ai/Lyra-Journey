@@ -20,7 +20,7 @@
 
 .rbc-toolbar .rbc-toolbar-label {
   font-family: var(--font-space-grotesk), system-ui, sans-serif;
-  font-size: 1.05rem;
+  font-size: var(--texto-corpo);
   font-weight: 600;
 }
 
@@ -49,7 +49,7 @@
   border-bottom: 1px solid hsl(var(--border));
   padding: 0.75rem 0.5rem;
   color: hsl(var(--muted-foreground));
-  font-size: 0.75rem;
+  font-size: var(--texto-legenda);
   font-weight: 500;
 }
 

@@ -9,6 +9,8 @@ const titulo = localFont({
 
 const texto = localFont({
   src: '../../assets/fonts/imprima/Imprima-Regular.ttf',
+  // Iguala a altura das minúsculas (0,52) à da fonte de reserva (tarefa 249).
+  declarations: [{ prop: 'size-adjust', value: '104%' }],
   variable: '--font-imprima',
   weight: '400',
   display: 'swap',
@@ -16,6 +18,8 @@ const texto = localFont({
 
 const enfase = localFont({
   src: '../../assets/fonts/varela/varela-latin-400-normal.ttf',
+  // Iguala a altura das minúsculas (0,52) à da fonte de reserva (tarefa 249).
+  declarations: [{ prop: 'size-adjust', value: '102%' }],
   variable: '--font-varela',
   weight: '400',
   display: 'swap',
@@ -23,6 +27,8 @@ const enfase = localFont({
 
 const enfaseEstendida = localFont({
   src: '../../assets/fonts/varela/varela-latin-ext-400-normal.ttf',
+  // Iguala a altura das minúsculas (0,52) à da fonte de reserva (tarefa 249).
+  declarations: [{ prop: 'size-adjust', value: '102%' }],
   variable: '--font-varela-estendida',
   weight: '400',
   display: 'swap',

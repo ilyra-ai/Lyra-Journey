@@ -15,7 +15,7 @@
   background: rgb(24 25 31 / 0.72);
   color: #f1df94;
   font-family: var(--font-varela), sans-serif;
-  font-size: 0.875rem;
+  font-size: var(--texto-apoio);
   letter-spacing: 0.01em;
   text-decoration: none;
   box-shadow: 0 8px 22px -10px rgb(0 0 0 / 0.55);

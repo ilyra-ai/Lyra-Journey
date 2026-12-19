@@ -138,7 +138,7 @@ export function ChatBubble({
         <p className="sr-only">Você disse:</p>
         {/* Balão suave, sem borda, raio de 24 px (tarefa 237). */}
         <div className="min-w-0 max-w-full rounded-[24px] bg-foreground/[0.06] px-5 py-3 text-foreground">
-          <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-[0.96875rem] leading-relaxed">
+          <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-base leading-relaxed">
             {message}
           </p>
         </div>

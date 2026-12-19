@@ -460,7 +460,7 @@ export function RelogioDoDia({
               y={p.y}
               textAnchor="middle"
               dominantBaseline="middle"
-              className="fill-muted-foreground text-[9px]"
+              className="fill-muted-foreground text-xs"
             >
               {['0h', '6h', '12h', '18h'][i]}
             </text>

@@ -19,7 +19,7 @@ import { ThemeToggleButton } from '@/components/theme/ThemeControls';
 import { buttonVariants } from '@/components/ui/button';
 import { usePublicSitePageConfig } from '@/hooks/use-public-site-page-config';
 import { ROTA_DO_CONVIDADO } from '@/lib/auth/destino-de-acesso';
-import { scaleRem } from '@/lib/site-page-config/runtime';
+import { escalaTexto } from '@/lib/site-page-config/runtime';
 import { cn } from '@/lib/utils';
 
 import { DESTINO_DOS_PLANOS } from './destinos';
@@ -53,7 +53,7 @@ export function CabecalhoDoConvidado() {
         <nav
           aria-label="Navegação principal"
           className={navegacao.primary}
-          style={{ fontSize: scaleRem(0.9, config.typography.navLabel) }}
+          style={{ fontSize: escalaTexto('apoio', config.typography.navLabel) }}
         >
           {principais.map((item) => (
             <Fragment key={item.href}>

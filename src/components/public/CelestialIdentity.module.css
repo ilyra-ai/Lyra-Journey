@@ -33,6 +33,19 @@
   box-sizing: border-box;
 }
 
+/* Tamanho dos títulos manuscritos (tarefa 249): a Clicker Script tem letras
+   minúsculas 40% mais baixas que a fonte do texto, então nunca usa tamanho de
+   texto corrido. O `:where` deixa um módulo CSS decidir diferente. */
+:where(.theme) h1 {
+  font-size: var(--texto-pagina);
+  line-height: 1.15;
+}
+
+:where(.theme) h2 {
+  font-size: var(--texto-secao);
+  line-height: 1.25;
+}
+
 .theme h1,
 .theme h2 {
   font-family: var(--font-celestial-editorial), Georgia, serif;
@@ -52,7 +65,7 @@
    texto do CardTitle (18 px) ela parecia texto miúdo. Aqui ele ganha
    proporção de título. Os h3 seguem na fonte do texto. */
 .theme h2[data-slot='card-title'] {
-  font-size: 1.625rem;
+  font-size: var(--texto-secao);
   line-height: 1.25;
 }
 

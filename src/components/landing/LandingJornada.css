@@ -20,7 +20,7 @@
   color: var(--j-escuro);
   background: var(--j-fundo);
   font-family: var(--font-source-sans), 'Source Sans 3', sans-serif;
-  font-size: 17px;
+  font-size: var(--texto-corpo);
   line-height: 1.6;
   min-height: 100vh;
   overflow: clip;
@@ -115,7 +115,7 @@
   min-width: 0;
 }
 .lyra-jornada .jornada-marca span:last-child {
-  font-size: clamp(22px, 2.2cqi, 30px);
+  font-size: var(--texto-secao);
   white-space: nowrap;
   letter-spacing: -0.05em;
 }
@@ -130,7 +130,7 @@
   padding: 10px 1px;
   white-space: nowrap;
   color: #254b50;
-  font-size: 15px;
+  font-size: var(--texto-corpo);
   font-weight: 600;
   transition: color 0.18s ease;
 }
@@ -145,7 +145,7 @@
   flex: none;
 }
 .lyra-jornada .jornada-entrar {
-  font-size: 15px;
+  font-size: var(--texto-corpo);
   font-weight: 600;
 }
 .lyra-jornada .jornada-abrir-menu {
@@ -170,7 +170,9 @@
   gap: 10px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-size: calc(16px * var(--j-botao, 1) * var(--j-botao-texto, 1));
+  font-size: calc(
+    var(--texto-corpo) * var(--j-botao, 1) * var(--j-botao-texto, 1)
+  );
   font-weight: 700;
   line-height: 1.3;
   transition:
@@ -208,7 +210,7 @@
   min-height: 45px;
   padding: 10px 0;
   align-items: center;
-  font-size: 16px;
+  font-size: var(--texto-corpo);
   font-weight: 700;
   color: var(--j-turquesa-profundo);
   border-bottom: 1px solid var(--j-coral);
@@ -270,7 +272,7 @@
   align-items: center;
   gap: 8px;
   color: var(--j-coral-texto);
-  font-size: 14px;
+  font-size: var(--texto-apoio);
   font-weight: 700;
   letter-spacing: 0.12em;
   line-height: 1.6;
@@ -293,7 +295,7 @@
 .lyra-jornada .jornada-hero-descricao {
   max-width: 470px;
   margin-block: 24px 26px;
-  font-size: clamp(17px, calc(18px * var(--j-corpo, 1)), 20px);
+  font-size: calc(var(--texto-cartao) * var(--j-corpo, 1));
   line-height: 1.6;
   color: var(--j-secundario);
   text-wrap: pretty;
@@ -303,7 +305,7 @@
   display: flex;
   align-items: center;
   gap: 13px;
-  font-size: 13px;
+  font-size: var(--texto-apoio);
   text-transform: uppercase;
   letter-spacing: 0.15em;
   font-weight: 700;
@@ -419,12 +421,12 @@
   stroke-width: 1.35;
 }
 .lyra-jornada .jornada-pilar h2 {
-  font-size: 22px;
+  font-size: var(--texto-cartao);
   letter-spacing: -0.035em;
   margin-block: 14px 5px;
 }
 .lyra-jornada .jornada-pilar p {
-  font-size: 15px;
+  font-size: var(--texto-corpo);
   line-height: 1.7;
   color: var(--j-secundario);
 }
@@ -459,20 +461,20 @@
 .lyra-jornada .jornada-manifesto-texto h2 {
   max-width: 520px;
   margin-top: 12px;
-  font-size: clamp(31px, 3.5cqi, 49px);
+  font-size: var(--texto-secao);
   line-height: 1.11;
   letter-spacing: -0.044em;
 }
 .lyra-jornada .jornada-manifesto-texto > p:not(.jornada-etiqueta) {
   max-width: 520px;
   color: var(--j-secundario);
-  font-size: 17px;
+  font-size: var(--texto-corpo);
   line-height: 1.6;
   margin-top: 18px;
 }
 .lyra-jornada .jornada-compromisso {
   margin-top: 22px;
-  font-size: 14px;
+  font-size: var(--texto-apoio);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -503,13 +505,13 @@
   margin-bottom: 6px;
 }
 .lyra-jornada .jornada-secao-intro h2 {
-  font-size: clamp(28px, calc(36px * var(--j-titulo-secao, 1)), 44px);
+  font-size: calc(var(--texto-secao) * var(--j-titulo-secao, 1));
   letter-spacing: -0.045em;
   line-height: 1.14;
   text-wrap: balance;
 }
 .lyra-jornada .jornada-secao-intro > p:not(.jornada-etiqueta) {
-  font-size: calc(17px * var(--j-texto-secao, 1));
+  font-size: calc(var(--texto-corpo) * var(--j-texto-secao, 1));
   margin-top: 8px;
   max-width: 690px;
   color: var(--j-secundario);
@@ -575,7 +577,7 @@
 .lyra-jornada .jornada-guia-item h3,
 .lyra-jornada .jornada-recurso h3,
 .lyra-jornada .jornada-grid-passos h3 {
-  font-size: clamp(20px, calc(23px * var(--j-titulo-cartao, 1)), 28px);
+  font-size: calc(var(--texto-cartao) * var(--j-titulo-cartao, 1));
   margin-block: 20px 7px;
   line-height: 1.22;
 }
@@ -586,7 +588,7 @@
 .lyra-jornada .jornada-recurso p,
 .lyra-jornada .jornada-grid-passos p {
   color: var(--j-secundario);
-  font-size: calc(17px * var(--j-texto-cartao, 1));
+  font-size: calc(var(--texto-corpo) * var(--j-texto-cartao, 1));
   line-height: 1.6;
 }
 
@@ -598,7 +600,7 @@
 }
 .lyra-jornada .jornada-passo-numero {
   font-family: var(--font-source-sans), 'Source Sans 3', sans-serif;
-  font-size: clamp(38px, 4cqi, 52px);
+  font-size: var(--texto-pagina);
   line-height: 1;
   letter-spacing: -0.04em;
   color: var(--j-coral-texto);
@@ -631,19 +633,19 @@
   padding: 20px;
 }
 .lyra-jornada .jornada-grid-indicadores dt {
-  font-size: 15px;
+  font-size: var(--texto-corpo);
   color: var(--j-secundario);
   font-weight: 600;
 }
 .lyra-jornada .jornada-grid-indicadores .jornada-indicador-valor {
   font-family: var(--font-source-sans), 'Source Sans 3', sans-serif;
-  font-size: 43px;
+  font-size: var(--texto-secao);
   color: var(--j-turquesa);
   line-height: 1.25;
   padding-block: 5px;
 }
 .lyra-jornada .jornada-grid-indicadores .jornada-indicador-nota {
-  font-size: 14px;
+  font-size: var(--texto-apoio);
   color: var(--j-secundario);
 }
 
@@ -656,7 +658,7 @@
   margin-bottom: 12px;
 }
 .lyra-jornada .jornada-planos .jornada-secao-intro h2 {
-  font-size: clamp(28px, calc(32px * var(--j-titulo-secao, 1)), 40px);
+  font-size: calc(var(--texto-secao) * var(--j-titulo-secao, 1));
 }
 .lyra-jornada .jornada-grid-planos {
   display: grid;
@@ -684,31 +686,31 @@
   justify-content: space-between;
 }
 .lyra-jornada .jornada-plano-topo h3 {
-  font-size: 27px;
+  font-size: var(--texto-secao);
   line-height: 1.2;
 }
 .lyra-jornada .jornada-plano-topo > span {
   border: 1px solid #f0a48f;
   border-radius: 999px;
   padding: 3px 9px;
-  font-size: 14px;
+  font-size: var(--texto-apoio);
   color: var(--j-coral-texto);
 }
 .lyra-jornada .jornada-plano > p:not(.jornada-preco) {
-  font-size: 15px;
+  font-size: var(--texto-corpo);
   line-height: 1.4;
   color: var(--j-secundario);
 }
 .lyra-jornada .jornada-plano .jornada-preco {
   font-family: var(--font-source-sans), 'Source Sans 3', sans-serif;
-  font-size: clamp(29px, 2.6cqi, 36px);
+  font-size: var(--texto-secao);
   margin-top: 10px;
   letter-spacing: -0.04em;
   line-height: 1.15;
 }
 .lyra-jornada .jornada-plano .jornada-preco span {
   font:
-    14px var(--font-source-sans),
+    var(--texto-apoio) var(--font-source-sans),
     sans-serif;
   color: var(--j-secundario);
 }
@@ -717,7 +719,7 @@
 }
 .lyra-jornada .jornada-plano .jornada-descricao-plano {
   margin-top: 10px;
-  font-size: 15px;
+  font-size: var(--texto-corpo);
   line-height: 1.4;
   color: var(--j-secundario);
 }
@@ -731,7 +733,7 @@
   margin-top: 6px;
 }
 .lyra-jornada .jornada-plano .jornada-inclui {
-  font-size: 15px;
+  font-size: var(--texto-corpo);
   border-top: 1px solid var(--j-borda);
   padding-top: 10px;
   margin-top: 10px;
@@ -752,7 +754,7 @@
   align-items: flex-start;
   gap: 8px;
   color: var(--j-secundario);
-  font-size: 15px;
+  font-size: var(--texto-corpo);
   line-height: 1.4;
 }
 .lyra-jornada .jornada-plano li svg {
@@ -823,7 +825,7 @@
 .lyra-jornada .jornada-faq-perguntas details > p {
   color: var(--j-secundario);
   margin-top: 13px;
-  font-size: 16px;
+  font-size: var(--texto-corpo);
   line-height: 1.6;
   padding-right: 36px;
 }
@@ -872,7 +874,7 @@
   margin-top: 14px;
 }
 .lyra-jornada .jornada-encerramento h2 {
-  font-size: clamp(35px, 4.1cqi, 60px);
+  font-size: var(--texto-pagina);
   margin-top: 11px;
   letter-spacing: -0.055em;
   line-height: 1.15;
@@ -899,13 +901,13 @@
 }
 .lyra-jornada .jornada-login-resumo h2 {
   margin-top: 5px;
-  font-size: 27px;
+  font-size: var(--texto-secao);
 }
 .lyra-jornada .jornada-login-resumo > div:first-child > p:last-child {
   max-width: 450px;
   margin-top: 5px;
   color: var(--j-secundario);
-  font-size: 15px;
+  font-size: var(--texto-corpo);
 }
 .lyra-jornada .jornada-login-expansivel {
   width: 100%;
@@ -921,7 +923,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 16px;
+  font-size: var(--texto-corpo);
   font-weight: 700;
   cursor: pointer;
   min-height: 40px;
@@ -942,7 +944,7 @@
 }
 .lyra-jornada .jornada-login-expansivel label {
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--texto-corpo);
 }
 .lyra-jornada .jornada-login-expansivel input {
   width: 100%;
@@ -1005,11 +1007,11 @@
   gap: 8px;
 }
 .lyra-jornada .jornada-rodape-marca strong {
-  font-size: 21px;
+  font-size: var(--texto-cartao);
 }
 .lyra-jornada .jornada-rodape-conteudo > p {
   color: var(--j-secundario);
-  font-size: 14px;
+  font-size: var(--texto-apoio);
   line-height: 1.65;
 }
 .lyra-jornada .jornada-rodape nav {
@@ -1017,7 +1019,7 @@
   flex-wrap: wrap;
   gap: 16px;
   justify-content: flex-end;
-  font-size: 14px;
+  font-size: var(--texto-apoio);
   font-weight: 700;
 }
 .lyra-jornada .jornada-rodape nav a:hover {
@@ -1033,7 +1035,7 @@
   padding-top: 16px;
   margin-top: 21px;
   color: var(--j-secundario);
-  font-size: 13px;
+  font-size: var(--texto-apoio);
 }
 .lyra-jornada .jornada-rodape-fim svg {
   color: var(--j-turquesa);
@@ -1053,10 +1055,10 @@
     gap: 14px;
   }
   .lyra-jornada .jornada-marca span:last-child {
-    font-size: 23px;
+    font-size: var(--texto-cartao);
   }
   .lyra-jornada .jornada-hero h1 {
-    font-size: clamp(42px, 5.5cqi, 63px);
+    font-size: var(--texto-pagina);
   }
   .lyra-jornada .jornada-hero-arte {
     min-height: 490px;
@@ -1120,7 +1122,7 @@
     width: min(100% - 36px, var(--j-container));
   }
   .lyra-jornada .jornada-marca span:last-child {
-    font-size: 20px;
+    font-size: var(--texto-cartao);
   }
   .lyra-jornada .jornada-marca > span:first-child {
     width: 38px !important;
@@ -1137,7 +1139,7 @@
     min-height: 70px;
   }
   .lyra-jornada .jornada-entrar {
-    font-size: 15px;
+    font-size: var(--texto-corpo);
   }
   .lyra-jornada .jornada-hero {
     min-height: 0;
@@ -1160,7 +1162,7 @@
     display: inline;
   }
   .lyra-jornada .jornada-hero-descricao {
-    font-size: clamp(16px, calc(17px * var(--j-corpo, 1)), 19px);
+    font-size: calc(var(--texto-corpo) * var(--j-corpo, 1));
     margin-block: 20px 22px;
   }
   .lyra-jornada .jornada-assinatura {
@@ -1185,10 +1187,10 @@
     padding: 0 12px;
   }
   .lyra-jornada .jornada-pilar h2 {
-    font-size: 20px;
+    font-size: var(--texto-cartao);
   }
   .lyra-jornada .jornada-pilar p {
-    font-size: 14px;
+    font-size: var(--texto-apoio);
   }
   .lyra-jornada .jornada-manifesto-grid {
     display: flex;
@@ -1204,7 +1206,7 @@
     padding: 6px 0 42px;
   }
   .lyra-jornada .jornada-manifesto-texto h2 {
-    font-size: clamp(31px, 8cqi, 45px);
+    font-size: var(--texto-secao);
   }
   .lyra-jornada .jornada-secao {
     padding-block: 32px;
@@ -1249,7 +1251,7 @@
 }
 @container jornada (max-width: 420px) {
   .lyra-jornada .jornada-marca span:last-child {
-    font-size: 18px;
+    font-size: var(--texto-cartao);
   }
   .lyra-jornada .jornada-botoes {
     gap: 12px;
@@ -1259,7 +1261,7 @@
     padding-inline: 20px;
   }
   .lyra-jornada .jornada-hero h1 {
-    font-size: 42px;
+    font-size: var(--texto-secao);
   }
   .lyra-jornada .jornada-hero-arte {
     min-height: 250px;
@@ -1417,23 +1419,23 @@
 .lyra-jornada .jornada-mapa .jornada-mapa-tipo {
   margin-top: 12px;
   color: var(--j-coral-texto);
-  font-size: 16px;
+  font-size: var(--texto-corpo);
 }
 .lyra-jornada .jornada-mapa h3 {
   margin-block: 6px 12px;
-  font-size: calc(24px * var(--j-titulo-cartao, 1));
+  font-size: calc(var(--texto-cartao) * var(--j-titulo-cartao, 1));
   line-height: 1.25;
   letter-spacing: -0.02em;
 }
 .lyra-jornada .jornada-mapa p {
   color: var(--j-secundario);
-  font-size: calc(17px * var(--j-texto-cartao, 1));
+  font-size: calc(var(--texto-corpo) * var(--j-texto-cartao, 1));
   line-height: 1.5;
 }
 .lyra-jornada .jornada-mapa .jornada-mapa-detalhe {
   margin-top: auto;
   padding-top: 12px;
-  font-size: 16px;
+  font-size: var(--texto-corpo);
   color: var(--j-turquesa-profundo);
 }
 .lyra-jornada .jornada-mapas-nota {
@@ -1443,7 +1445,7 @@
   max-width: 960px;
   margin: 28px auto 0;
   color: var(--j-secundario);
-  font-size: 16px;
+  font-size: var(--texto-corpo);
   line-height: 1.65;
 }
 .lyra-jornada .jornada-mapas-nota svg {

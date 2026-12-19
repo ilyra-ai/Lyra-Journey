@@ -158,7 +158,7 @@ export function Astrolabio({
                   y={rotulo.y}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  className="fill-current text-[11px]"
+                  className="fill-current text-xs"
                   fillOpacity={0.7}
                 >
                   {SIGLA_DO_SIGNO[i]}
@@ -170,7 +170,7 @@ export function Astrolabio({
                     textAnchor="middle"
                     dominantBaseline="central"
                     className={cn(
-                      'text-[10px]',
+                      'text-xs',
                       casa === 1 ? 'fill-primary font-semibold' : 'fill-current'
                     )}
                   >
@@ -229,7 +229,7 @@ export function Astrolabio({
                   textAnchor="middle"
                   dominantBaseline="central"
                   className={cn(
-                    'text-[10px] font-semibold',
+                    'text-xs font-semibold',
                     ativo ? 'fill-primary-foreground' : 'fill-current'
                   )}
                 >

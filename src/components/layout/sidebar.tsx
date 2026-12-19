@@ -10,7 +10,7 @@ import { useIsAdmin } from '@/hooks/use-is-admin';
 import { useAccountSubscription } from '@/hooks/use-account-subscription';
 import { useRotaLiberada } from '@/hooks/use-rota-liberada';
 import { usePublicSitePageConfig } from '@/hooks/use-public-site-page-config';
-import { scalePx, scaleRem } from '@/lib/site-page-config/runtime';
+import { scalePx, escalaTexto } from '@/lib/site-page-config/runtime';
 import type { AppPageConfig } from '@/lib/site-page-config/schema';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { usePerfilDoCabecalho } from '@/hooks/use-perfil-do-cabecalho';
@@ -91,13 +91,13 @@ function SidebarPrevia({
             <span className="min-w-0">
               <span
                 className="block font-display font-semibold leading-tight text-foreground"
-                style={{ fontSize: scaleRem(1.125, navLabelScale) }}
+                style={{ fontSize: escalaTexto('cartao', navLabelScale) }}
               >
                 {appConfig.sidebar.brandTitle}
               </span>
               <span
                 className="block truncate text-muted-foreground"
-                style={{ fontSize: scaleRem(0.75, navLabelScale) }}
+                style={{ fontSize: escalaTexto('legenda', navLabelScale) }}
               >
                 {appConfig.sidebar.brandEyebrow}
               </span>

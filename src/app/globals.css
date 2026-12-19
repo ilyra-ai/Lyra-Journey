@@ -139,15 +139,41 @@
     hsl(var(--sombra-cor) / calc(0.12 * var(--sombra-forca)));
 
   /*
-    Tamanhos de texto que faltavam na escala (tarefa 59): antes eram valores
-    soltos (`text-[13px]`, `text-[15px]`, `text-[0.6875rem]`) espalhados.
+    Escala única de texto (tarefa 249): seis tamanhos para o app inteiro. As
+    classes do Tailwind apontam para eles e os módulos CSS usam
+    `var(--texto-*)`; nenhum tamanho solto (ver src/app/tipografia.test.ts).
   */
-  --text-micro: 0.6875rem;
+  --texto-legenda: 0.75rem;
+  --texto-apoio: 0.875rem;
+  --texto-corpo: 1rem;
+  --texto-cartao: 1.25rem;
+  --texto-secao: clamp(1.75rem, 1.4rem + 1vw, 2rem);
+  --texto-pagina: clamp(2.25rem, 1.6rem + 1.6vw, 3rem);
+
+  --text-micro: var(--texto-legenda);
   --text-micro--line-height: 1rem;
-  --text-caption: 0.8125rem;
+  --text-xs: var(--texto-legenda);
+  --text-xs--line-height: 1rem;
+  --text-caption: var(--texto-apoio);
   --text-caption--line-height: 1.25rem;
-  --text-body: 0.9375rem;
+  --text-sm: var(--texto-apoio);
+  --text-sm--line-height: 1.25rem;
+  --text-body: var(--texto-corpo);
   --text-body--line-height: 1.6;
+  --text-base: var(--texto-corpo);
+  --text-base--line-height: 1.5rem;
+  --text-lg: var(--texto-cartao);
+  --text-lg--line-height: 1.75rem;
+  --text-xl: var(--texto-cartao);
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: var(--texto-cartao);
+  --text-2xl--line-height: 1.75rem;
+  --text-3xl: var(--texto-secao);
+  --text-3xl--line-height: 1.25;
+  --text-4xl: var(--texto-pagina);
+  --text-4xl--line-height: 1.15;
+  --text-5xl: var(--texto-pagina);
+  --text-5xl--line-height: 1.15;
 
   /* Movimento: durações e curvas nomeadas para todos os componentes. */
   --duracao-rapida: 150ms;

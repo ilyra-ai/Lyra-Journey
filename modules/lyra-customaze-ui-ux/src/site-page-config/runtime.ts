@@ -6,6 +6,14 @@ export function scaleRem(baseRem: number, scale: number) {
   return `${(baseRem * clampScale(scale)).toFixed(3)}rem`;
 }
 
+export type TamanhoDeTexto =
+  'legenda' | 'apoio' | 'corpo' | 'cartao' | 'secao' | 'pagina';
+
+/** Tamanho da escala única (tarefa 249) com o ajuste feito no construtor. */
+export function escalaTexto(tamanho: TamanhoDeTexto, scale: number) {
+  return `calc(var(--texto-${tamanho}) * ${clampScale(scale)})`;
+}
+
 export function scalePx(basePx: number, scale: number) {
   return `${(basePx * clampScale(scale)).toFixed(2)}px`;
 }

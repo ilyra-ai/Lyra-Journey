@@ -252,7 +252,7 @@ function SeuDiaCardCompleto() {
             </p>
             <h2
               id={idDoTitulo}
-              className="font-display text-2xl font-semibold leading-tight tracking-[-0.02em] text-foreground sm:text-[1.75rem]"
+              className="font-display text-2xl font-semibold leading-tight tracking-[-0.02em] text-foreground sm:text-3xl"
             >
               {briefing.manchete}
             </h2>

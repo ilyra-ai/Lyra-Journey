@@ -140,7 +140,7 @@ function StatTile({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-border bg-card p-5">
       <p className="text-sm font-medium text-muted-foreground">{label}</p>
-      <p className="mt-1.5 font-display text-[32px] font-semibold leading-tight tracking-[-0.02em] text-foreground">
+      <p className="mt-1.5 font-display text-3xl font-semibold leading-tight tracking-[-0.02em] text-foreground">
         {value}
       </p>
     </div>

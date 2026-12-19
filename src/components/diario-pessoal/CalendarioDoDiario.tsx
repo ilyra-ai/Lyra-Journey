@@ -164,7 +164,7 @@ export function CalendarioDoDiario({
               key={d}
               role="columnheader"
               aria-label={SEMANA_EXTENSO[i]}
-              className="text-center text-[11px] font-medium uppercase tracking-wide text-muted-foreground"
+              className="text-center text-xs font-medium uppercase tracking-wide text-muted-foreground"
             >
               {d}
             </span>

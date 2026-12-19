@@ -57,6 +57,10 @@ import {
   separarNome,
   verParaOCadastro,
 } from '@/lib/descoberta/levar-ao-cadastro';
+import {
+  escalaTexto,
+  type TamanhoDeTexto,
+} from '@/lib/site-page-config/runtime';
 import './LoginExperience.css';
 
 type SubmitMode = 'login' | 'register' | null;
@@ -77,16 +81,12 @@ type LoginExperienceProps = {
   previewMode?: boolean;
 };
 
-// Converte a escala tipográfica configurada pelo admin (0,8 a 1,4) em um
-// tamanho fluido, mantendo a proporção do design base.
+// Tamanho da escala única do app (tarefa 249) com o ajuste do administrador.
 function escalaFluida(
-  baseRem: number,
+  tamanho: TamanhoDeTexto,
   escala: number
 ): Pick<CSSProperties, 'fontSize'> {
-  const min = (baseRem * 0.85 * escala).toFixed(3);
-  const ideal = (baseRem * escala).toFixed(3);
-  const max = (baseRem * 1.12 * escala).toFixed(3);
-  return { fontSize: `clamp(${min}rem, ${ideal}rem, ${max}rem)` };
+  return { fontSize: escalaTexto(tamanho, escala) };
 }
 
 export function LoginExperience({
@@ -138,10 +138,10 @@ export function LoginExperience({
   const buttonStyle: CSSProperties = {
     minHeight: `max(44px, ${(2.75 * sizing.buttonScale).toFixed(3)}rem)`,
     height: 'auto',
-    ...escalaFluida(0.9375, typography.buttonLabel),
+    ...escalaFluida('apoio', typography.buttonLabel),
   };
-  const fieldStyle = escalaFluida(1.0625, typography.fieldLabel);
-  const labelStyle = escalaFluida(1, typography.fieldLabel);
+  const fieldStyle = escalaFluida('corpo', typography.fieldLabel);
+  const labelStyle = escalaFluida('corpo', typography.fieldLabel);
 
   async function handleLogin(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -268,13 +268,13 @@ export function LoginExperience({
           <h2
             id="titulo-acesso"
             className="font-display font-semibold tracking-tight text-foreground"
-            style={escalaFluida(3.25, typography.authTitle)}
+            style={escalaFluida('pagina', typography.authTitle)}
           >
             {isRegistering ? auth.registerTabLabel : auth.loginTabLabel}
           </h2>
           <p
             className="mt-2 leading-relaxed text-muted-foreground"
-            style={escalaFluida(1.0625, typography.authBody)}
+            style={escalaFluida('corpo', typography.authBody)}
           >
             {auth.title} <span>{auth.description}</span>
           </p>
@@ -614,13 +614,13 @@ export function LoginExperience({
             />
             <p
               className="font-display font-medium tracking-tight text-foreground/80"
-              style={escalaFluida(1.125, typography.introTitle)}
+              style={escalaFluida('cartao', typography.introTitle)}
             >
               {intro.accentTitle}
             </p>
             <p
               className="mt-3 leading-relaxed text-muted-foreground"
-              style={escalaFluida(0.9375, typography.introBody)}
+              style={escalaFluida('corpo', typography.introBody)}
             >
               {intro.description}
             </p>
@@ -633,7 +633,7 @@ export function LoginExperience({
                     <li
                       key={highlight.id}
                       className="flex items-start gap-3 leading-6"
-                      style={escalaFluida(0.875, typography.highlightBody)}
+                      style={escalaFluida('apoio', typography.highlightBody)}
                     >
                       {highlight.icon === 'bot' ? (
                         <MarcaLyra tamanho="20px" className="mt-0.5" />
@@ -649,7 +649,10 @@ export function LoginExperience({
                       <span className="min-w-0">
                         <strong
                           className="font-semibold text-foreground"
-                          style={escalaFluida(0.875, typography.highlightTitle)}
+                          style={escalaFluida(
+                            'apoio',
+                            typography.highlightTitle
+                          )}
                         >
                           {highlight.title}
                         </strong>
@@ -694,7 +697,7 @@ export function LoginExperience({
         </nav>
         <p
           className="login-lembrete text-muted-foreground"
-          style={escalaFluida(0.75, typography.footerText)}
+          style={escalaFluida('legenda', typography.footerText)}
         >
           {auth.footerEyebrow} · {auth.footerText}
         </p>

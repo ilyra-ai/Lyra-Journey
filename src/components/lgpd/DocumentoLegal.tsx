@@ -115,7 +115,7 @@ export function DocumentoLegal({
               >
                 {indice + 1}. {secao.titulo}
               </h2>
-              <div className="mt-3 space-y-3 text-[0.95rem] leading-relaxed text-foreground/85 [&_li]:ml-5 [&_li]:list-disc [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-foreground [&_ul]:space-y-1.5">
+              <div className="mt-3 space-y-3 text-base leading-relaxed text-foreground/85 [&_li]:ml-5 [&_li]:list-disc [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-foreground [&_ul]:space-y-1.5">
                 {secao.conteudo}
               </div>
             </section>

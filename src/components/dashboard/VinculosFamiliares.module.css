@@ -25,13 +25,13 @@
   gap: 12px;
 }
 .titulo {
-  font-size: clamp(1.9rem, 4.2vh, 2.6rem);
+  font-size: var(--texto-secao);
   line-height: 1.05;
 }
 .dica {
   margin-top: 4px;
   color: hsl(var(--muted-foreground));
-  font-size: 0.9rem;
+  font-size: var(--texto-apoio);
   line-height: 1.4;
 }
 
@@ -47,7 +47,7 @@
   padding: 6px 14px;
   border-radius: 999px;
   color: hsl(var(--foreground));
-  font-size: 0.85rem;
+  font-size: var(--texto-apoio);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -111,7 +111,7 @@
   background: var(--fundo-no);
   color: hsl(var(--primary));
   font-family: var(--font-celestial-editorial), Georgia, serif;
-  font-size: clamp(1.1rem, 2.6vh, 1.6rem);
+  font-size: var(--texto-cartao);
 }
 
 .no {
@@ -132,7 +132,7 @@
   transition: box-shadow 160ms ease;
 }
 .no .nome {
-  font-size: clamp(0.78rem, 1.75vh, 0.95rem);
+  font-size: var(--texto-apoio);
   line-height: 1.15;
   white-space: nowrap;
   /* O nome desce abaixo do ponto sem tirar o ponto do lugar. */
@@ -186,7 +186,7 @@
   flex-wrap: wrap;
   gap: 6px 16px;
   color: hsl(var(--muted-foreground));
-  font-size: 0.82rem;
+  font-size: var(--texto-apoio);
 }
 .legenda li {
   display: inline-flex;
@@ -248,13 +248,13 @@
   gap: 4px 10px;
 }
 .detalheNome h3 {
-  font-size: 1.15rem;
+  font-size: var(--texto-corpo);
   font-weight: 600;
 }
 .palavra {
   white-space: nowrap;
   color: hsl(var(--muted-foreground));
-  font-size: 0.7rem;
+  font-size: var(--texto-legenda);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -262,7 +262,7 @@
   padding: 2px 10px;
   border-radius: 999px;
   background: color-mix(in srgb, currentColor 16%, transparent);
-  font-size: 0.82rem;
+  font-size: var(--texto-apoio);
 }
 /* Botão em pílula cheia (tarefa 255): como link sublinhado passava
    despercebido no cartão. */
@@ -277,7 +277,7 @@
   border-radius: 999px;
   background: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
-  font-size: 0.9375rem;
+  font-size: var(--texto-corpo);
   font-weight: 600;
   box-shadow: 0 6px 16px -8px hsl(var(--primary) / 0.7);
   cursor: pointer;
@@ -293,7 +293,7 @@
 }
 .resumo {
   color: hsl(var(--foreground) / 0.9);
-  font-size: 0.95rem;
+  font-size: var(--texto-corpo);
   line-height: 1.5;
 }
 .peso {
@@ -305,7 +305,7 @@
 .peso span {
   margin-right: 4px;
   color: hsl(var(--muted-foreground));
-  font-size: 0.85rem;
+  font-size: var(--texto-apoio);
 }
 .peso button {
   min-height: 34px;
@@ -315,7 +315,7 @@
   background: hsl(var(--card) / 0.85);
   box-shadow: 0 4px 10px -8px hsl(var(--foreground) / 0.4);
   color: hsl(var(--foreground));
-  font-size: 0.85rem;
+  font-size: var(--texto-apoio);
   cursor: pointer;
   transition:
     border-color 0.2s,
@@ -339,7 +339,7 @@
   align-items: center;
   gap: 4px;
   color: hsl(var(--primary));
-  font-size: 0.9rem;
+  font-size: var(--texto-apoio);
   cursor: pointer;
 }
 .verTodos svg {
@@ -383,7 +383,7 @@
     display: block;
     margin-right: auto;
     color: var(--atrito);
-    font-size: 0.82rem;
+    font-size: var(--texto-apoio);
   }
   .legenda {
     display: none;
@@ -392,14 +392,14 @@
     gap: 6px;
   }
   .peso span {
-    font-size: 0.8rem;
+    font-size: var(--texto-legenda);
   }
   .peso button {
     padding-inline: 10px;
-    font-size: 0.8rem;
+    font-size: var(--texto-legenda);
   }
   .titulo {
-    font-size: clamp(1.7rem, 3.6vh, 2.4rem);
+    font-size: var(--texto-secao);
   }
   .detalhe {
     gap: 6px;
@@ -410,7 +410,7 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    font-size: 0.9rem;
+    font-size: var(--texto-apoio);
     line-height: 1.4;
   }
   .peso button {
@@ -438,7 +438,7 @@
     width: 100%;
   }
   .no .nome {
-    font-size: 0.72rem;
+    font-size: var(--texto-legenda);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -551,7 +551,7 @@
   border-radius: 999px;
   background: hsl(var(--muted) / 0.6);
   color: hsl(var(--foreground));
-  font-size: 0.85rem;
+  font-size: var(--texto-apoio);
   cursor: pointer;
   transition:
     box-shadow 0.2s,
@@ -676,7 +676,7 @@
   color: #fff;
 }
 .texto {
-  font-size: 0.95rem;
+  font-size: var(--texto-corpo);
   line-height: 1.5;
   color: hsl(var(--foreground) / 0.9);
 }
@@ -691,7 +691,7 @@
   border-radius: 999px;
   background: hsl(var(--card) / 0.8);
   color: hsl(var(--foreground) / 0.75);
-  font-size: 0.75rem;
+  font-size: var(--texto-legenda);
 }
 .contagem > span {
   display: inline-flex;
@@ -722,7 +722,7 @@
   background: hsl(var(--card) / 0.9);
   box-shadow: 0 6px 14px -10px hsl(var(--foreground) / 0.4);
   color: hsl(var(--foreground) / 0.8);
-  font-size: 0.85rem;
+  font-size: var(--texto-apoio);
   font-weight: 500;
 }
 .cartaoVinculo:hover .verLeitura {
@@ -758,9 +758,9 @@
     opacity: 0.45;
   }
   .texto {
-    font-size: 0.92rem;
+    font-size: var(--texto-apoio);
   }
   .contagem {
-    font-size: 0.72rem;
+    font-size: var(--texto-legenda);
   }
 }

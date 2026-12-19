@@ -134,9 +134,7 @@ function Anel({ emDia, total }: { emDia: number; total: number }) {
         <span className="font-display text-xl font-semibold text-foreground tabular-nums">
           {emDia}/{total}
         </span>
-        <span className="mt-0.5 text-[0.65rem] text-muted-foreground">
-          em dia
-        </span>
+        <span className="mt-0.5 text-xs text-muted-foreground">em dia</span>
       </span>
     </div>
   );

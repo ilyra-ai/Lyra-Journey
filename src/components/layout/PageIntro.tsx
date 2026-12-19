@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { usePublicSitePageConfig } from '@/hooks/use-public-site-page-config';
-import { scaleRem } from '@/lib/site-page-config/runtime';
+import { escalaTexto } from '@/lib/site-page-config/runtime';
 import { cn } from '@/lib/utils';
 
 type PageIntroProps = {
@@ -42,7 +42,9 @@ export function PageIntro({
         ) : null}
         <h2
           className="font-display font-semibold tracking-[-0.02em] text-foreground"
-          style={{ fontSize: scaleRem(1.75, appConfig.typography.pageTitle) }}
+          style={{
+            fontSize: escalaTexto('pagina', appConfig.typography.pageTitle),
+          }}
         >
           {title}
         </h2>
@@ -50,7 +52,7 @@ export function PageIntro({
           <p
             className="mt-1.5 max-w-3xl leading-relaxed text-muted-foreground"
             style={{
-              fontSize: scaleRem(0.9375, appConfig.typography.pageBody),
+              fontSize: escalaTexto('corpo', appConfig.typography.pageBody),
             }}
           >
             {description}

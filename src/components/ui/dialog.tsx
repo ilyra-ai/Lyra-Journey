@@ -110,7 +110,7 @@ const DialogTitle = React.forwardRef<
   <DialogPrimitive.Title
     ref={ref}
     className={cn(
-      'pr-10 font-display outline-hidden text-[1.75rem] leading-tight text-foreground sm:text-[2rem]',
+      'pr-10 font-display outline-hidden text-3xl leading-tight text-foreground sm:text-3xl',
       className
     )}
     {...props}
@@ -125,7 +125,7 @@ const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn('text-[0.95rem] leading-6 text-muted-foreground', className)}
+    className={cn('text-base leading-6 text-muted-foreground', className)}
     {...props}
   />
 ));
@@ -139,7 +139,7 @@ const DialogSelo = ({
 }: React.HTMLAttributes<HTMLSpanElement>) => (
   <span
     className={cn(
-      'inline-flex items-center gap-1.5 rounded-full border border-primary/35 bg-primary/10 px-3 py-1 font-sans text-[0.7rem] font-medium uppercase leading-none tracking-[0.08em] text-primary',
+      'inline-flex items-center gap-1.5 rounded-full border border-primary/35 bg-primary/10 px-3 py-1 font-sans text-xs font-medium uppercase leading-none tracking-[0.08em] text-primary',
       className
     )}
     {...props}
