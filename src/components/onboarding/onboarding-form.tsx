@@ -79,7 +79,10 @@ const schema = z.object({
   birth_city: cidade
     .nullable()
     .refine((v) => v !== null, 'Escolha a cidade de nascimento na lista.'),
-  residence_city: cidade.nullable(),
+  nao_sei_a_hora: z.boolean(),
+  residence_city: cidade
+    .nullable()
+    .refine((v) => v !== null, 'Escolha na lista a cidade onde você mora.'),
   gender: genero.optional(),
   activity_level: z.number().int().min(1).max(5).optional(),
   consent: z
@@ -97,7 +100,7 @@ const grupos: Array<Array<keyof Valores>> = [
     'gender',
     'activity_level',
   ],
-  ['birth_city', 'birth_time', 'residence_city'],
+  ['birth_city', 'birth_time', 'nao_sei_a_hora', 'residence_city'],
   ['consent'],
 ];
 const rascunhoSchema = z.object({
@@ -110,6 +113,8 @@ const rascunhoSchema = z.object({
     nickname: z.string().max(80),
     birth_date: z.iso.date().nullable(),
     birth_time: z.string().max(5),
+    // Ausente em rascunhos anteriores à tarefa 283.
+    nao_sei_a_hora: z.boolean().optional(),
     birth_city: cidade.nullable(),
     residence_city: cidade.nullable(),
     gender: genero.nullable(),
@@ -136,13 +141,13 @@ const etapas = [
   {
     title: 'Vamos começar por você',
     description:
-      'Só o essencial para preparar sua experiência. As preferências opcionais podem ficar para depois.',
+      'Cada campo diz para que serve. O que estiver marcado como opcional pode ficar em branco.',
     icon: UserRound,
   },
   {
     title: 'Seu lugar no mundo',
     description:
-      'A cidade de nascimento dá contexto ao seu mapa. Informe o horário apenas se souber.',
+      'Cidade, data e hora de nascimento desenham o seu mapa. Se não souber a hora, é só dizer.',
     icon: MapPin,
   },
   {
@@ -175,10 +180,6 @@ export function OnboardingForm() {
   } | null>(null);
   // Lida pelo rascunho, que é gravado fora do ciclo de renderização.
   const janelaRef = React.useRef<typeof janela>(null);
-  const valoresOriginais = React.useRef<{
-    hora: string;
-    moradia: number | null;
-  }>({ hora: '', moradia: null });
   const inicializado = React.useRef<string | null>(null),
     stepRef = React.useRef(0),
     titulo = React.useRef<HTMLHeadingElement>(null);
@@ -189,15 +190,17 @@ export function OnboardingForm() {
       last_name: '',
       nickname: '',
       birth_time: '',
+      nao_sei_a_hora: false,
       birth_city: null,
       residence_city: null,
       consent: false,
     },
   });
-  const [cidadeDeNascimento, horaDigitada] = useWatch({
-    control: form.control,
-    name: ['birth_city', 'birth_time'],
-  });
+  const [cidadeDeNascimento, horaDigitada, naoSeiAHora, cidadeDeMoradia] =
+    useWatch({
+      control: form.control,
+      name: ['birth_city', 'birth_time', 'nao_sei_a_hora', 'residence_city'],
+    });
   const chave = titular ? `lyra:onboarding:v1:${titular}` : null;
   const persistir = React.useCallback(() => {
     if (!chave || inicializado.current !== titular) return;
@@ -218,6 +221,7 @@ export function OnboardingForm() {
                 ? format(v.birth_date, 'yyyy-MM-dd')
                 : null,
             birth_time: v.birth_time,
+            nao_sei_a_hora: v.nao_sei_a_hora,
             birth_city: v.birth_city,
             residence_city: v.residence_city,
             gender: v.gender ?? null,
@@ -244,7 +248,11 @@ export function OnboardingForm() {
     () =>
       form.subscribe({
         formState: { values: true },
-        callback: () => persistir(),
+        callback: ({ name }) => {
+          // O erro some assim que o campo é corrigido; "Continuar" reconfere.
+          if (name) form.clearErrors(name as keyof Entrada);
+          persistir();
+        },
       }),
     [form, persistir]
   );
@@ -279,10 +287,6 @@ export function OnboardingForm() {
           gender: string | null;
           activity_level: number | string | null;
         };
-        valoresOriginais.current = {
-          hora: perfil.birth_time?.slice(0, 5) ?? '',
-          moradia: perfil.residence_city_id,
-        };
         const base: Partial<Entrada> = {
           first_name:
             perfil.first_name ?? session?.user.user_metadata.first_name ?? '',
@@ -295,6 +299,7 @@ export function OnboardingForm() {
               ? parseISO(perfil.birth_date)
               : undefined,
           birth_time: perfil.birth_time?.slice(0, 5) ?? '',
+          nao_sei_a_hora: false,
           birth_city: perfil.birth_city_id
             ? { id: perfil.birth_city_id, rotulo: perfil.birth_location ?? '' }
             : null,
@@ -325,6 +330,7 @@ export function OnboardingForm() {
               janelaRef.current = horario_estimado ?? null;
               definirJanela(horario_estimado ?? null);
               Object.assign(base, d, {
+                nao_sei_a_hora: d.nao_sei_a_hora ?? false,
                 birth_date: d.birth_date ? parseISO(d.birth_date) : undefined,
                 gender: d.gender ?? undefined,
                 activity_level: d.activity_level ?? undefined,
@@ -367,7 +373,8 @@ export function OnboardingForm() {
         else if (
           !schema
             .pick({ birth_city: true, birth_time: true, residence_city: true })
-            .safeParse(base).success
+            .safeParse(base).success ||
+          !(base.birth_time || base.nao_sei_a_hora || janelaRef.current)
         )
           voltar = Math.min(voltar, 1);
         form.reset(base);
@@ -459,9 +466,25 @@ export function OnboardingForm() {
       document.querySelector<HTMLElement>('main [aria-invalid="true"]')?.focus()
     );
   }
+  /** Sem hora digitada, escolhida nem "não sei", marca o erro no campo. */
+  function horaRespondida() {
+    const v = form.getValues();
+    if (
+      v.birth_time ||
+      v.nao_sei_a_hora ||
+      janelaValida(v.birth_date, v.birth_city?.id, v.birth_time)
+    )
+      return true;
+    form.setError('birth_time', {
+      type: 'manual',
+      message:
+        'Informe a hora, escolha um horário aproximado ou marque que não sabe.',
+    });
+    return false;
+  }
   async function continuar() {
-    if (await form.trigger(grupos[etapa], { shouldFocus: true }))
-      mudar(etapa + 1);
+    const valido = await form.trigger(grupos[etapa], { shouldFocus: true });
+    if ((etapa !== 1 || horaRespondida()) && valido) mudar(etapa + 1);
     else {
       focarErro();
       toast.error('Confira o campo destacado para continuar.');
@@ -482,8 +505,12 @@ export function OnboardingForm() {
       : null;
   }
   async function gravar(v: Valores) {
-    if (!v.birth_city || !titular) return;
-    const moradiaId = v.residence_city?.id ?? null;
+    if (!v.birth_city || !v.residence_city || !titular) return;
+    if (!horaRespondida()) {
+      mudar(1);
+      focarErro();
+      return;
+    }
     const horario = janelaValida(v.birth_date, v.birth_city.id, v.birth_time);
     setEnviando(true);
     setFalhaEnvio(null);
@@ -497,12 +524,10 @@ export function OnboardingForm() {
           birth_city_id: v.birth_city.id,
           ...(horario
             ? { birth_time_window: horario.id }
-            : v.birth_time || v.birth_time !== valoresOriginais.current.hora
-              ? { birth_time: v.birth_time || null }
-              : {}),
-          ...(v.residence_city || moradiaId !== valoresOriginais.current.moradia
-            ? { residence_city_id: moradiaId }
-            : {}),
+            : v.birth_time
+              ? { birth_time: v.birth_time }
+              : { birth_time_unknown: true }),
+          residence_city_id: v.residence_city.id,
           ...(v.gender !== undefined ? { gender: v.gender } : {}),
           ...(v.activity_level !== undefined
             ? { activity_level: v.activity_level }
@@ -672,7 +697,7 @@ export function OnboardingForm() {
                         />
                       </FormControl>
                       <FormDescription>
-                        Um nome que a Lyra pode usar ao conversar com você.
+                        Para a Lyra chamar você do jeito que prefere.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -695,17 +720,18 @@ export function OnboardingForm() {
                         />
                       </FormControl>
                       <FormDescription>
-                        Usada para calcular sua idade e personalizar o cuidado.
+                        Para achar o seu signo, montar os seus mapas e saber a
+                        sua idade.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                <details className="rounded-md border border-border p-4">
-                  <summary className="cursor-pointer text-sm font-medium text-primary">
-                    Outras preferências (opcional)
-                  </summary>
-                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <fieldset className="rounded-md border border-border p-4">
+                  <legend className="px-1 text-sm font-medium text-primary">
+                    Se quiser contar mais (opcional)
+                  </legend>
+                  <div className="grid gap-4 sm:grid-cols-2">
                     <FormField
                       control={form.control}
                       name="gender"
@@ -737,6 +763,9 @@ export function OnboardingForm() {
                               </SelectItem>
                             </SelectContent>
                           </Select>
+                          <FormDescription>
+                            Para a Lyra se dirigir a você do jeito certo.
+                          </FormDescription>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -781,15 +810,16 @@ export function OnboardingForm() {
                               ))}
                             </SelectContent>
                           </Select>
+                          <FormDescription>
+                            É um dado de saúde: ajusta as sugestões de ritmo e
+                            descanso.
+                          </FormDescription>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
                   </div>
-                  <p className="mt-3 text-sm text-muted-foreground">
-                    Você também pode ajustar estas preferências no perfil.
-                  </p>
-                </details>
+                </fieldset>
               </>
             )}
             {etapa === 1 && (
@@ -808,8 +838,8 @@ export function OnboardingForm() {
                         />
                       </FormControl>
                       <FormDescription>
-                        Escolha a cidade na lista. O fuso e as coordenadas são
-                        encontrados para você.
+                        Para saber como estava o céu no lugar em que você
+                        nasceu. Escolha a cidade na lista.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -820,13 +850,21 @@ export function OnboardingForm() {
                   name="birth_time"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Hora de nascimento (opcional)</FormLabel>
+                      <FormLabel>Hora de nascimento</FormLabel>
                       <FormControl>
-                        <TimeInput {...field} placeholder="HH:MM" />
+                        <TimeInput
+                          {...field}
+                          onChange={(valor) => {
+                            field.onChange(valor);
+                            form.setValue('nao_sei_a_hora', false);
+                          }}
+                          placeholder="HH:MM"
+                        />
                       </FormControl>
                       <FormDescription>
-                        O horário ajuda a detalhar o mapa. Se não souber,
-                        escolha abaixo o horário que mais se parece com você.
+                        Para achar o ascendente e as casas do mapa. Está na
+                        certidão de nascimento. Se não souber, escolha abaixo o
+                        horário que mais se parece com você.
                       </FormDescription>
                       <FormMessage />
                       <EscolhaDaHoraNaConfiguracao
@@ -843,7 +881,11 @@ export function OnboardingForm() {
                           cidadeDeNascimento?.id,
                           field.value ?? ''
                         )}
-                        aoEscolher={(opcao) =>
+                        aoEscolher={(opcao) => {
+                          if (opcao) {
+                            form.setValue('nao_sei_a_hora', false);
+                            form.clearErrors('birth_time');
+                          }
                           setJanela(
                             opcao && v.birth_date && cidadeDeNascimento
                               ? {
@@ -852,9 +894,40 @@ export function OnboardingForm() {
                                   cidadeId: cidadeDeNascimento.id,
                                 }
                               : null
-                          )
-                        }
+                          );
+                        }}
                       />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="nao_sei_a_hora"
+                  render={({ field }) => (
+                    <FormItem className="flex items-start gap-3 space-y-0">
+                      <FormControl>
+                        <Checkbox
+                          ref={field.ref}
+                          onBlur={field.onBlur}
+                          checked={field.value}
+                          onCheckedChange={(marcado) => {
+                            field.onChange(marcado === true);
+                            if (marcado !== true) return;
+                            form.setValue('birth_time', '');
+                            form.clearErrors('birth_time');
+                            setJanela(null);
+                          }}
+                        />
+                      </FormControl>
+                      <div className="space-y-1">
+                        <FormLabel className="cursor-pointer">
+                          Seguir sem a hora
+                        </FormLabel>
+                        <FormDescription>
+                          Para quem não sabe. O mapa fica mais simples e dá para
+                          completar depois, no perfil.
+                        </FormDescription>
+                      </div>
                     </FormItem>
                   )}
                 />
@@ -863,17 +936,26 @@ export function OnboardingForm() {
                   name="residence_city"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Onde você mora hoje (opcional)</FormLabel>
+                      <FormLabel>Cidade onde você mora</FormLabel>
                       <FormControl>
                         <SeletorDeCidade
                           valor={field.value}
                           aoEscolher={field.onChange}
-                          textoVazio="Definir depois"
-                          permitirLimpar
+                          textoVazio="Buscar cidade onde você mora"
                         />
                       </FormControl>
+                      {cidadeDeNascimento && !cidadeDeMoradia && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => field.onChange(cidadeDeNascimento)}
+                        >
+                          Moro na cidade onde nasci
+                        </Button>
+                      )}
                       <FormDescription>
-                        Ajuda a calcular o nascer do sol e os horários do seu
+                        Para acertar o nascer do sol, a Lua e os horários do seu
                         dia.
                       </FormDescription>
                       <FormMessage />
@@ -911,6 +993,7 @@ export function OnboardingForm() {
                       {horarioEscolhido
                         ? ` · ${horarioEscolhido.inicio} às ${horarioEscolhido.fim} (${horarioEscolhido.palavra}, estimado)`
                         : ''}
+                      {naoSeiAHora ? ' · hora não informada' : ''}
                     </dd>
                   </div>
                   <div>
@@ -919,6 +1002,14 @@ export function OnboardingForm() {
                     </dt>
                     <dd className="mt-1 break-words font-medium">
                       {v.birth_city?.rotulo}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">
+                      Cidade onde mora
+                    </dt>
+                    <dd className="mt-1 break-words font-medium">
+                      {v.residence_city?.rotulo}
                     </dd>
                   </div>
                 </dl>

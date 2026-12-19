@@ -19,10 +19,8 @@ export async function POST(request: Request) {
     const session = await requireServerSession();
     const b = await lerJson(request, conclusaoOnboardingSchema);
     const nascimento = cidadePorId(b.birth_city_id);
-    const moradia = b.residence_city_id
-      ? cidadePorId(b.residence_city_id)
-      : null;
-    if (!nascimento || (b.residence_city_id && !moradia))
+    const moradia = cidadePorId(b.residence_city_id);
+    if (!nascimento || !moradia)
       throw new HttpError('Escolha uma cidade válida na lista.', 404);
     // Recalculada no servidor: o navegador só diz qual horário foi escolhido.
     const horaEstimada = b.birth_time_window
@@ -56,6 +54,13 @@ export async function POST(request: Request) {
         'birth_latitude=?',
         'birth_longitude=?',
         'birth_timezone=?',
+        'birth_time=?',
+        'birth_time_estimate=?',
+        'residence_location=?',
+        'residence_city_id=?',
+        'residence_latitude=?',
+        'residence_longitude=?',
+        'residence_timezone=?',
         'onboarding_completed=TRUE',
         'updated_at=CURRENT_TIMESTAMP',
       ];
@@ -69,17 +74,18 @@ export async function POST(request: Request) {
         nascimento.latitude,
         nascimento.longitude,
         nascimento.fuso,
+        // Nula quando a pessoa disse que não sabe a hora.
+        b.birth_time ?? horaEstimada,
+        horaEstimada,
+        moradia.rotulo,
+        moradia.id,
+        moradia.latitude,
+        moradia.longitude,
+        moradia.fuso,
       ];
       if (b.nickname !== undefined) {
         fields.push('nickname=?');
         values.push(b.nickname?.trim() || null);
-      }
-      if (horaEstimada !== null) {
-        fields.push('birth_time=?', 'birth_time_estimate=?');
-        values.push(horaEstimada, horaEstimada);
-      } else if (b.birth_time !== undefined) {
-        fields.push('birth_time=?');
-        values.push(b.birth_time);
       }
       if (b.gender !== undefined) {
         fields.push('gender=?');
@@ -88,22 +94,6 @@ export async function POST(request: Request) {
       if (b.activity_level !== undefined) {
         fields.push('activity_level=?');
         values.push(b.activity_level);
-      }
-      if (b.residence_city_id !== undefined) {
-        fields.push(
-          'residence_location=?',
-          'residence_city_id=?',
-          'residence_latitude=?',
-          'residence_longitude=?',
-          'residence_timezone=?'
-        );
-        values.push(
-          moradia?.rotulo ?? null,
-          moradia?.id ?? null,
-          moradia?.latitude ?? null,
-          moradia?.longitude ?? null,
-          moradia?.fuso ?? null
-        );
       }
       await db.execute(`UPDATE profiles SET ${fields.join(',')} WHERE id=?`, [
         ...values,

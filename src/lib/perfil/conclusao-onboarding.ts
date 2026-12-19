@@ -24,15 +24,19 @@ export const conclusaoOnboardingSchema = z
     birth_time: z
       .string()
       .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
-      .nullable()
       .optional(),
     /**
      * Para quem não sabe a hora: início (UTC) da janela escolhida entre as do
      * dia de nascimento. O servidor calcula a hora e a grava como estimada.
      */
     birth_time_window: z.iso.datetime().optional(),
+    /** Resposta explícita de quem não sabe a hora (tarefa 283). */
+    birth_time_unknown: z.literal(true).optional(),
     birth_city_id: z.number().int().positive(),
-    residence_city_id: z.number().int().positive().nullable().optional(),
+    residence_city_id: z
+      .number({ error: 'Informe a cidade onde você mora.' })
+      .int()
+      .positive(),
     gender: z.enum(['male', 'female', 'other', 'prefer_not-to-say']).optional(),
     activity_level: z.number().int().min(1).max(5).optional(),
     consent: z.literal(true, {
@@ -40,7 +44,13 @@ export const conclusaoOnboardingSchema = z
     }),
   })
   .strict()
-  .refine((v) => !(v.birth_time && v.birth_time_window), {
-    error: 'Informe a hora de nascimento ou escolha um horário, não os dois.',
-    path: ['birth_time_window'],
-  });
+  .refine(
+    (v) =>
+      [v.birth_time, v.birth_time_window, v.birth_time_unknown].filter(Boolean)
+        .length === 1,
+    {
+      error:
+        'Informe a hora de nascimento, escolha um horário aproximado ou diga que não sabe.',
+      path: ['birth_time'],
+    }
+  );

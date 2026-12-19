@@ -462,7 +462,9 @@ export function EscolhaDaHoraNaConfiguracao({
           }
         }}
         rotuloDoBotao={
-          escolhida ? 'Escolher outro horário' : 'Não sei a hora em que nasci'
+          escolhida
+            ? 'Escolher outro horário'
+            : 'Escolher um horário aproximado'
         }
         estado={estado}
         escolha={escolha}

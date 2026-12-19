@@ -12,7 +12,9 @@ const dados = () => ({
   first_name: 'Pessoa',
   last_name: 'Teste',
   birth_date: '1990-05-15',
+  birth_time_unknown: true,
   birth_city_id: cidade().id,
+  residence_city_id: cidade().id,
   consent: true,
 });
 it('conclui atomicamente preservando objetivos, apelido e opções não respondidas', async () => {
@@ -139,6 +141,7 @@ it('grava somente opções explícitas e usa coordenadas do servidor, sem altera
       nickname: 'Apelido novo',
       gender: 'prefer_not-to-say',
       activity_level: 2,
+      birth_time_unknown: undefined,
       birth_time: '14:30',
       residence_city_id: cidade().id,
     },
@@ -170,6 +173,42 @@ it('grava somente opções explícitas e usa coordenadas do servidor, sem altera
     (await chamar(POST, { method: 'POST', usuario: null, body: dados() }))
       .status
   ).toBe(401);
+});
+
+it('pede hora e moradia: sem resposta recusa, e "não sei a hora" fica sem hora (tarefa 283)', async () => {
+  const pessoa = await criarUsuario('patient', undefined, 'free');
+  await executeStatement(
+    "UPDATE profiles SET onboarding_completed=FALSE,birth_time='08:00',birth_time_estimate='08:00' WHERE id=?",
+    [pessoa.id]
+  );
+  const enviar = (extra: Record<string, unknown>) =>
+    chamar(POST, {
+      method: 'POST',
+      usuario: pessoa,
+      body: { ...dados(), ...extra },
+    });
+  for (const extra of [
+    { birth_time_unknown: undefined },
+    { birth_time: '14:30' },
+    { residence_city_id: undefined },
+    { residence_city_id: null },
+  ])
+    expect((await enviar(extra)).status, JSON.stringify(extra)).toBe(400);
+  expect((await enviar({ residence_city_id: 999999999 })).status).toBe(404);
+  expect((await enviar({})).status).toBe(200);
+  expect(
+    await queryRows(
+      'SELECT birth_time,birth_time_estimate,residence_city_id,onboarding_completed FROM profiles WHERE id=?',
+      [pessoa.id]
+    )
+  ).toEqual([
+    {
+      birth_time: null,
+      birth_time_estimate: null,
+      residence_city_id: cidade().id,
+      onboarding_completed: 1,
+    },
+  ]);
 });
 
 it('limita gravações repetidas sem bloquear a leitura da própria sessão', async () => {

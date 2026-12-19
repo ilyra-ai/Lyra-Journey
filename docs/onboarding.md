@@ -1,12 +1,28 @@
 # Onboarding em três etapas
 
-A tarefa 95 substitui as cinco etapas anteriores por **Sobre você**, **Seu mapa** e **Conferir e entrar**, reutilizando os campos e componentes existentes. Os objetivos deixam o onboarding e continuam disponíveis no perfil. Concluir o percurso nunca limpa nem altera os objetivos já salvos. O apelido permanece opcional, com o rótulo “Como Você Gostaria de Ser Chamado”. Gênero e atividade ficam em preferências opcionais, sem seleção inicial inventada; horário e moradia também podem ficar para depois.
+A tarefa 95 substitui as cinco etapas anteriores por **Sobre você**, **Seu mapa** e **Conferir e entrar**, reutilizando os campos e componentes existentes. Os objetivos deixam o onboarding e continuam disponíveis no perfil. Concluir o percurso nunca limpa nem altera os objetivos já salvos. O apelido permanece opcional, com o rótulo “Como Você Gostaria de Ser Chamado”. Gênero e atividade ficam em preferências opcionais, sem seleção inicial inventada. Desde a tarefa 283, horário e moradia também são pedidos (veja abaixo).
 
 A referência consultada em 25/10/2026 foi [Question pages, fonte oficial do GOV.UK Design System](https://github.com/alphagov/govuk-design-system/blob/main/src/patterns/question-pages/index.md): perguntar apenas o necessário, agrupar perguntas relacionadas, identificar opções e permitir retornar. A interface mantém os tokens claros e os componentes do projeto, informa a etapa, conduz o foco ao título ou campo inválido e respeita movimento reduzido.
 
+## O que é pedido e para quê (tarefa 283)
+
+Toda conta nova nasce no Free e responde às mesmas perguntas dos outros perfis. Cada campo mostra na tela a sua finalidade.
+
+| Dado                 | Para quê                                     | Obrigatório                                                                                                       |
+| -------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Nome e sobrenome     | Identificar a conta                          | Sim                                                                                                               |
+| Data de nascimento   | Signo, mapas e idade                         | Sim                                                                                                               |
+| Cidade de nascimento | Céu no lugar do nascimento                   | Sim                                                                                                               |
+| Hora de nascimento   | Ascendente e casas do mapa                   | Pede resposta: hora exata, horário aproximado (`birth_time_window`) ou "Seguir sem a hora" (`birth_time_unknown`) |
+| Cidade onde mora     | Nascer do sol, Lua e horários do dia         | Sim                                                                                                               |
+| Apelido e gênero     | Como a Lyra se dirige à pessoa               | Não                                                                                                               |
+| Atividade física     | Dado de saúde: sugestões de ritmo e descanso | Não                                                                                                               |
+
+O servidor recusa com 400 a falta de moradia, a falta de resposta sobre a hora e duas respostas ao mesmo tempo. "Seguir sem a hora" grava a hora vazia, inclusive apagando uma estimativa anterior.
+
 ## Gravação e consentimento
 
-`POST /api/onboarding` recebe nomes, data de nascimento, identificador da cidade natal, consentimento explícito e os campos opcionais fornecidos. O servidor valida o contrato estrito, idade entre 13 e 120 anos, horário e cidades reais. Não aceita objetivos, titular arbitrário ou coordenadas fornecidas pelo cliente. Nome, dados geográficos canônicos, preferências enviadas, consentimento e conclusão são gravados em uma transação. Campos opcionais omitidos são preservados; horário e moradia aceitam limpeza explícita. Repetir a conclusão não duplica o consentimento da versão vigente.
+`POST /api/onboarding` recebe nomes, data de nascimento, identificador da cidade natal, consentimento explícito e os campos opcionais fornecidos. O servidor valida o contrato estrito, idade entre 13 e 120 anos, horário e cidades reais. Não aceita objetivos, titular arbitrário ou coordenadas fornecidas pelo cliente. Nome, dados geográficos canônicos, preferências enviadas, consentimento e conclusão são gravados em uma transação. Campos opcionais omitidos são preservados. Repetir a conclusão não duplica o consentimento da versão vigente.
 
 A sessão determina o titular. O bloqueio é revalidado dentro da transação, coordenada com a trava administrativa existente. Há limite persistente de 20 solicitações válidas por conta e hora, com 429 e `Retry-After`. A API genérica recusa concluir um perfil pendente sem passar pelo novo formulário. A edição de perfis já concluídos e o controle administrativo de status existente continuam funcionando.
 

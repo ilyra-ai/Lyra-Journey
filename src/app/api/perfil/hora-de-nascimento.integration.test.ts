@@ -307,6 +307,7 @@ describe('Horário escolhido na configuração inicial', () => {
     last_name: 'Teste',
     birth_date: '1990-12-01',
     birth_city_id: cidade().id,
+    residence_city_id: cidade().id,
     consent: true as const,
   });
 
