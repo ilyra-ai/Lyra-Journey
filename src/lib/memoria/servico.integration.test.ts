@@ -8,7 +8,9 @@ import { chamar } from '../../../tests/integration/http';
 import * as rota from '@/app/api/memoria/route';
 import * as extracao from '@/app/api/internal/memoria/gerar/route';
 import {
+  apagarMemorias,
   configurarMemoria,
+  exportarMemorias,
   guardarRelato,
   importarHistoricoNaMemoria,
   preferenciasDaMemoria,
@@ -20,6 +22,7 @@ describe('memória: autorização e fila no MySQL real', () => {
   it('exige sessão e recusa identificador estranho nos parâmetros e correções', async () => {
     expect((await chamar(rota.GET, { usuario: null })).status).toBe(401);
     const pessoa = await criarUsuario();
+    await configurarMemoria(pessoa.id, false, false);
     expect(
       (
         await chamar(rota.GET, {
@@ -57,9 +60,61 @@ describe('memória: autorização e fila no MySQL real', () => {
     ).toBe(401);
   });
 
-  it('mantém o padrão desligado e só grava relatos depois do consentimento', async () => {
+  it('vem ligada e sem nuvem para quem nunca escolheu, e respeita quem desligou', async () => {
+    const nova = await criarUsuario();
+    expect(await preferenciasDaMemoria(nova.id)).toMatchObject({
+      enabled: 1,
+      allow_cloud: 0,
+      purge_pending: 0,
+    });
+    await concluirTurno(
+      nova.id,
+      await iniciarTurno(nova.id, {
+        conversationId: randomUUID(),
+        turnId: randomUUID(),
+        query: 'Gosto de caminhar de manhã.',
+      }),
+      'Relato recebido.'
+    );
+    expect(
+      await contar(
+        'SELECT COUNT(*) AS total FROM memory_episodes WHERE user_id = ?',
+        [nova.id]
+      )
+    ).toBe(1);
+    await configurarMemoria(nova.id, false, false);
+    expect(await preferenciasDaMemoria(nova.id)).toMatchObject({ enabled: 0 });
+    expect(await preferenciasDaMemoria(randomUUID())).toBeNull();
+  });
+
+  it('exporta e apaga sem o serviço enquanto nenhum relato chegou a ele', async () => {
     const pessoa = await criarUsuario();
-    expect(await preferenciasDaMemoria(pessoa.id)).toBeNull();
+    await guardarRelato(pessoa.id, 'Gosto de chá.');
+    expect(await exportarMemorias(pessoa.id)).toBeNull();
+    // Relato que pode ter chegado ao grafo: só vale a remoção confirmada.
+    const outra = await criarUsuario();
+    await guardarRelato(outra.id, 'Gosto de café.');
+    await executeStatement(
+      'UPDATE memory_episodes SET sent_to_graph = TRUE WHERE user_id = ?',
+      [outra.id]
+    );
+    await expect(exportarMemorias(outra.id)).rejects.toThrow();
+    await expect(apagarMemorias(outra.id)).rejects.toThrow();
+    expect(await preferenciasDaMemoria(outra.id)).toMatchObject({
+      enabled: 0,
+      purge_pending: 1,
+    });
+    await apagarMemorias(pessoa.id);
+    expect(await preferenciasDaMemoria(pessoa.id)).toMatchObject({
+      enabled: 0,
+      allow_cloud: 0,
+      purge_pending: 0,
+    });
+  });
+
+  it('não grava relatos com a memória desligada e importa depois de religar', async () => {
+    const pessoa = await criarUsuario();
+    await configurarMemoria(pessoa.id, false, false);
     const pedido = {
       conversationId: randomUUID(),
       turnId: randomUUID(),
@@ -128,7 +183,6 @@ describe('memória: autorização e fila no MySQL real', () => {
     await configurarMemoria(pessoa.id, true, false);
     await guardarRelato(pessoa.id, 'Meu objetivo é caminhar mais.');
     await configurarMemoria(pessoa.id, false, false);
-    expect(await preferenciasDaMemoria(outra.id)).toBeNull();
     expect(
       await contar(
         'SELECT COUNT(*) AS total FROM memory_episodes WHERE user_id = ?',
@@ -145,11 +199,18 @@ describe('memória: autorização e fila no MySQL real', () => {
       status: string;
       attempts: number;
       lease_id: string | null;
+      sent_to_graph: number;
     }>(
-      'SELECT status, attempts, lease_id FROM memory_episodes WHERE user_id = ?',
+      'SELECT status, attempts, lease_id, sent_to_graph FROM memory_episodes WHERE user_id = ?',
       [pessoa.id]
     );
-    expect(linha).toEqual({ status: 'erro', attempts: 1, lease_id: null });
+    // Serviço não configurado no teste: o relato não saiu do MySQL.
+    expect(linha).toEqual({
+      status: 'erro',
+      attempts: 1,
+      lease_id: null,
+      sent_to_graph: 0,
+    });
     expect(await processarFilaDaMemoria()).toEqual({ processado: false });
     expect(
       await contar(

@@ -251,9 +251,10 @@ export function MemoriaDaLyra({
                       Lembrar entre conversas
                     </FieldLabel>
                     <FieldDescription id="descricao-memoria">
-                      Permito organizar relatos das próximas mensagens em
-                      lembranças. Eles podem incluir informações pessoais ou de
-                      saúde que eu escrever.
+                      Já vem ligado: a Lyra organiza relatos das próximas
+                      mensagens em lembranças, que podem incluir informações
+                      pessoais ou de saúde que você escrever. Desligue quando
+                      quiser.
                     </FieldDescription>
                   </FieldContent>
                   <Switch

@@ -414,14 +414,14 @@ describe('diário pessoal (tarefa 135)', () => {
 
   it('leva o relato à fila da memória só com a memória ligada', async () => {
     const desligada = await criarUsuario();
+    await executeStatement(
+      'INSERT INTO memory_preferences (user_id, enabled) VALUES (?, FALSE)',
+      [desligada.id]
+    );
     expect(((await criar(desligada)).json as Relato).memoria).toBe(
       'desativada'
     );
     const ligada = await criarUsuario();
-    await executeStatement(
-      'INSERT INTO memory_preferences (user_id, enabled) VALUES (?, TRUE)',
-      [ligada.id]
-    );
     const r = (await criar(ligada)).json as Relato;
     expect(r.memoria).toBe('na_fila');
     const [episodio] = await queryRows<{ content: string }>(

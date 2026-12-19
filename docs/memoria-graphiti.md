@@ -66,8 +66,9 @@ relatos, com data e episódios de origem.
 
 ## Preferências e exclusão
 
-A memória começa desativada por conta. Ativá-la autoriza usar os próximos
-relatos na personalização entre conversas; importar conversas salvas é uma
+A memória vem ligada (migração 089): os próximos relatos personalizam outras
+conversas, e a pessoa pode desligá-la ou apagá-la quando quiser. Quem já tinha
+escolhido manteve a escolha; depois de apagar, ela fica desligada. Importar conversas salvas é uma
 ação separada. A memória pode conter dados sensíveis quando a pessoa os
 inclui em suas mensagens. A autorização de nuvem é independente e permite
 que mensagens, lembranças e contexto pessoal sejam processados pelos
@@ -91,7 +92,8 @@ exclusão. O histórico integral permanece até a pessoa excluir a conta.
 
 A exportação em Perfil → Privacidade e dados inclui preferências, relatos e
 o grafo, sem vetores ou credenciais. A exclusão da conta só apaga o usuário
-depois de confirmar a remoção do grafo; as verificações de assinatura ativa
+depois de confirmar a remoção do grafo (relatos que nunca saíram da fila do MySQL,
+porque o serviço estava fora do ar, dispensam essa etapa); as verificações de assinatura ativa
 e último administrador são feitas antes e novamente ao eliminar a conta.
 
 ## Verificações

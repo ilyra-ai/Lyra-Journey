@@ -542,7 +542,7 @@ it('desligar escores interrompe cálculo automático; memória e notificações 
     ).toMatchObject({ readiness_score: null, recovery_score: null });
     await alterar(p, 'lyra_memory', false);
     await executeStatement(
-      'INSERT INTO memory_preferences(user_id,enabled) VALUES(?,TRUE)',
+      'INSERT INTO memory_preferences(user_id,enabled) VALUES(?,TRUE) ON DUPLICATE KEY UPDATE enabled=TRUE',
       [u.id]
     );
     const conversationId = randomUUID(),

@@ -5,7 +5,12 @@ import { z } from 'zod';
 
 import { HttpError } from '@/lib/http-error';
 import { executeStatement, queryRows, withTransaction } from '@/lib/mysql/pool';
-import { chamarMemoria, fatoSchema, origemDoAppParaMemoria } from './cliente';
+import {
+  chamarMemoria,
+  fatoSchema,
+  MemoriaNaoAlcancada,
+  origemDoAppParaMemoria,
+} from './cliente';
 
 interface Preferencias extends RowDataPacket {
   user_id: string;
@@ -22,14 +27,40 @@ interface Episodio extends RowDataPacket {
   reference_at: string;
   corrects_fact_id: string | null;
   attempts: number;
+  sent_to_graph: number;
 }
 
-export async function preferenciasDaMemoria(usuario: string) {
+async function lerPreferencias(usuario: string) {
   const [preferencias] = await queryRows<Preferencias>(
     'SELECT * FROM memory_preferences WHERE user_id = ?',
     [usuario]
   );
   return preferencias ?? null;
+}
+
+/**
+ * Quem nunca escolheu recebe o padrão da tabela: memória ligada e nuvem
+ * desligada (tarefa 264). A linha é gravada na primeira leitura porque a fila
+ * e o histórico do chat consultam a preferência por JOIN. O IGNORE cobre duas
+ * leituras simultâneas e a conta que já não existe (volta `null`).
+ */
+export async function preferenciasDaMemoria(usuario: string) {
+  const atuais = await lerPreferencias(usuario);
+  if (atuais) return atuais;
+  await executeStatement(
+    'INSERT IGNORE INTO memory_preferences (user_id) VALUES (?)',
+    [usuario]
+  );
+  return lerPreferencias(usuario);
+}
+
+/** Relatos que nunca saíram da fila estão só no MySQL: o grafo não tem nada. */
+async function temRelatosNoGrafo(usuario: string) {
+  const linhas = await queryRows<{ id: string }>(
+    'SELECT id FROM memory_episodes WHERE user_id = ? AND sent_to_graph = TRUE LIMIT 1',
+    [usuario]
+  );
+  return linhas.length > 0;
 }
 
 export async function configurarMemoria(
@@ -63,8 +94,8 @@ export async function guardarRelato(
 ) {
   if (!(await contaTemRecurso(usuario, 'lyra_memory')))
     throw new HttpError('Seu plano não inclui a memória da Lyra.', 403);
+  const preferencias = await preferenciasDaMemoria(usuario);
   if (corrige) {
-    const preferencias = await preferenciasDaMemoria(usuario);
     if (!preferencias?.enabled || preferencias.purge_pending)
       throw new HttpError(
         'Ative a memória antes de corrigir uma lembrança.',
@@ -102,6 +133,7 @@ export async function importarHistoricoNaMemoria(usuario: string) {
     !(await contaTemRecurso(usuario, 'chat_history'))
   )
     throw new HttpError('Seu plano não inclui a importação da memória.', 403);
+  await preferenciasDaMemoria(usuario);
   return withTransaction(async (conexao) => {
     const [linhas] = await conexao.query<Preferencias[]>(
       'SELECT * FROM memory_preferences WHERE user_id = ? FOR UPDATE',
@@ -259,11 +291,12 @@ export async function recuperarMemorias(
 export async function concluirExclusaoDaMemoria(usuario: string) {
   const preferencias = await preferenciasDaMemoria(usuario);
   if (!preferencias?.purge_pending) return;
-  await chamarMemoria(usuario, '', z.object({ apagado: z.literal(true) }), {
-    metodo: 'DELETE',
-    corpo: { geracao: preferencias.generation },
-    tempo: 15_000,
-  });
+  if (await temRelatosNoGrafo(usuario))
+    await chamarMemoria(usuario, '', z.object({ apagado: z.literal(true) }), {
+      metodo: 'DELETE',
+      corpo: { geracao: preferencias.generation },
+      tempo: 15_000,
+    });
   await withTransaction(async (conexao) => {
     const [linhas] = await conexao.query<Preferencias[]>(
       'SELECT * FROM memory_preferences WHERE user_id = ? FOR UPDATE',
@@ -299,6 +332,7 @@ export async function exportarMemorias(usuario: string) {
       'Aguarde a exclusão da memória antes de exportar.',
       409
     );
+  if (!(await temRelatosNoGrafo(usuario))) return null;
   return chamarMemoria(
     usuario,
     `/exportar?geracao=${preferencias.generation}`,
@@ -377,7 +411,7 @@ export async function processarFilaDaMemoria() {
     if (!pronto.length) return null;
     await conexao.execute(
       `UPDATE memory_episodes SET status = 'processando', lease_id = ?, lease_until = UTC_TIMESTAMP(3) + INTERVAL 15 MINUTE,
-       attempts = attempts + 1, updated_at = UTC_TIMESTAMP(3) WHERE id = ?`,
+       attempts = attempts + 1, sent_to_graph = TRUE, updated_at = UTC_TIMESTAMP(3) WHERE id = ?`,
       [lease, escolhido.id]
     );
     // A pessoa volta ao fim da fila depois de cada tentativa. Uma importação
@@ -413,13 +447,17 @@ export async function processarFilaDaMemoria() {
       [episodio.id, lease]
     );
     return { processado: true };
-  } catch {
+  } catch (erro) {
+    // `sent_to_graph` é o valor anterior a esta tentativa.
+    const enviado =
+      Boolean(episodio.sent_to_graph) || !(erro instanceof MemoriaNaoAlcancada);
     const espera = Math.min(3600, 15 * 2 ** Math.min(episodio.attempts, 8));
     await executeStatement(
-      `UPDATE memory_episodes SET status = 'erro', lease_id = NULL, lease_until = NULL,
+      `UPDATE memory_episodes SET status = 'erro', sent_to_graph = ?, lease_id = NULL, lease_until = NULL,
        next_attempt_at = TIMESTAMPADD(SECOND, ?, UTC_TIMESTAMP(3)), error_message = ?, updated_at = UTC_TIMESTAMP(3)
        WHERE id = ? AND lease_id = ?`,
       [
+        enviado,
         espera,
         'A extração não terminou. O aplicativo tentará novamente automaticamente.',
         episodio.id,

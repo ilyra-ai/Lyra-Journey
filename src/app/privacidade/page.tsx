@@ -99,10 +99,11 @@ export default function PoliticaDePrivacidadePage() {
             agenda e profissionais cadastrados por você.
           </li>
           <li>
-            <strong>Conversas e memória opcional:</strong> mensagens e respostas
-            ficam no histórico da sua conta. Se você ativar a memória, relatos
-            das suas mensagens também podem ser organizados em lembranças,
-            relações e datas para personalizar outras conversas. Esses relatos
+            <strong>Conversas e memória:</strong> mensagens e respostas ficam no
+            histórico da sua conta. A memória vem ligada: relatos das suas
+            mensagens também podem ser organizados em lembranças, relações e
+            datas para personalizar outras conversas. Você pode desligá-la ou
+            apagá-la quando quiser no botão de memória do chat. Esses relatos
             podem conter dados sensíveis que você escrever; não representam
             diagnósticos ou confirmação independente. Mensagens enviadas no modo
             privado não entram na memória, inclusive em importações futuras.
