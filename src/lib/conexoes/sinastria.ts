@@ -424,7 +424,7 @@ export function montarConexao(
   for (const pessoa of [titular, outra]) {
     if (idadeEmAnos(pessoa.data, agora) < IDADE_MINIMA_DAS_CONEXOES)
       throw new HttpError(
-        `As Conexões da Alma são para pessoas a partir de ${IDADE_MINIMA_DAS_CONEXOES} anos. Confira a data de nascimento de ${pessoa.rotulo === 'Você' ? 'você' : pessoa.rotulo}.`,
+        `A leitura da Alma Gêmea é para pessoas a partir de ${IDADE_MINIMA_DAS_CONEXOES} anos. Confira a data de nascimento de ${pessoa.rotulo === 'Você' ? 'você' : pessoa.rotulo}.`,
         422
       );
   }

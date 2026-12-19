@@ -55,6 +55,7 @@ import {
   getVisibleNavigation,
   groupNavigation,
   navegacaoDoConvidado,
+  ROTAS_DO_MENU_SUPERIOR,
 } from './navigation';
 import { CadeadoDoMenu, ItemBloqueado } from './ItemBloqueado';
 import { useAppBloqueado } from '@/hooks/use-app-bloqueado';
@@ -96,15 +97,7 @@ export function Header() {
   const destinoBloqueado = bloqueado ? '/planos' : undefined;
   const fechado = (href: string) =>
     bloqueado && href !== '/' && !rotaLiberada(href);
-  const rotasPrincipais = [
-    '/',
-    '/chat',
-    '/futuros',
-    '/linha-do-tempo',
-    '/relatorio-pessoal',
-    '/planos',
-  ];
-  const principais = rotasPrincipais.flatMap((href) => {
+  const principais = ROTAS_DO_MENU_SUPERIOR.flatMap((href) => {
     const item = itensDoMenu.find(
       (candidato) => candidato.href === href && href !== '/planos'
     );
@@ -120,7 +113,7 @@ export function Header() {
     itensDoMenu.filter(
       (item) =>
         !item.adminOnly &&
-        !rotasPrincipais.includes(item.href) &&
+        !ROTAS_DO_MENU_SUPERIOR.includes(item.href) &&
         item.href !== '/profile'
     )
   );

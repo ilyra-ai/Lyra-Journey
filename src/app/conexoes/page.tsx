@@ -162,7 +162,7 @@ function Conexoes() {
       if (!resposta.ok || !corpo || !('leituras' in corpo)) {
         setErro(
           corpo?.error ??
-            'Não foi possível montar a leitura das Conexões da Alma agora.'
+            'Não foi possível montar a leitura da Alma Gêmea agora.'
         );
         return;
       }
@@ -315,7 +315,7 @@ function Conexoes() {
       {leitura ? (
         <section
           aria-live="polite"
-          aria-label="Leitura das Conexões da Alma"
+          aria-label="Leitura da Alma Gêmea"
           className="grid grid-cols-[minmax(0,1fr)] gap-4"
         >
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
@@ -453,7 +453,7 @@ export default function ConexoesPage() {
   return (
     <AppShell>
       <PageIntro
-        title="Conexões da Alma"
+        title="Alma Gêmea"
         description="Uma comparação simbólica entre dois mapas, para conversar e refletir. Sem veredito, sem porcentagem e sem adivinhar o que a outra pessoa sente."
       />
       <PlanFeatureGate features={['vedic_insights']}>

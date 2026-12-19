@@ -7,8 +7,10 @@ import {
   getPageMeta,
   getVisibleNavigation,
   navegacaoDoConvidado,
+  ROTAS_DO_MENU_SUPERIOR,
   rotuloDaLyra,
 } from './navigation';
+import { rotaLiberadaNoPlano } from '@/lib/plans/rotas';
 
 const INICIO_DA_NAVEGACAO = [
   '/chat',
@@ -74,6 +76,22 @@ describe('navegação com configuração salva', () => {
       getVisibleNavigation(true, config).some((item) => item.href === '/planos')
     ).toBe(false);
   });
+  it('"Alma Gêmea" fica no menu superior, só para o administrador (tarefa 284)', () => {
+    const config = getDefaultPageConfig('app');
+    const noMenu = (admin: boolean) => {
+      const itens = getVisibleNavigation(admin, config, (href) =>
+        rotaLiberadaNoPlano(href, null, admin)
+      );
+      return ROTAS_DO_MENU_SUPERIOR.flatMap(
+        (href) => itens.find((item) => item.href === href)?.label ?? []
+      );
+    };
+    expect(noMenu(true)).toEqual(
+      expect.arrayContaining(['Meu Futuro', 'Alma Gêmea'])
+    );
+    expect(noMenu(false)).not.toContain('Alma Gêmea');
+  });
+
   it('convidado vê as páginas da pessoa, sem administração nem perfil (tarefa 269)', () => {
     const itens = navegacaoDoConvidado(getDefaultPageConfig('app'));
     const hrefs = itens.map((item) => item.href);

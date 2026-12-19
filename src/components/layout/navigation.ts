@@ -99,7 +99,7 @@ export const navigationItems: NavigationDefinition[] = [
   },
   {
     href: '/conexoes',
-    label: 'Conexões da Alma',
+    label: 'Alma Gêmea',
     description:
       'Será que encontrei minha alma gêmea? Uma comparação simbólica entre dois mapas, sem veredito nem porcentagem.',
     icon: HeartHandshake,
@@ -558,6 +558,20 @@ export function getVisibleNavigation(
       (rotaLiberada ? rotaLiberada(item.href) : true)
   );
 }
+
+/**
+ * Itens do menu superior, na ordem. "Alma Gêmea" (tarefa 284), Histórico e
+ * Relatórios só aparecem para o administrador, pela regra das rotas.
+ */
+export const ROTAS_DO_MENU_SUPERIOR: readonly string[] = [
+  '/',
+  '/chat',
+  '/futuros',
+  '/conexoes',
+  '/linha-do-tempo',
+  '/relatorio-pessoal',
+  '/planos',
+];
 
 /**
  * O que o convidado vê no menu (tarefa 269): as páginas da pessoa, menos as

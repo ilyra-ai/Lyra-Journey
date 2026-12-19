@@ -97,7 +97,7 @@ export async function POST(request: Request) {
   } catch (error) {
     const resposta = respostaDeErro(
       error,
-      'Não foi possível montar a leitura das Conexões da Alma agora.'
+      'Não foi possível montar a leitura da Alma Gêmea agora.'
     );
     for (const [chave, valor] of Object.entries(SEM_CACHE))
       resposta.headers.set(chave, valor);
