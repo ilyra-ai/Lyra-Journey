@@ -35,7 +35,15 @@ const ROTAS_DO_APP = [
 ];
 
 describe('destinoObrigatorio', () => {
-  it('visitante só acessa a landing e o login', () => {
+  it('visitante abre o modo convidado; quem tem conta volta ao app (tarefa 269)', () => {
+    expect(destinoObrigatorio(null, '/convidado')).toBeNull();
+    expect(destinoObrigatorio(sessao(true), '/convidado')).toBe('/');
+    expect(destinoObrigatorio(sessao(false), '/convidado')).toBe('/onboarding');
+    // Um destino guardado não vale aqui: ele é do login.
+    expect(destinoObrigatorio(sessao(true), '/convidado', '/planos')).toBe('/');
+  });
+
+  it('visitante só acessa a landing, o login e o modo convidado', () => {
     expect(destinoObrigatorio(null, '/')).toBeNull();
     expect(destinoObrigatorio(null, '/login')).toBeNull();
     expect(destinoObrigatorio(null, '/onboarding')).toBe('/login');

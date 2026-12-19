@@ -1,15 +1,10 @@
 'use client';
 
-import {
-  type CSSProperties,
-  type ReactNode,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
 import Image, { type ImageProps, type StaticImageData } from 'next/image';
 import Link from 'next/link';
 import localFont from 'next/font/local';
+import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   Check,
@@ -32,8 +27,8 @@ import luaTransparente from '@/assets/celestial/lua-transparente.png';
 import lotusTransparente from '@/assets/celestial/temas/sensibilidade.png';
 import { ConviteDaAssinatura } from '@/components/landing/ConviteDaAssinatura';
 import { EscolhaDoTema } from '@/components/landing/EscolhaDoTema';
-import { ExperimenteGratis } from '@/components/landing/ExperimenteGratis';
 import { LogoILyra } from '@/components/marca/ilyra/LogoILyra';
+import { ROTA_DO_CONVIDADO } from '@/lib/auth/destino-de-acesso';
 import { marcarEtapa } from '@/lib/funil/cliente';
 import { ThemeToggleButton } from '@/components/theme/ThemeControls';
 import { usePublicSitePageConfig } from '@/hooks/use-public-site-page-config';
@@ -179,9 +174,7 @@ function comGrafiaDaMarca(texto: string) {
   );
 }
 
-const semAssinatura = () => () => undefined;
-/** A URL só muda por `replaceState` ao fechar o modal, logo abaixo. */
-const lerPedidoPeloLink = () =>
+const pedidoPeloLink = () =>
   new URLSearchParams(window.location.search).get('experimente') === '1';
 
 export function LandingPage({ overrideConfig, previewMode = false }: Props) {
@@ -189,7 +182,7 @@ export function LandingPage({ overrideConfig, previewMode = false }: Props) {
     usePublicSitePageConfig('landing');
   const config = overrideConfig ?? publicada;
   const [menuAberto, setMenuAberto] = useState(false);
-  const [experimentando, setExperimentando] = useState(false);
+  const router = useRouter();
   const [convite, setConvite] = useState<string | null>(null);
   const [catalogo, setCatalogo] = useState<Catalogo>({
     estado: 'carregando',
@@ -197,29 +190,24 @@ export function LandingPage({ overrideConfig, previewMode = false }: Props) {
   });
   const [tentativa, setTentativa] = useState(0);
 
-  // Link do cartão compartilhado (tarefa 168): `/?experimente=1` abre o
-  // Experimente Grátis. Ao fechar, o parâmetro sai da barra de endereço.
-  const pedidoPeloLink = useSyncExternalStore(
-    semAssinatura,
-    lerPedidoPeloLink,
-    () => false
-  );
-  // Fechar precisa mudar estado: a URL sozinha não renderiza de novo.
-  const [linkAtendido, setLinkAtendido] = useState(false);
-  const abrirPeloLink = pedidoPeloLink && !linkAtendido && !previewMode;
-
   // Funil anônimo (tarefa 170): uma visita por sessão da aba; a prévia do
   // editor não conta.
   useEffect(() => {
     if (previewMode) return;
     marcarEtapa('visita_landing', '', { umaVezPorSessao: true });
-    if (lerPedidoPeloLink())
+    // Link do cartão compartilhado (tarefa 168): `/?experimente=1` abre o app
+    // em modo convidado.
+    if (pedidoPeloLink()) {
       marcarEtapa('iniciou_descoberta', 'link', { umaVezPorSessao: true });
-  }, [previewMode]);
+      router.replace(ROTA_DO_CONVIDADO);
+    }
+  }, [previewMode, router]);
 
   function experimentar(origem: 'inicio' | 'mapa') {
-    if (!previewMode) marcarEtapa('iniciou_descoberta', origem);
-    setExperimentando(true);
+    if (previewMode) return;
+    marcarEtapa('iniciou_descoberta', origem);
+    // Abre o app em modo convidado, sem pop-up (tarefa 269).
+    router.push(ROTA_DO_CONVIDADO);
   }
 
   function abrirConvite(mapa: { id: string; title: string }) {
@@ -372,7 +360,9 @@ export function LandingPage({ overrideConfig, previewMode = false }: Props) {
                           abrem o convite da assinatura (tarefa 161). */}
                       <button
                         type="button"
-                        aria-haspopup="dialog"
+                        aria-haspopup={
+                          mapa.id === MAPA_GRATUITO ? undefined : 'dialog'
+                        }
                         className={styles.textLink}
                         onClick={() =>
                           mapa.id === MAPA_GRATUITO
@@ -698,11 +688,10 @@ export function LandingPage({ overrideConfig, previewMode = false }: Props) {
             </h1>
             <p className={styles.heroDescription}>{config.hero.description}</p>
             <div className={styles.heroActions}>
-              {/* Experimente Grátis (tarefa 157): abre a leitura sem conta. */}
+              {/* Experimente Grátis (tarefa 269): abre o app em modo convidado. */}
               <button
                 type="button"
                 onClick={() => experimentar('inicio')}
-                aria-haspopup="dialog"
                 className={`${styles.primaryButton} ${styles.trialButton}`}
               >
                 <Sparkles aria-hidden="true" />
@@ -767,24 +756,6 @@ export function LandingPage({ overrideConfig, previewMode = false }: Props) {
         </nav>
         <p>{config.footer.note}</p>
       </footer>
-      <ExperimenteGratis
-        aberto={experimentando || abrirPeloLink}
-        aoFechar={() => {
-          if (pedidoPeloLink) {
-            const url = new URL(window.location.href);
-            url.searchParams.delete('experimente');
-            window.history.replaceState(
-              window.history.state,
-              '',
-              url.pathname + url.search + url.hash
-            );
-          }
-          setLinkAtendido(true);
-          setExperimentando(false);
-        }}
-        destinoDaAssinatura={config.hero.primaryCtaHref}
-        classeDoBotaoPrincipal={styles.primaryButton}
-      />
       {/* Primeira visita: demonstração do tema escuro e claro e a escolha. */}
       <EscolhaDoTema desligada={previewMode} />
       <ConviteDaAssinatura

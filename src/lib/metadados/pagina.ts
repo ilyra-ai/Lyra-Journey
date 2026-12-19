@@ -27,6 +27,11 @@ export const METADADOS_FORA_DO_MENU = {
     description:
       'Entre ou crie a sua conta na iLyra para ver os seus sinais do dia.',
   },
+  convidado: {
+    title: 'Experimente grátis',
+    description:
+      'Conheça a iLyra por dentro, sem criar conta, e veja o que cada plano abre.',
+  },
   onboarding: {
     title: 'Primeiros passos',
     description:

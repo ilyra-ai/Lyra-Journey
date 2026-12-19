@@ -1,7 +1,13 @@
 import type { AppSession } from '@/types/app-session';
 
-// Rotas abertas a visitantes: a landing (`/`) e a tela de login/cadastro.
-export const ROTAS_PUBLICAS: ReadonlySet<string> = new Set(['/', '/login']);
+/** O app em modo convidado, sem conta (tarefa 269). */
+export const ROTA_DO_CONVIDADO = '/convidado';
+// Rotas abertas a visitantes: a landing (`/`), o login/cadastro e o convidado.
+export const ROTAS_PUBLICAS: ReadonlySet<string> = new Set([
+  '/',
+  '/login',
+  ROTA_DO_CONVIDADO,
+]);
 export const ROTA_LOGIN = '/login';
 export const ROTA_ONBOARDING = '/onboarding';
 export const ROTA_INICIAL = '/';
@@ -17,10 +23,11 @@ export const ROTAS_SEMPRE_LIBERADAS: ReadonlySet<string> = new Set([
  * Decide para onde a sessão precisa ir a partir da rota aberta.
  * Devolve `null` quando a rota é permitida e o destino obrigatório quando não é.
  *
- * - Visitante: só a landing e o login; o resto vai para o login.
+ * - Visitante: só a landing, o login e o modo convidado; o resto vai para o login.
  * - Conta sem onboarding concluído: só o onboarding, de qualquer rota e por
  *   qualquer caminho (link, endereço digitado ou botão "voltar").
- * - Conta com onboarding concluído: login e onboarding voltam ao painel.
+ * - Conta com onboarding concluído: login, onboarding e modo convidado voltam
+ *   ao painel.
  */
 export function destinoObrigatorio(
   session: AppSession | null,
@@ -38,6 +45,10 @@ export function destinoObrigatorio(
 
   if (!session.user.onboarding_completed) {
     return pathname === ROTA_ONBOARDING ? null : ROTA_ONBOARDING;
+  }
+
+  if (pathname === ROTA_DO_CONVIDADO) {
+    return ROTA_INICIAL;
   }
 
   if (pathname === ROTA_LOGIN || pathname === ROTA_ONBOARDING) {

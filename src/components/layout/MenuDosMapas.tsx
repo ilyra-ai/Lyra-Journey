@@ -18,12 +18,18 @@ import {
 import { cn } from '@/lib/utils';
 
 import styles from './CelestialNavigation.module.css';
+import { ItemBloqueado } from './ItemBloqueado';
 
 /**
  * "Mapas" no menu principal (tarefa 239): os quatro mapas, cada um com a
- * ilustração e uma frase, abrindo o painel na aba escolhida.
+ * ilustração e uma frase, abrindo o painel na aba escolhida. Com `destinoBloqueado`, os itens
+ * aparecem com cadeado e levam aos planos (tarefa 269).
  */
-export function MenuDosMapas() {
+export function MenuDosMapas({
+  destinoBloqueado,
+}: {
+  destinoBloqueado?: string;
+}) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -39,12 +45,16 @@ export function MenuDosMapas() {
       >
         {MAPAS_DO_MENU.map((mapa) => (
           <DropdownMenuItem key={mapa.aba} asChild>
-            <Link href={hrefDoMapa(mapa.aba)} className={styles.mapaItem}>
+            <Link
+              href={destinoBloqueado ?? hrefDoMapa(mapa.aba)}
+              className={styles.mapaItem}
+            >
               <Image src={mapa.arte} alt="" width={48} height={48} />
               <span>
                 <strong>{mapa.nome}</strong>
                 <small>{mapa.descricao}</small>
               </span>
+              {destinoBloqueado ? <ItemBloqueado /> : null}
             </Link>
           </DropdownMenuItem>
         ))}

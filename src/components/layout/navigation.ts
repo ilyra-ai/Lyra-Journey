@@ -1,4 +1,5 @@
 import { rotaSoDoAdministrador } from '@/lib/plans/rotas';
+import { caminhoAtivo } from '@/lib/plataforma/grupos';
 import { rotaForaDaNavegacao } from '@/lib/site-page-config/runtime';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -555,6 +556,19 @@ export function getVisibleNavigation(
       (!rotaSoDoAdministrador(item.href) || isAdmin) &&
       (!item.userOnly || !isAdmin) &&
       (rotaLiberada ? rotaLiberada(item.href) : true)
+  );
+}
+
+/**
+ * O que o convidado vê no menu (tarefa 269): as páginas da pessoa, menos as
+ * de grupos que a plataforma pode desligar, porque o estado deles só é
+ * conhecido com sessão, e menos o Perfil, que pertence a uma conta.
+ */
+export function navegacaoDoConvidado(appConfig?: AppPageConfig) {
+  return getVisibleNavigation(
+    false,
+    appConfig,
+    (href) => href !== '/profile' && caminhoAtivo(href, undefined)
   );
 }
 

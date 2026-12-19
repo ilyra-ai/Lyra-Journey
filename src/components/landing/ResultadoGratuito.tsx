@@ -46,7 +46,7 @@ function dataPorExtenso(data: string) {
  * Resultado do Experimente Grátis (tarefas 157 e 158): leitura solar com a
  * voz do Motor Lyra, reflexão do dia, a origem de cada trecho e uma
  * microconversa pela base curada. A pergunta e a resposta vivem só neste
- * componente: somem ao fechar o modal ou refazer a leitura.
+ * componente: somem ao sair da página ou refazer a leitura.
  */
 export function ResultadoGratuito({
   descoberta,

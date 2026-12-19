@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest';
 import type { AppPageConfig } from '@/lib/site-page-config/schema';
 import { getDefaultPageConfig } from '@/lib/site-page-config/defaults';
 
-import { getPageMeta, getVisibleNavigation, rotuloDaLyra } from './navigation';
+import {
+  getPageMeta,
+  getVisibleNavigation,
+  navegacaoDoConvidado,
+  rotuloDaLyra,
+} from './navigation';
 
 const INICIO_DA_NAVEGACAO = [
   '/chat',
@@ -69,6 +74,17 @@ describe('navegação com configuração salva', () => {
       getVisibleNavigation(true, config).some((item) => item.href === '/planos')
     ).toBe(false);
   });
+  it('convidado vê as páginas da pessoa, sem administração nem perfil (tarefa 269)', () => {
+    const itens = navegacaoDoConvidado(getDefaultPageConfig('app'));
+    const hrefs = itens.map((item) => item.href);
+    expect(hrefs).toEqual(
+      expect.arrayContaining(['/', '/chat', '/futuros', '/semana', '/planos'])
+    );
+    expect(itens.some((item) => item.adminOnly)).toBe(false);
+    for (const href of ['/profile', '/conexoes', '/linha-do-tempo', '/goals'])
+      expect(hrefs).not.toContain(href);
+  });
+
   it('atualiza nomes antigos da Lyra sem alterar destino, atalho ou permissões', () => {
     const config = getDefaultPageConfig('app');
     const chat = config.sidebar.items.find((item) => item.href === '/chat')!;

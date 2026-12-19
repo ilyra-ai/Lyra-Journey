@@ -28,16 +28,25 @@ import {
   PARENTES_DO_MENU,
 } from '@/components/dashboard/parentes';
 import { NOMES_DOS_VINCULOS } from '@/lib/lyra/vinculos-familiares';
-import { getVisibleNavigation, groupNavigation } from './navigation';
+import { ItemBloqueado } from './ItemBloqueado';
+import {
+  getVisibleNavigation,
+  groupNavigation,
+  navegacaoDoConvidado,
+} from './navigation';
 import { useIsAdmin } from '@/hooks/use-is-admin';
 import { useRotaLiberada } from '@/hooks/use-rota-liberada';
+import { ROTA_DO_CONVIDADO } from '@/lib/auth/destino-de-acesso';
 import { usePublicSitePageConfig } from '@/hooks/use-public-site-page-config';
 
 /** Menu suspenso móvel; a administração permanece na engrenagem própria. */
 export function MobileSidebar({
   aoAbrirPlanos,
+  destinoBloqueado,
 }: {
   aoAbrirPlanos: () => void;
+  /** Com ele, tudo aparece com cadeado e leva aos planos (tarefa 269). */
+  destinoBloqueado?: string;
 }) {
   const isAdmin = useIsAdmin();
   const { config: appConfig } = usePublicSitePageConfig('app');
@@ -45,10 +54,18 @@ export function MobileSidebar({
   const [parentesAbertos, setParentesAbertos] = useState(false);
 
   const grupos = groupNavigation(
-    getVisibleNavigation(isAdmin, appConfig, rotaLiberada).filter(
-      (item) => !item.adminOnly && item.href !== '/planos'
-    )
+    (destinoBloqueado
+      ? navegacaoDoConvidado(appConfig)
+      : getVisibleNavigation(isAdmin, appConfig, rotaLiberada)
+    ).filter((item) => !item.adminOnly && item.href !== '/planos')
   );
+
+  // O Painel é a única página aberta ao convidado.
+  const fechado = (href: string) => Boolean(destinoBloqueado) && href !== '/';
+  const destinoDoItem = (href: string) => {
+    if (!destinoBloqueado) return href;
+    return fechado(href) ? destinoBloqueado : ROTA_DO_CONVIDADO;
+  };
 
   return (
     <DropdownMenu>
@@ -74,7 +91,7 @@ export function MobileSidebar({
           <DropdownMenuLabel className="text-primary">Mapas</DropdownMenuLabel>
           {MAPAS_DO_MENU.map((mapa) => (
             <DropdownMenuItem asChild key={mapa.aba}>
-              <Link href={hrefDoMapa(mapa.aba)}>
+              <Link href={destinoBloqueado ?? hrefDoMapa(mapa.aba)}>
                 <Image
                   src={mapa.arte}
                   alt=""
@@ -83,6 +100,7 @@ export function MobileSidebar({
                   className="size-5 object-contain"
                 />
                 {mapa.nome}
+                {destinoBloqueado ? <ItemBloqueado /> : null}
               </Link>
             </DropdownMenuItem>
           ))}
@@ -107,11 +125,14 @@ export function MobileSidebar({
           {parentesAbertos ? (
             <>
               <DropdownMenuItem asChild className="pl-8">
-                <Link href={HREF_DO_PARENTESCO}>Todos</Link>
+                <Link href={destinoBloqueado ?? HREF_DO_PARENTESCO}>
+                  Todos
+                  {destinoBloqueado ? <ItemBloqueado /> : null}
+                </Link>
               </DropdownMenuItem>
               {PARENTES_DO_MENU.map((id) => (
                 <DropdownMenuItem asChild key={id} className="pl-8">
-                  <Link href={hrefDoParente(id)}>
+                  <Link href={destinoBloqueado ?? hrefDoParente(id)}>
                     <Image
                       src={ILUSTRACAO_DO_VINCULO[id]}
                       alt=""
@@ -120,6 +141,7 @@ export function MobileSidebar({
                       className="size-6 object-contain"
                     />
                     {NOMES_DOS_VINCULOS[id]}
+                    {destinoBloqueado ? <ItemBloqueado /> : null}
                   </Link>
                 </DropdownMenuItem>
               ))}
@@ -133,9 +155,10 @@ export function MobileSidebar({
             </DropdownMenuLabel>
             {itens.map((item) => (
               <DropdownMenuItem asChild key={item.href}>
-                <Link href={item.href}>
+                <Link href={destinoDoItem(item.href)}>
                   <item.icon aria-hidden="true" />
                   {item.label}
+                  {fechado(item.href) ? <ItemBloqueado /> : null}
                 </Link>
               </DropdownMenuItem>
             ))}

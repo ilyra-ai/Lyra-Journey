@@ -61,7 +61,7 @@ export default function PoliticaDePrivacidadePage() {
             data de nascimento, usados só para calcular a leitura do mapa
             ocidental naquele momento. Não são gravados em banco, cookie,
             armazenamento do navegador, endereço da página ou registro de
-            atividade, e somem ao fechar a janela. Para limitar abusos, contamos
+            atividade, e somem ao sair da página. Para limitar abusos, contamos
             os pedidos numa janela de uma hora por um código irreversível (hash)
             do endereço de rede, apagado depois que a janela vence; o nome e a
             data nunca entram nessa contagem. Se você marcar a opção de levar a
