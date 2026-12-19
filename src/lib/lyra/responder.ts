@@ -213,7 +213,6 @@ function respostaQuantum(texto: string): RespostaDaLyra {
         quantum.definicao,
         'Para calcular o seu Score de Ação, me diga: energia (0 a 10), pressão externa (0 a 10) e tempo disponível em minutos. Exemplo: "score de ação com energia 6, pressão 4 e tempo 20".',
         `Só vale executar com ${SA_MINIMO} ou mais; abaixo disso, diminua o escopo da ação.`,
-        'Indisponível por enquanto: a camada de Desenho Humano (a Lyra ainda não calcula o mapa de HD).',
       ].join('\n'),
     };
   }

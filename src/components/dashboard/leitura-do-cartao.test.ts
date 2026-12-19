@@ -25,7 +25,6 @@ const leitura = {
   },
   quantum: {
     texto: 'Score de Ação.',
-    indisponivel: ['Desenho Humano não é calculado.'],
   },
   percepcoes: [],
   vinculos: null,
@@ -52,17 +51,14 @@ describe('textos do cartão dos mapas (tarefa 240)', () => {
     expect(paragrafos.filter((p) => p === 'Lua em Touro.')).toHaveLength(1);
   });
 
-  it('o Samādhi traz a síntese e os três planos; o Quântico, o que falta', () => {
+  it('o Samādhi traz a síntese e os três planos; o Quântico, só a leitura', () => {
     expect(paragrafosDoMapa(leitura, 'samadhi')).toEqual([
       'Síntese.',
       'Plano terrestre.',
       'Plano sutil.',
       'Plano celestial.',
     ]);
-    expect(paragrafosDoMapa(leitura, 'quantum')).toEqual([
-      'Score de Ação.',
-      'Desenho Humano não é calculado.',
-    ]);
+    expect(paragrafosDoMapa(leitura, 'quantum')).toEqual(['Score de Ação.']);
   });
 
   it('o ocidental traz resumo, ascendente e até três planetas além do Sol', () => {

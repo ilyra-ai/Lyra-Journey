@@ -105,11 +105,6 @@ function ResumosDoDia({ dia }: { dia: Dia }) {
             {tipo.id === 'samadhi' ? (
               <p>{dia.leitura!.samadhi.celestial}</p>
             ) : null}
-            {tipo.id === 'quantum'
-              ? dia.leitura!.quantum.indisponivel.map((item) => (
-                  <p key={item}>{item}</p>
-                ))
-              : null}
           </section>
         ))
       ) : (

@@ -128,8 +128,7 @@ function LeituraDaLyraPainel({ leitura }: { leitura: LeituraDaLyra }) {
           </p>
           <p>{leitura.quantum.texto}</p>
           <p className="text-xs text-muted-foreground">
-            Indisponível por enquanto: {leitura.quantum.indisponivel.join('; ')}
-            . No chat, peça &quot;score de ação com energia 6, pressão 4 e tempo
+            No chat, peça &quot;score de ação com energia 6, pressão 4 e tempo
             20&quot;.
           </p>
         </TabsContent>

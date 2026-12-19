@@ -200,7 +200,9 @@ describe('mapa natal e dia védico', () => {
     );
     expect(leitura.vedico.lua).toMatch(/Krittika/);
     expect(leitura.samadhi.terrestre).toMatch(/Roda de Cura/);
-    expect(leitura.quantum.indisponivel.join(' ')).toMatch(/Desenho Humano/);
+    expect(leitura.quantum).toEqual({
+      texto: expect.stringMatching(/Score de Ação/),
+    });
     expect(leitura.percepcoes.length).toBeGreaterThanOrEqual(3);
 
     // Nova Délhi, 12/10/2026: nascer do sol às 06:19 IST (00:49:46 UTC no

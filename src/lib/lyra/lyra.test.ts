@@ -163,10 +163,11 @@ describe('leitura do mapa pelo motor da Lyra', () => {
     expect(leitura.percepcoes.length).toBeLessThanOrEqual(5);
   });
 
-  it('Samādhi e Quântico declaram o que não é calculado', () => {
+  it('o Samādhi declara o que não é calculado; o Quântico não anuncia camadas ausentes', () => {
     expect(leitura.samadhi.terrestre).toMatch(/Roda de Cura/);
     expect(leitura.samadhi.indisponivel.join(' ')).toMatch(/estágio alquímico/);
-    expect(leitura.quantum.indisponivel.join(' ')).toMatch(/Desenho Humano/);
+    expect(leitura.quantum).toEqual({ texto: expect.any(String) });
+    expect(leitura.quantum.texto).not.toMatch(/Indisponível|Arkático|HD/);
   });
 
   it('sem hora de nascimento, o Lagna fica indisponível em vez de inventado', () => {
@@ -258,9 +259,9 @@ describe('respostas da Lyra sem IA', () => {
       contexto
     );
     expect(baixo?.texto).toMatch(/reduza o escopo/);
-    expect(
-      responderComoLyra('o que é o mapa quantum?', contexto)?.texto
-    ).toMatch(/Desenho Humano/);
+    const definicao = responderComoLyra('o que é o mapa quantum?', contexto);
+    expect(definicao?.texto).toMatch(/Desenho Humano/);
+    expect(definicao?.texto).not.toMatch(/Indisponível/);
     // Nome em português (tarefa 238); o nome antigo continua reconhecido.
     const quantico = responderComoLyra('o que é o mapa quântico?', contexto);
     expect(quantico?.assunto).toBe('mapa-quantum');

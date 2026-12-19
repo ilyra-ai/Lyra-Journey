@@ -38,7 +38,7 @@ export function paragrafosDoMapa(
       leitura.samadhi.celestial,
     ]);
   }
-  return semVazios([leitura.quantum.texto, ...leitura.quantum.indisponivel]);
+  return semVazios([leitura.quantum.texto]);
 }
 
 /** Leitura ocidental: resumo, ascendente e os três primeiros planetas. */

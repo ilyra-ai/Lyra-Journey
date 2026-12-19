@@ -41,8 +41,8 @@ import {
  * - Lyra DM Samādhi: só as pontes que o método define de forma fixa
  *   (elemento dominante → Roda de Cura, metais, chakras dos planetas, Mūla);
  *   o restante é declarado simbólico ou indisponível;
- * - Quântico: o que depende do estado do momento (energia, pressão, tempo) e
- *   o que está indisponível (Desenho Humano).
+ * - Quântico: o que depende do estado do momento (energia, pressão, tempo).
+ *   Camadas sem cálculo (Desenho Humano, Arkático) não são anunciadas na tela.
  * As frases são montadas por regras a partir das tabelas curadas; a mesma
  * entrada gera sempre a mesma leitura.
  */
@@ -81,7 +81,6 @@ export interface LeituraDaLyra {
   };
   quantum: {
     texto: string;
-    indisponivel: string[];
   };
   /** De 3 a 5 percepções principais (regra do método Samādhi). */
   percepcoes: string[];
@@ -469,10 +468,6 @@ export function lerMapaComoLyra(mapa: MapaNatal): LeituraDaLyra {
     },
     quantum: {
       texto: `O Mapa Quântico é lido no momento: informe a sua energia (0 a 10), a pressão externa (0 a 10), o tempo disponível e o objetivo do ciclo, e a Lyra calcula o Score de Ação de cada ação candidata. Só vale executar com ${SA_MINIMO} ou mais; abaixo disso, diminua o escopo. A regra de ouro: a sensação honesta do corpo vale mais que a ambição da mente.`,
-      indisponivel: [
-        'mapa de Desenho Humano (autoridade, tipo, perfil e canais): a Lyra ainda não calcula o HD',
-        'Mapa Arkático: pessoal e simbólico, sem regra de cálculo nos documentos',
-      ],
     },
     percepcoes: percepcoes.slice(0, 5),
     vinculos: lerVinculosFamiliares(mapa),
