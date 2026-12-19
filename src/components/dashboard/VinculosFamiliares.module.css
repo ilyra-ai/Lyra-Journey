@@ -646,6 +646,14 @@
   border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
   background: color-mix(in srgb, currentColor 13%, hsl(var(--card)));
 }
+/* "Pede atenção" igual nos dois temas: branco sobre vermelho, contraste
+   6,5:1 (tarefa 279).
+   Vem depois do fundo comum dos selos para prevalecer. */
+.chip.atrito {
+  border-color: #b3261e;
+  background: #b3261e;
+  color: #fff;
+}
 .texto {
   font-size: 0.95rem;
   line-height: 1.5;
