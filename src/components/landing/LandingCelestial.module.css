@@ -1080,6 +1080,7 @@
 :global(html.light) .page .highlight {
   background: linear-gradient(125deg, #efe3c466, #fbf6ea);
 }
+:global(html.light) .page .mapCard,
 :global(html.light) .page .planCard {
   background: linear-gradient(160deg, #f3e7c977, #fdfaf2);
 }
