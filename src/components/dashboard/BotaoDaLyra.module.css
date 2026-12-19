@@ -1,0 +1,80 @@
+/* Atalho flutuante para /chat (tarefa 251): pílula pequena e translúcida,
+   no dourado do app, que não disputa atenção com o conteúdo do painel. */
+.botao {
+  position: fixed;
+  z-index: 40;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 16px 4px 4px;
+  border: 1px solid rgb(241 223 148 / 0.35);
+  border-radius: 999px;
+  background: rgb(24 25 31 / 0.72);
+  color: #f1df94;
+  font-family: var(--font-varela), sans-serif;
+  font-size: 0.875rem;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  box-shadow: 0 8px 22px -10px rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(10px);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+.botao:hover {
+  transform: translateY(-1px);
+  border-color: rgb(241 223 148 / 0.6);
+  box-shadow: 0 12px 26px -10px rgb(0 0 0 / 0.6);
+}
+.botao:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+.icone {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgb(241 223 148 / 0.14);
+}
+.icone > * {
+  width: 22px;
+  height: 22px;
+}
+:global(html.light) .botao {
+  border-color: rgb(122 85 18 / 0.25);
+  background: rgb(255 252 244 / 0.86);
+  color: #7a5512;
+  box-shadow: 0 8px 22px -12px rgb(84 58 22 / 0.45);
+}
+:global(html.light) .botao:hover {
+  border-color: rgb(122 85 18 / 0.45);
+}
+:global(html.light) .icone {
+  background: rgb(122 85 18 / 0.1);
+}
+
+/* Celular: só o símbolo, num círculo de 48 px (alvo de toque confortável). */
+@media (max-width: 639px) {
+  .botao {
+    min-height: 48px;
+    padding: 5px;
+  }
+  .texto {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botao {
+    transition: none;
+  }
+  .botao:hover {
+    transform: none;
+  }
+}

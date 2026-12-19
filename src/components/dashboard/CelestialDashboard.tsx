@@ -36,7 +36,7 @@ import type { LeituraDaLyra } from '@/lib/lyra/leitura-do-mapa';
 import type { LeituraTropical } from '@/lib/lyra/leitura-tropical';
 import identidade from '@/components/public/CelestialIdentity.module.css';
 import { cn } from '@/lib/utils';
-import { CelestialChat } from './CelestialChat';
+import { BotaoDaLyra } from './BotaoDaLyra';
 import { PrevencaoCard } from './PrevencaoCard';
 import { VinculosFamiliares } from './VinculosFamiliares';
 import {
@@ -573,7 +573,7 @@ export function CelestialDashboard() {
             </section>
           </div>
           <PrevencaoCard className={cn(styles.card, 'mt-6')} />
-          <CelestialChat nome={profile?.first_name ?? null} />
+          <BotaoDaLyra />
           <div className={styles.footer}>iLyra</div>
         </>
       ) : null}
