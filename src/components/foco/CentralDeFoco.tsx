@@ -1,4 +1,6 @@
 'use client';
+import ponte from '@/assets/celestial/temas/obstaculos.png';
+import lotus from '@/assets/celestial/temas/sensibilidade.png';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useKeyedResource } from '@/hooks/use-keyed-resource';
@@ -539,7 +541,7 @@ export function CentralDeFoco() {
         }}
       >
         <DialogContent aria-modal="true" className="sm:max-w-lg">
-          <DialogHeader>
+          <DialogHeader imagem={lotus}>
             <DialogTitle>Como você ficou depois?</DialogTitle>
             <DialogDescription>
               Percepção opcional. Você pode fechar e registrar depois pelo
@@ -616,7 +618,7 @@ export function CentralDeFoco() {
         }}
       >
         <DialogContent aria-modal="true" className="sm:max-w-md">
-          <DialogHeader>
+          <DialogHeader imagem={ponte}>
             <DialogTitle>Remover esta sessão?</DialogTitle>
             <DialogDescription>
               O registro e a percepção serão removidos e os totais serão

@@ -1,5 +1,6 @@
 'use client';
 
+import lua from '@/assets/celestial/lua-transparente.png';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Bell, Clock3, Plus, RefreshCw } from 'lucide-react';
@@ -792,7 +793,7 @@ export function CentralDeLembretes() {
         }}
       >
         <DialogContent onCloseAutoFocus={devolverFoco}>
-          <DialogHeader>
+          <DialogHeader imagem={lua}>
             <DialogTitle>
               {edicao?.lembrete ? 'Editar lembrete' : 'Novo lembrete'}
             </DialogTitle>

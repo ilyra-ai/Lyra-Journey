@@ -4,6 +4,7 @@ import * as React from 'react';
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import { Check, ChevronRight, Circle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import tema from './TemaDoPopup.module.css';
 
 /**
  * Menu suspenso não modal por padrão, como no padrão "menu button" da WAI-ARIA
@@ -54,6 +55,7 @@ const DropdownMenuSubContent = React.forwardRef<
   <DropdownMenuPrimitive.SubContent
     ref={ref}
     className={cn(
+      tema.tema,
       'z-50 min-w-48 overflow-hidden rounded-md border border-border bg-popover p-1.5 text-popover-foreground shadow-lg origin-(--radix-dropdown-menu-content-transform-origin) duration-(--duracao-rapida) data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
       className
     )}
@@ -73,6 +75,7 @@ const DropdownMenuContent = React.forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
+        tema.tema,
         'z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-48 overflow-y-auto overflow-x-hidden rounded-md border border-border bg-popover p-1.5 text-popover-foreground shadow-lg origin-(--radix-dropdown-menu-content-transform-origin) duration-(--duracao-rapida) data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
         className
       )}

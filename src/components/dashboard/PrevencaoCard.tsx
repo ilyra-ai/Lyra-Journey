@@ -1,5 +1,6 @@
 'use client';
 
+import arvore from '@/assets/celestial/temas/bem-estar.png';
 import { useCallback, useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -22,6 +23,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -394,14 +396,12 @@ export function PrevencaoCard({ className }: { className?: string }) {
 
       <Dialog open={aberto} onOpenChange={setAberto}>
         <DialogContent className="sm:max-w-3xl">
-          <div className="space-y-1 pr-6">
-            <DialogTitle className="font-display text-2xl">
-              Cuidar de você: prevenção
-            </DialogTitle>
+          <DialogHeader imagem={arvore}>
+            <DialogTitle>Cuidar de você: prevenção</DialogTitle>
             <DialogDescription className="leading-6">
               {plano.aviso}
             </DialogDescription>
-          </div>
+          </DialogHeader>
           <Tabs defaultValue="exames" className="mt-2">
             <TabsList className="grid h-auto w-full grid-cols-2 sm:grid-cols-4">
               <TabsTrigger value="exames" className="gap-1.5 whitespace-normal">

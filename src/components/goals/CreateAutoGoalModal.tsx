@@ -1,7 +1,7 @@
 'use client';
 
+import sol from '@/assets/celestial/temas/realizacao.png';
 import * as React from 'react';
-import { Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -118,11 +118,8 @@ export function CreateAutoGoalModal({
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" aria-hidden="true" />
-            Meta automática
-          </DialogTitle>
+        <DialogHeader imagem={sol}>
+          <DialogTitle>Meta automática</DialogTitle>
           <DialogDescription>
             Escolha o que acompanhar e o alvo. O progresso vem do seu registro
             do dia e da pulseira, sem digitar nada.

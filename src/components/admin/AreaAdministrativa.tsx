@@ -20,7 +20,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import identidade from '@/components/public/CelestialIdentity.module.css';
 import { getVisibleNavigation } from '@/components/layout/navigation';
 import {
   ABAS_FINANCEIRAS,
@@ -297,10 +296,7 @@ export function AreaAdministrativa({ children }: { children: ReactNode }) {
                 Áreas da administração
               </Button>
             </SheetTrigger>
-            <SheetContent
-              side="left"
-              className={cn(identidade.theme, 'w-[300px] overflow-y-auto')}
-            >
+            <SheetContent side="left" className="w-[300px] overflow-y-auto">
               <SheetHeader className="mb-4 text-left">
                 <SheetTitle>Administração</SheetTitle>
                 <SheetDescription>

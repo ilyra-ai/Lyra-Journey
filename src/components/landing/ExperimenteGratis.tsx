@@ -1,5 +1,6 @@
 'use client';
 
+import ceuVedico from '@/assets/celestial/ceu-vedico-transparente.png';
 import { type FormEvent, useId, useState } from 'react';
 import { Loader2, Sparkles } from 'lucide-react';
 
@@ -7,6 +8,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
 import type { DescobertaDoVisitante } from '@/lib/descoberta/visitante';
@@ -108,16 +110,18 @@ export function ExperimenteGratis({
         onInteractOutside={(evento) => evento.preventDefault()}
         onEscapeKeyDown={(evento) => evento.preventDefault()}
       >
-        <DialogTitle className="pr-10 font-serif text-2xl">
-          {estado.fase === 'resultado'
-            ? `Olá, ${estado.descoberta.primeiroNome}`
-            : 'Experimente a Lyra grátis'}
-        </DialogTitle>
-        <DialogDescription>
-          O gratuito inclui somente o{' '}
-          <strong>mapa astrológico tradicional ocidental</strong>. Os mapas
-          Védico, Lyra DM Samādhi e Quântico fazem parte da assinatura.
-        </DialogDescription>
+        <DialogHeader imagem={ceuVedico}>
+          <DialogTitle>
+            {estado.fase === 'resultado'
+              ? `Olá, ${estado.descoberta.primeiroNome}`
+              : 'Experimente a Lyra grátis'}
+          </DialogTitle>
+          <DialogDescription>
+            O gratuito inclui somente o{' '}
+            <strong>mapa astrológico tradicional ocidental</strong>. Os mapas
+            Védico, Lyra DM Samādhi e Quântico fazem parte da assinatura.
+          </DialogDescription>
+        </DialogHeader>
 
         {estado.fase === 'resultado' ? (
           <ResultadoGratuito

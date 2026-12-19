@@ -1,4 +1,5 @@
 'use client';
+import lotus from '@/assets/celestial/temas/sensibilidade.png';
 import { PlanFeatureGate } from '@/components/subscription/PlanFeatureGate';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -209,7 +210,7 @@ export function MemoriaDaLyra({
         )}
       </DialogTrigger>
       <DialogContent className="gap-5">
-        <DialogHeader>
+        <DialogHeader imagem={lotus}>
           <DialogTitle>O que a Lyra lembra de você</DialogTitle>
           <DialogDescription>
             Você decide o que pode acompanhar suas próximas conversas.

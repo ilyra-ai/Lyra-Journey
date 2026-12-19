@@ -1,4 +1,5 @@
 'use client';
+import esfera from '@/assets/celestial/esfera-quantum-transparente.png';
 import { useId, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import Image from 'next/image';
 import { Paperclip } from 'lucide-react';
@@ -164,7 +165,7 @@ export function AnexosDaConversa(p: Props) {
         </DialogTrigger>
       )}
       <DialogContent aria-modal="true" className="grid-cols-[minmax(0,1fr)]">
-        <DialogHeader>
+        <DialogHeader imagem={esfera}>
           <DialogTitle>Anexos privados da conversa</DialogTitle>
           <DialogDescription>
             Guarde arquivos e escolha até três para a próxima pergunta. TXT em

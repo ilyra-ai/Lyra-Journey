@@ -1,4 +1,5 @@
 'use client';
+import montanha from '@/assets/celestial/temas/resistencias.png';
 import { useEffect, useRef, useState } from 'react';
 import { Plus, RefreshCw } from 'lucide-react';
 import { PageIntro } from '@/components/layout/PageIntro';
@@ -192,7 +193,7 @@ function Lista({ abrir }: { abrir: (id: string | null) => void }) {
             alvo?.focus();
           }}
         >
-          <DialogHeader className="shrink-0">
+          <DialogHeader imagem={montanha} className="shrink-0">
             <DialogTitle>Criar experiência pessoal</DialogTitle>
             <DialogDescription>
               Defina sua proposta antes de registrar o acompanhamento. Datas

@@ -1,5 +1,6 @@
 'use client';
 
+import ceuVedico from '@/assets/celestial/ceu-vedico-transparente.png';
 import * as React from 'react';
 import { toast } from 'sonner';
 
@@ -148,7 +149,7 @@ function Dialogo({
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
+        <DialogHeader imagem={ceuVedico}>
           <DialogTitle>Qual palavra mais se parece com você?</DialogTitle>
           <DialogDescription>
             Cada horário do dia em que você nasceu tem uma palavra. Escolha a

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FileText, Pencil, RefreshCw, Trash2 } from 'lucide-react';
+import { Pencil, RefreshCw, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { buscarJson } from '@/lib/http/transporte';
 import { LIMITE_TEXTO_NOTA } from '@/lib/admin/esquema-notas';
@@ -199,10 +199,7 @@ export function NotasUsuario({
           aria-busy={salvando}
         >
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <FileText aria-hidden="true" className="h-5 w-5 shrink-0" />
-              Notas operacionais
-            </DialogTitle>
+            <DialogTitle>Notas operacionais</DialogTitle>
             <DialogDescription className="break-words">
               {user.email}. Notas de atendimento compartilhadas pela
               administração. A pessoa pode obtê-las ao exportar os próprios

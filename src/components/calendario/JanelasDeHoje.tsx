@@ -1,5 +1,6 @@
 'use client';
 
+import ceuVedico from '@/assets/celestial/ceu-vedico-transparente.png';
 import * as React from 'react';
 import {
   CalendarPlus,
@@ -280,7 +281,7 @@ function AssinarAgenda({ disponivel }: { disponivel: boolean }) {
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+        <DialogHeader imagem={ceuVedico}>
           <DialogTitle>Janelas do dia no seu calendário</DialogTitle>
           <DialogDescription>
             Um link privado que o seu app de calendário relê sozinho: hoje e os

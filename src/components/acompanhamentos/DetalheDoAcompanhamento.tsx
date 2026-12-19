@@ -1,4 +1,5 @@
 'use client';
+import broto from '@/assets/celestial/temas/prosperidade.png';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Archive, ArchiveRestore, Pencil, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
@@ -615,7 +616,7 @@ export function DetalheDoAcompanhamento({
         }}
       >
         <DialogContent className="flex max-w-2xl flex-col overflow-hidden">
-          <DialogHeader className="shrink-0">
+          <DialogHeader imagem={broto} className="shrink-0">
             <DialogTitle>Editar acompanhamento</DialogTitle>
             <DialogDescription>
               Nome e descrição são atualizados em todas as respostas. Uma nova

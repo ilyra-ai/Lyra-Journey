@@ -6,7 +6,8 @@
   left: 50%;
   bottom: max(16px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  z-index: 60;
+  /* Abaixo dos pop-ups (50): cobria o texto deles no celular. */
+  z-index: 40;
   width: min(440px, calc(100vw - 32px));
   border: 1px solid var(--celestial-border, #8c8165);
   border-radius: 20px;

@@ -1,5 +1,6 @@
 'use client';
 
+import broto from '@/assets/celestial/temas/prosperidade.png';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -880,7 +881,7 @@ export function CentralDeRotinas() {
             elemento?.focus();
           }}
         >
-          <DialogHeader className="shrink-0">
+          <DialogHeader imagem={broto} className="shrink-0">
             <DialogTitle>
               {editor?.rotina ? 'Editar rotina' : 'Criar rotina'}
             </DialogTitle>

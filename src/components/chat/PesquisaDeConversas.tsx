@@ -1,5 +1,6 @@
 'use client';
 
+import esfera from '@/assets/celestial/esfera-quantum-transparente.png';
 import { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { Search, Star } from 'lucide-react';
@@ -326,7 +327,7 @@ export function PesquisaDeConversas({
           document.getElementById('termo-busca')?.focus();
         }}
       >
-        <DialogHeader className="shrink-0">
+        <DialogHeader imagem={esfera} className="shrink-0">
           <DialogTitle>Suas conversas e respostas favoritas</DialogTitle>
           <DialogDescription>
             Busque no seu histórico e volte à mensagem original. Favoritos

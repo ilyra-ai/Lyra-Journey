@@ -1,5 +1,6 @@
 'use client';
 
+import sol from '@/assets/celestial/temas/realizacao.png';
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -99,7 +100,7 @@ export function UpdateGoalProgressModal({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
-        <DialogHeader>
+        <DialogHeader imagem={sol}>
           <DialogTitle>{goal.title}</DialogTitle>
           <DialogDescription>
             Atualize seu progresso para esta meta.

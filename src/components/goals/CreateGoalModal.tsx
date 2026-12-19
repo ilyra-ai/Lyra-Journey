@@ -1,5 +1,6 @@
 'use client';
 
+import sol from '@/assets/celestial/temas/realizacao.png';
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -153,7 +154,7 @@ export function CreateGoalModal({ children, onCreated }: CreateGoalModalProps) {
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+        <DialogHeader imagem={sol}>
           <DialogTitle>Criar meta manual</DialogTitle>
           <DialogDescription>
             Cadastre uma meta personalizada com alvo, unidade e progresso

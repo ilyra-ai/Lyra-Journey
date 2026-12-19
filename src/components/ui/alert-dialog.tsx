@@ -3,7 +3,13 @@
 import * as React from 'react';
 import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog';
 
+import {
+  CabecalhoDoPopup,
+  type CabecalhoDoPopupProps,
+} from '@/components/ui/cabecalho-do-popup';
 import { cn } from '@/lib/utils';
+import ponte from '@/assets/celestial/temas/obstaculos.png';
+import tema from './TemaDoPopup.module.css';
 import { buttonVariants } from '@/components/ui/button';
 import {
   CLASSE_DA_FOLHA_NO_CELULAR,
@@ -47,6 +53,7 @@ const AlertDialogContent = React.forwardRef<
         // somava ao `translate` do Tailwind 4 e o modal entrava na diagonal;
         // fundo, raio, margem no celular e título também divergiam.
         'fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-6 overflow-y-auto duration-(--duracao-media) data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
+        tema.tema,
         CLASSE_DO_POPUP,
         CLASSE_DA_FOLHA_NO_CELULAR,
         className
@@ -57,12 +64,11 @@ const AlertDialogContent = React.forwardRef<
 ));
 AlertDialogContent.displayName = AlertDialogPrimitive.Content.displayName;
 
+/** A ponte ilustra a passagem que a confirmação pede. */
 const AlertDialogHeader = ({
-  className,
+  imagem = ponte,
   ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn('flex flex-col gap-2 text-left', className)} {...props} />
-);
+}: CabecalhoDoPopupProps) => <CabecalhoDoPopup imagem={imagem} {...props} />;
 AlertDialogHeader.displayName = 'AlertDialogHeader';
 
 const AlertDialogFooter = ({
@@ -80,7 +86,7 @@ const AlertDialogTitle = React.forwardRef<
   <AlertDialogPrimitive.Title
     ref={ref}
     className={cn(
-      'font-display text-xl font-semibold tracking-tight text-foreground',
+      'font-display text-[1.75rem] leading-tight text-foreground sm:text-[2rem]',
       className
     )}
     {...props}
@@ -94,7 +100,7 @@ const AlertDialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Description
     ref={ref}
-    className={cn('text-sm leading-6 text-muted-foreground', className)}
+    className={cn('text-[0.95rem] leading-6 text-muted-foreground', className)}
     {...props}
   />
 ));

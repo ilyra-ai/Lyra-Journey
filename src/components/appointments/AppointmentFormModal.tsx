@@ -1,5 +1,6 @@
 'use client';
 
+import maos from '@/assets/celestial/temas/grande-apoio.png';
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -134,7 +135,7 @@ export function AppointmentFormModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <DialogHeader>
+        <DialogHeader imagem={maos}>
           <DialogTitle>
             {appointmentToEdit ? 'Editar Consulta' : 'Agendar Nova Consulta'}
           </DialogTitle>

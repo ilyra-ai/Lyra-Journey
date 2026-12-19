@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { History, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { buscarJson } from '@/lib/http/transporte';
 import type { AdminUserListItem } from '@/types/subscription';
 import type { HistoricoDeUsuario } from '@/types/gestao-usuarios';
@@ -84,10 +84,7 @@ export function HistoricoUsuario({
     >
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <History aria-hidden="true" className="h-5 w-5 shrink-0" />
-            Histórico administrativo
-          </DialogTitle>
+          <DialogTitle>Histórico administrativo</DialogTitle>
           <DialogDescription className="break-words">
             {user.email}. Acompanhe alterações de acesso, perfil e assinatura.
             Algumas ações antigas podem não ter registro.

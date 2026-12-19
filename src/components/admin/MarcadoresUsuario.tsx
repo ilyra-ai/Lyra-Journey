@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Tags, RefreshCw, Pencil, Trash2 } from 'lucide-react';
+import { RefreshCw, Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { buscarJson } from '@/lib/http/transporte';
 import type { AdminUserListItem } from '@/types/subscription';
@@ -243,10 +243,7 @@ export function MarcadoresUsuario({
           aria-busy={busy}
         >
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Tags aria-hidden="true" className="h-5 w-5 shrink-0" />
-              Marcadores operacionais
-            </DialogTitle>
+            <DialogTitle>Marcadores operacionais</DialogTitle>
             <DialogDescription className="break-words">
               {user.email}. Organize o atendimento sem alterar o plano ou o
               papel da conta. Use categorias operacionais, sem nomes pessoais ou

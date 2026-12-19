@@ -1,4 +1,5 @@
 'use client';
+import broto from '@/assets/celestial/temas/prosperidade.png';
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowDown,
@@ -336,7 +337,7 @@ function Lista({ abrir }: { abrir: (id: string | null) => void }) {
             alvo?.focus();
           }}
         >
-          <DialogHeader className="shrink-0">
+          <DialogHeader imagem={broto} className="shrink-0">
             <DialogTitle>Criar acompanhamento</DialogTitle>
             <DialogDescription>
               Defina o que acompanhar, a frequência e a escala. Tudo pode ser

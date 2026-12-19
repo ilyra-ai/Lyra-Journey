@@ -1,4 +1,5 @@
 'use client';
+import broto from '@/assets/celestial/temas/prosperidade.png';
 import { PlanFeatureGate } from '@/components/subscription/PlanFeatureGate';
 
 import React from 'react';
@@ -15,6 +16,7 @@ import {
   DialogContent,
   DialogTitle,
   DialogDescription,
+  DialogHeader,
 } from '@/components/ui/dialog';
 import { useAuth } from '@/context/AuthContext';
 import { MarcaLyra } from '@/components/marca/MarcaLyra';
@@ -445,10 +447,12 @@ export function Header() {
 
       <Dialog open={planosAberto} onOpenChange={setPlanosAberto}>
         <DialogContent className={cn(identidade.theme, styles.plansDialog)}>
-          <DialogTitle>Planos iLyra</DialogTitle>
-          <DialogDescription>
-            Compare os planos disponíveis e gerencie sua contratação.
-          </DialogDescription>
+          <DialogHeader imagem={broto}>
+            <DialogTitle>Planos iLyra</DialogTitle>
+            <DialogDescription>
+              Compare os planos disponíveis e gerencie sua contratação.
+            </DialogDescription>
+          </DialogHeader>
           {planosAberto ? <PlansContent /> : null}
         </DialogContent>
       </Dialog>

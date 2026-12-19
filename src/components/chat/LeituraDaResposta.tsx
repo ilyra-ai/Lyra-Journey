@@ -1,4 +1,5 @@
 'use client';
+import lua from '@/assets/celestial/lua-transparente.png';
 import { useEffect, useId, useSyncExternalStore, type RefObject } from 'react';
 import { Volume2, Pause, Play, Square } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import {
   DialogContent,
   DialogTitle,
   DialogDescription,
+  DialogHeader,
 } from '@/components/ui/dialog';
 import { textoDaResposta } from '@/lib/voz/texto';
 import {
@@ -59,12 +61,14 @@ export function LeituraDaResposta({
         aria-labelledby={titulo}
         className="max-w-sm grid-cols-[minmax(0,1fr)] gap-3"
       >
-        <DialogTitle id={titulo}>Ouvir esta resposta</DialogTitle>
-        <DialogDescription>
-          Usa a voz local em português do dispositivo. O texto não é enviado a
-          um serviço de voz externo. Blocos de código e endereços de links ficam
-          no texto.
-        </DialogDescription>
+        <DialogHeader imagem={lua}>
+          <DialogTitle id={titulo}>Ouvir esta resposta</DialogTitle>
+          <DialogDescription>
+            Usa a voz local em português do dispositivo. O texto não é enviado a
+            um serviço de voz externo. Blocos de código e endereços de links
+            ficam no texto.
+          </DialogDescription>
+        </DialogHeader>
         <p className="break-words text-xs text-muted-foreground">
           {s.sessaoAlterada
             ? 'Sua conta foi alterada em outra aba. Atualize esta página antes de ouvir.'

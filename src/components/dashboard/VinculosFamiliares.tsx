@@ -42,6 +42,7 @@ import {
   DialogSelo,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { OrnamentoDoPopup } from '@/components/ui/cabecalho-do-popup';
 import { useKeyedResource } from '@/hooks/use-keyed-resource';
 import { buscarJson } from '@/lib/http/transporte';
 import type {
@@ -270,61 +271,6 @@ function Contagem({ vinculo }: { vinculo: LeituraDoVinculo }) {
         {atritos} {atritos === 1 ? 'ponto de atenção' : 'pontos de atenção'}
       </span>
     </p>
-  );
-}
-
-/** Ornamento do cabeçalho: mandala celeste em traço dourado, sem imagem. */
-function Ornamento() {
-  const petalas = Array.from({ length: 8 }, (_, i) => i * 45);
-  return (
-    <svg
-      viewBox="0 0 84 84"
-      className={estilo.ornamento}
-      aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1"
-    >
-      <circle cx="42" cy="42" r="38" opacity="0.35" />
-      <circle cx="42" cy="42" r="27" opacity="0.55" />
-      <ellipse
-        cx="42"
-        cy="42"
-        rx="38"
-        ry="13"
-        transform="rotate(-28 42 42)"
-        opacity="0.45"
-      />
-      <ellipse
-        cx="42"
-        cy="42"
-        rx="38"
-        ry="13"
-        transform="rotate(32 42 42)"
-        opacity="0.3"
-      />
-      {petalas.map((angulo) => (
-        <ellipse
-          key={angulo}
-          cx="42"
-          cy="31"
-          rx="4"
-          ry="9"
-          transform={`rotate(${angulo} 42 42)`}
-          opacity="0.75"
-        />
-      ))}
-      <circle cx="42" cy="42" r="5" fill="currentColor" fillOpacity="0.25" />
-      {[
-        [42, 4],
-        [76, 26],
-        [70, 66],
-        [14, 66],
-        [8, 26],
-      ].map(([x, y]) => (
-        <circle key={`${x}-${y}`} cx={x} cy={y} r="2.4" fill="currentColor" />
-      ))}
-    </svg>
   );
 }
 
@@ -797,7 +743,7 @@ export function VinculosFamiliares({
         >
           <div className="min-w-0 space-y-5">
             <header className="flex items-start gap-4 pr-10 sm:pr-12">
-              <Ornamento />
+              <OrnamentoDoPopup className={estilo.ornamento} />
               <div className="min-w-0 space-y-2.5">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <DialogTitle className="text-[1.9rem] leading-tight sm:text-4xl">

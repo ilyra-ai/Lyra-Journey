@@ -1,4 +1,6 @@
 'use client';
+import lotus from '@/assets/celestial/temas/sensibilidade.png';
+import lua from '@/assets/celestial/lua-transparente.png';
 import { useCallback, useRef, useState } from 'react';
 import { Plus, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
@@ -964,7 +966,7 @@ function Conteudo({
           className="flex max-w-2xl flex-col overflow-hidden"
           onCloseAutoFocus={devolver}
         >
-          <DialogHeader className="shrink-0">
+          <DialogHeader imagem={lua} className="shrink-0">
             <DialogTitle>
               Acontecimentos de {diaAberto ? dataBreve(diaAberto) : ''}
             </DialogTitle>
@@ -993,7 +995,7 @@ function Conteudo({
         }}
       >
         <DialogContent onCloseAutoFocus={devolver}>
-          <DialogHeader>
+          <DialogHeader imagem={lotus}>
             <DialogTitle>
               {editor?.marcador ? 'Editar marcador' : 'Criar marcador'}
             </DialogTitle>

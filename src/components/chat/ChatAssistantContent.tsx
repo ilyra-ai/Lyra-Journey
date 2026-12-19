@@ -43,8 +43,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { cn } from '@/lib/utils';
-import identidade from '@/components/public/CelestialIdentity.module.css';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
   Popover,
@@ -509,12 +507,7 @@ export function ChatAssistantContent({
           ) : null}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="start"
-        side="top"
-        // Fora da árvore do app (portal): recebe a identidade iLyra.
-        className={cn(identidade.theme, 'w-64')}
-      >
+      <DropdownMenuContent align="start" side="top" className="w-64">
         {salvarHistorico ? (
           <DropdownMenuItem
             disabled={ocupado || privacyMode}
@@ -958,11 +951,7 @@ export function ChatAssistantContent({
         {conversas(pecasDaLateral())}
       </aside>
       <Sheet open={gavetaAberta} onOpenChange={aoMudarGaveta}>
-        <SheetContent
-          side="left"
-          // Fora da árvore do app (portal): recebe a identidade iLyra.
-          className={cn(identidade.theme, 'flex w-80 max-w-[88vw] flex-col')}
-        >
+        <SheetContent side="left" className="flex w-80 max-w-[88vw] flex-col">
           <SheetHeader>
             <SheetTitle>Conversas</SheetTitle>
             <SheetDescription>

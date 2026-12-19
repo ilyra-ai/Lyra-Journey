@@ -1,4 +1,5 @@
 'use client';
+import montanha from '@/assets/celestial/temas/resistencias.png';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Copy, Pause, Play, RefreshCw } from 'lucide-react';
@@ -682,7 +683,7 @@ export function DetalheDaExperiencia({
             alvo?.focus();
           }}
         >
-          <DialogHeader className="shrink-0">
+          <DialogHeader imagem={montanha} className="shrink-0">
             <DialogTitle>
               Acompanhamento de {diaAberto ? dataBreve(diaAberto) : ''}
             </DialogTitle>

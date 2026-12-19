@@ -1,5 +1,6 @@
 'use client';
 
+import ponte from '@/assets/celestial/temas/obstaculos.png';
 import * as React from 'react';
 import Link from 'next/link';
 import { Download, FileCheck2, Trash2 } from 'lucide-react';
@@ -303,7 +304,7 @@ export function PrivacyDataCard() {
       <Dialog open={dialogoAberto} onOpenChange={setDialogoAberto}>
         <DialogContent className="sm:max-w-md">
           <form onSubmit={excluirConta} className="flex flex-col gap-4">
-            <DialogHeader>
+            <DialogHeader imagem={ponte}>
               <DialogTitle>Excluir a conta definitivamente?</DialogTitle>
               <DialogDescription>
                 Esta ação não pode ser desfeita. Perfil, métricas, metas,

@@ -1,0 +1,72 @@
+/* Tema celestial dos pop-ups (tarefa 254). O Radix monta diálogos, menus e
+   listas direto no <body>, fora do contêiner do app que define as cores e as
+   fontes; sem isto eles caíam na paleta geral do globals.css. `:where()` tem
+   especificidade zero: quem tem paleta própria (Parentesco, mapas, Planos)
+   continua vencendo. Valores iguais aos de CelestialIdentity (.theme) no
+   escuro e aos de CelestialNavigation (.appBackground) no claro. */
+:where(.tema) {
+  --background: 236 19% 14%;
+  --foreground: 39 52% 94%;
+  --card: 236 16% 18%;
+  --card-foreground: 39 52% 94%;
+  --popover: 236 16% 18%;
+  --popover-foreground: 39 52% 94%;
+  --primary: 48 77% 76%;
+  --primary-foreground: 240 8% 9%;
+  --primary-hover: 46 84% 81%;
+  --secondary: 236 13% 23%;
+  --secondary-foreground: 39 52% 94%;
+  --muted: 236 13% 23%;
+  --muted-foreground: 36 12% 80%;
+  --accent: 236 13% 26%;
+  --accent-foreground: 39 52% 94%;
+  --border: 44 16% 47%;
+  --input: 236 13% 34%;
+  --control: 44 16% 55%;
+  --ring: 48 77% 76%;
+  --destructive: 0 85% 80%;
+  --destructive-foreground: 0 0% 10%;
+  color-scheme: dark;
+  color: hsl(var(--foreground));
+  font-family: var(--font-imprima), sans-serif;
+}
+:where(:global(html.light) .tema) {
+  --background: 45 40% 96%;
+  --foreground: 30 22% 13%;
+  --card: 45 30% 98%;
+  --card-foreground: 30 22% 13%;
+  --popover: 45 30% 98%;
+  --popover-foreground: 30 22% 13%;
+  --primary: 37 68% 28%;
+  --primary-foreground: 0 0% 100%;
+  --primary-hover: 37 70% 22%;
+  --secondary: 43 24% 90%;
+  --secondary-foreground: 30 22% 13%;
+  --muted: 43 24% 88%;
+  --muted-foreground: 30 12% 33%;
+  --accent: 43 28% 86%;
+  --accent-foreground: 30 22% 13%;
+  --border: 36 24% 52%;
+  --input: 36 14% 46%;
+  --control: 36 12% 46%;
+  --ring: 37 68% 28%;
+  --destructive: 346 78% 40%;
+  --destructive-foreground: 0 0% 100%;
+  --destructive-hover: 346 78% 33%;
+  --destructive-light: 346 80% 96%;
+  color-scheme: light;
+}
+
+/* Título manuscrito, como nas telas do app. O contorno engrossa o traço da
+   fonte, que só existe no peso 400. */
+:where(.tema) h2 {
+  font-family: var(--font-celestial-editorial), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: normal;
+  -webkit-text-stroke: 0.028em currentColor;
+  paint-order: stroke fill;
+}
+:where(.tema) :is(strong, b, em, i, button) {
+  font-family: var(--font-varela), var(--font-varela-estendida), sans-serif;
+  font-synthesis: weight style;
+}

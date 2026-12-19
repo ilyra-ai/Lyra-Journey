@@ -3,7 +3,12 @@
 import * as React from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
+import {
+  CabecalhoDoPopup,
+  type CabecalhoDoPopupProps,
+} from '@/components/ui/cabecalho-do-popup';
 import { cn } from '@/lib/utils';
+import tema from './TemaDoPopup.module.css';
 
 /**
  * Visual dos pop-ups (tarefa 254, referência do usuário): canto de 24 px,
@@ -65,6 +70,7 @@ const DialogContent = React.forwardRef<
       ref={ref}
       className={cn(
         'fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[720px] -translate-x-1/2 -translate-y-1/2 gap-6 overflow-y-auto duration-(--duracao-media) data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
+        tema.tema,
         CLASSE_DO_POPUP,
         CLASSE_DA_FOLHA_NO_CELULAR,
         className
@@ -82,11 +88,8 @@ const DialogContent = React.forwardRef<
 
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
-const DialogHeader = ({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn('flex flex-col gap-2 text-left', className)} {...props} />
+const DialogHeader = (props: CabecalhoDoPopupProps) => (
+  <CabecalhoDoPopup {...props} />
 );
 
 DialogHeader.displayName = 'DialogHeader';
@@ -107,7 +110,7 @@ const DialogTitle = React.forwardRef<
   <DialogPrimitive.Title
     ref={ref}
     className={cn(
-      'pr-10 font-display text-xl font-semibold tracking-tight text-foreground',
+      'pr-10 font-display outline-hidden text-[1.75rem] leading-tight text-foreground sm:text-[2rem]',
       className
     )}
     {...props}
@@ -122,7 +125,7 @@ const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn('text-sm leading-6 text-muted-foreground', className)}
+    className={cn('text-[0.95rem] leading-6 text-muted-foreground', className)}
     {...props}
   />
 ));

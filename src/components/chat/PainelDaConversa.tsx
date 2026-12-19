@@ -1,5 +1,6 @@
 'use client';
 
+import esfera from '@/assets/celestial/esfera-quantum-transparente.png';
 import Link from 'next/link';
 import { useId, useState } from 'react';
 import { Maximize2 } from 'lucide-react';
@@ -18,6 +19,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
@@ -230,11 +232,13 @@ export function PainelDaConversa({ painel }: { painel: PainelDoChat }) {
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-4xl">
-              <DialogTitle>{painel.titulo}</DialogTitle>
-              <DialogDescription>
-                Consulte o resumo, a evolução e os registros que originaram esta
-                resposta.
-              </DialogDescription>
+              <DialogHeader imagem={esfera}>
+                <DialogTitle>{painel.titulo}</DialogTitle>
+                <DialogDescription>
+                  Consulte o resumo, a evolução e os registros que originaram
+                  esta resposta.
+                </DialogDescription>
+              </DialogHeader>
               <Conteudo painel={painel} />
             </DialogContent>
           </Dialog>

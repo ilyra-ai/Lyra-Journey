@@ -1,5 +1,6 @@
 'use client';
 
+import maos from '@/assets/celestial/temas/grande-apoio.png';
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
@@ -89,7 +90,7 @@ export function ProfessionalFormModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <DialogHeader>
+        <DialogHeader imagem={maos}>
           <DialogTitle>
             {professionalToEdit
               ? 'Editar Profissional'

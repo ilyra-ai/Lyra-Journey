@@ -1,4 +1,5 @@
 'use client';
+import sol from '@/assets/celestial/temas/realizacao.png';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
@@ -213,7 +214,7 @@ function ApresentacaoDaConta({ titular }: { titular: string }) {
             if (!registro) gatilho.current?.focus();
           }}
         >
-          <DialogHeader>
+          <DialogHeader imagem={sol}>
             <DialogTitle ref={titulo} tabIndex={-1}>
               {conteudo?.titulo ?? 'Ajuda para começar'}
             </DialogTitle>

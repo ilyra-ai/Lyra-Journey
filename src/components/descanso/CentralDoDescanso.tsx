@@ -1,4 +1,5 @@
 'use client';
+import lanterna from '@/assets/celestial/temas/desgaste.png';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Moon, RefreshCw } from 'lucide-react';
@@ -499,7 +500,7 @@ export function CentralDoDescanso() {
             else document.getElementById('conteudo-descanso')?.focus();
           }}
         >
-          <DialogHeader>
+          <DialogHeader imagem={lanterna}>
             <DialogTitle>
               {edicao?.editar ? 'Alterar o período' : 'Planejar seu descanso'}
             </DialogTitle>

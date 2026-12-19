@@ -1,4 +1,5 @@
 'use client';
+import arvore from '@/assets/celestial/temas/bem-estar.png';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -708,7 +709,7 @@ export function DiarioAlimentar() {
         }}
       >
         <DialogContent className="flex max-w-2xl flex-col overflow-hidden">
-          <DialogHeader className="shrink-0">
+          <DialogHeader imagem={arvore} className="shrink-0">
             <DialogTitle>
               {editor?.atual ? 'Editar registro' : 'Novo registro'}
             </DialogTitle>

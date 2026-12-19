@@ -1,4 +1,5 @@
 'use client';
+import arvore from '@/assets/celestial/temas/bem-estar.png';
 import { HistoricoDasAlteracoes } from './HistoricoDasAlteracoes';
 import { PlanFeatureGate } from '@/components/subscription/PlanFeatureGate';
 
@@ -124,14 +125,11 @@ export function RegistroDoDiaDialog({
         aria-modal="true"
         className="flex max-h-[min(calc(100%-2rem),52rem)] flex-col gap-0 p-0 sm:max-w-2xl"
       >
-        <DialogHeader className="border-b border-border px-5 pb-4 pt-5 sm:px-6">
-          <DialogTitle className="flex items-center gap-2">
-            <ClipboardCheck
-              className="h-5 w-5 text-primary"
-              aria-hidden="true"
-            />
-            Registrar meu dia
-          </DialogTitle>
+        <DialogHeader
+          imagem={arvore}
+          className="border-b border-border px-5 pb-4 pt-5 sm:px-6"
+        >
+          <DialogTitle>Registrar meu dia</DialogTitle>
           <DialogDescription>
             Leva menos de um minuto. Preencha só o que souber: campos vazios não
             apagam o que já foi registrado hoje.

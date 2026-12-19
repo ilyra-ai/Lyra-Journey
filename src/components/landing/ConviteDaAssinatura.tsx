@@ -1,5 +1,6 @@
 'use client';
 
+import maos from '@/assets/celestial/temas/grande-apoio.png';
 import { useRouter } from 'next/navigation';
 import { Sparkles } from 'lucide-react';
 
@@ -7,6 +8,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
 import { guardarContribuicao } from '@/lib/auth/retorno';
@@ -67,14 +69,14 @@ export function ConviteDaAssinatura({
       }}
     >
       <DialogContent className="max-w-[560px]">
-        <DialogTitle className="pr-10 font-serif text-2xl">
-          Uma Lyra para todos
-        </DialogTitle>
-        <DialogDescription>
-          {recurso ? `O ${recurso} faz parte` : 'Este mapa faz parte'} do{' '}
-          {plano?.name ?? 'plano da Lyra'}, com os mapas Védico, Lyra DM
-          Samādhi, Quântico e Ocidental completo.
-        </DialogDescription>
+        <DialogHeader imagem={maos}>
+          <DialogTitle>Uma Lyra para todos</DialogTitle>
+          <DialogDescription>
+            {recurso ? `O ${recurso} faz parte` : 'Este mapa faz parte'} do{' '}
+            {plano?.name ?? 'plano da Lyra'}, com os mapas Védico, Lyra DM
+            Samādhi, Quântico e Ocidental completo.
+          </DialogDescription>
+        </DialogHeader>
         <p className="leading-relaxed">
           O acesso é o mesmo nos dois valores. Você escolhe com quanto quer
           colaborar para manter e expandir a Lyra.

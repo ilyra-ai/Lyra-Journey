@@ -236,7 +236,7 @@ export function UserDetailModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-5xl p-0">
         <div className="p-5 sm:p-8">
-          <DialogHeader className="space-y-6">
+          <DialogHeader imagem={null} className="space-y-6">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
               <div className="flex min-w-0 items-center gap-4">
                 <Avatar className="h-16 w-16 shrink-0 border border-border sm:h-20 sm:w-20">
