@@ -13,8 +13,10 @@ import {
  * Valores de referência calculados com o Swiss Ephemeris 2.10.03
  * (pyswisseph, efemérides Moshier, `SIDM_LAHIRI`, Rahu = nodo verdadeiro `TRUE_NODE`, Lagna
  * por `houses_ex` sideral), fonte independente do astronomy-engine usado no
- * app. Tolerâncias: 0,02° nas longitudes, 0,01° no ayanamsha, 0,05° no
- * Lagna e 2 minutos no nascer e pôr do sol.
+ * app. Tolerâncias: 0,002° (7") nos planetas, 0,0005° no ayanamsha, 0,01°
+ * no Lagna, 0,02° no nodo verdadeiro (aproximação osculante) e 2 minutos no nascer e pôr do sol.
+ * Com a nutação tirada da ayanamsha (tarefa 243), os planetas ficam a ~1"
+ * do Swiss.
  */
 const REFERENCIAS = {
   sp_1990: {
@@ -65,7 +67,7 @@ describe.each(Object.entries(REFERENCIAS))(
     it('ayanamsha Lahiri', () => {
       expect(
         Math.abs(ayanamshaLahiri(ref.instante) - ref.ayanamsha)
-      ).toBeLessThan(0.01);
+      ).toBeLessThan(0.0005);
     });
 
     it.each(Object.entries(ref.planetas))('%s', (graha, esperado) => {
@@ -73,7 +75,9 @@ describe.each(Object.entries(REFERENCIAS))(
         graha as keyof typeof ref.planetas,
         ref.instante
       );
-      expect(diferencaAngular(calculado, esperado)).toBeLessThan(0.02);
+      expect(diferencaAngular(calculado, esperado)).toBeLessThan(
+        graha === 'rahu' ? 0.02 : 0.002
+      );
     });
 
     it('Lagna', () => {
@@ -82,7 +86,7 @@ describe.each(Object.entries(REFERENCIAS))(
           ascendenteSideral(ref.instante, ref.latitude, ref.longitude),
           ref.lagna
         )
-      ).toBeLessThan(0.05);
+      ).toBeLessThan(0.01);
     });
   }
 );

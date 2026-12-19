@@ -8,9 +8,10 @@ import { getAstrologicalContext } from './engine';
 // O motor usa o astronomy-engine para as posições e a ayanamsha de Lahiri.
 
 describe('contexto astrológico', () => {
-  it('calcula a ayanamsha de Lahiri (≈ 23,85° em J2000, crescendo ~50,3"/ano)', () => {
+  it('calcula a ayanamsha de Lahiri (≈ 23,857° em J2000, crescendo ~50,3"/ano)', () => {
+    // 23°51'25,5" em J2000: o Lahiri do Swiss Ephemeris (tarefa 243).
     const j2000 = getAstrologicalContext(new Date(Date.UTC(2000, 0, 1, 12)));
-    expect(j2000.ayanamshaDegrees).toBeCloseTo(23.853, 3);
+    expect(j2000.ayanamshaDegrees).toBeCloseTo(23.857, 3);
     const em2026 = getAstrologicalContext(new Date(Date.UTC(2026, 0, 1, 12)));
     expect(em2026.ayanamshaDegrees - j2000.ayanamshaDegrees).toBeCloseTo(
       26 * 0.01397,

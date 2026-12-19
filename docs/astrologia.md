@@ -10,7 +10,7 @@ Cálculos em `src/lib/astrology/`, feitos no servidor com o [astronomy-engine](h
 
 ## Mapa natal (`mapa-natal.ts`)
 
-- Zodíaco sideral com **ayanamsha Lahiri** (23°51'11" em J2000 + precessão geral).
+- Zodíaco sideral com **ayanamsha Lahiri** do Swiss Ephemeris (23°51'25,5" em J2000 + precessão geral). As posições aparentes descontam também a nutação em longitude (`ayanamshaVerdadeira`), porque o sideral do Swiss parte do equinócio médio: planetas e Lagna ficam a ~1" dos softwares de Jyotish (conferido com o mapa do titular na tarefa 243).
 - **Grahas:** Sol, Lua, Marte, Mercúrio, Júpiter, Vênus e Saturno (longitude eclíptica verdadeira de data), **Rahu** pelo **nodo lunar verdadeiro** (osculante: plano da órbita instantânea da Lua contra a eclíptica verdadeira de data, como o `TRUE_NODE` do Swiss Ephemeris) e **Ketu** a 180°. Velocidade em graus por dia pela diferença em ±12 h; retrógrado = velocidade negativa (o nodo verdadeiro às vezes fica direto).
 - **Lagna:** ascendente pelo tempo sideral aparente de Greenwich e obliquidade verdadeira; casas por **signo inteiro** a partir do Lagna.
 - **Vimshottari Dasha** (`vimshottari.ts`): saldo do nascimento pela parte percorrida da Lua no nakshatra natal, ano de 365,25 dias, Mahadasha e Antardasha vigentes e a próxima Antardasha. Os níveis seguintes (Pratyantardasha, Sookshma e Prana) saem de `dasha-niveis.ts`, sem efemérides, para a tela abrir sob demanda.
@@ -20,7 +20,7 @@ Cálculos em `src/lib/astrology/`, feitos no servidor com o [astronomy-engine](h
 Montado a partir do mapa natal e devolvido em `painel` pela rota `GET /api/astrologia/mapa`:
 
 - **Graus** com minutos e segundos, nakshatra, pada, casa e **velocidade** (°/dia) de cada graha.
-- **Dignidade** (`dignidade.ts`, BPHS cap. 3) pela precedência exaltado, debilitado, moolatrikona, signo próprio e, nos demais casos, a **relação composta** (natural + temporária, Panchadha Maitri) com o regente do signo. Rahu e Ketu ficam sem dignidade (as fontes divergem).
+- **Dignidade** (`dignidade.ts`, BPHS cap. 3) pela precedência exaltado, debilitado, moolatrikona, signo próprio e, nos demais casos, a **relação composta** (natural + temporária, Panchadha Maitri) com o regente do signo. Na Lua (Touro) e em Mercúrio (Virgem), a exaltação vale só antes da faixa de moolatrikona (Mercúrio: exaltado até 15°, moolatrikona de 15° a 20°, próprio de 20° a 30°). A coluna **No signo** (`SIGLA_NO_SIGNO`) segue os softwares: OWN no próprio signo e, nos demais, GFR, FRN, NTL, ENM ou GEN; exaltação e queda aparecem à parte, como força. Rahu e Ketu ficam sem dignidade (as fontes divergem).
 - **Chara Karakas** (`karakas.ts`, Jaimini, esquema de 7): do maior ao menor grau no signo, Atmakaraka a Darakaraka.
 - **Shodashavarga** (`vargas.ts`, BPHS cap. 6): D1, D2, D3, D4, D7, D9, D10, D12, D16, D20, D24, D27, D30, D40, D45 e D60, com casas contadas do Lagna de cada varga e vargottama. O D9 e o D10 são conferidos contra as regras de `inovacoes/numerica.ts`.
 - **Urano, Netuno e Plutão** como referência, fora de dignidade, karakas e dasha.

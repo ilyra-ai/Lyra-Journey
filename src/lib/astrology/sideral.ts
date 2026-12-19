@@ -151,13 +151,25 @@ function seculosDesdeJ2000(instante: Date) {
 }
 
 /**
- * Ayanamsha Lahiri (Chitrapaksha): 23°51'11" em J2000 com a precessão geral
- * de 50,2879"/ano e o termo quadrático de Lieske. Confere com o Lahiri do
- * Swiss Ephemeris em menos de 0,01° (ver `sideral.test.ts`).
+ * Ayanamsha Lahiri (Chitrapaksha) média: 23°51'25,53" em J2000, o valor do
+ * Lahiri do Swiss Ephemeris, com a precessão geral de 50,2879"/ano e o termo
+ * quadrático de Lieske. Confere com o Swiss em décimos de segundo de arco
+ * (ver `sideral.test.ts`).
  */
 export function ayanamshaLahiri(instante: Date) {
   const t = seculosDesdeJ2000(instante);
-  return 23.853056 + (5028.796195 * t + 1.1054348 * t * t) / 3600;
+  return 23.857092 + (5028.796195 * t + 1.1054348 * t * t) / 3600;
+}
+
+/**
+ * Ayanamsha aplicada às posições aparentes. As longitudes tropicais da
+ * astronomy-engine são verdadeiras de data (com a nutação em longitude Δψ);
+ * o zodíaco sideral do Swiss Ephemeris parte do equinócio médio. Somar Δψ à
+ * ayanamsha média tira a nutação e deixa planetas, nodos e Lagna iguais aos
+ * dos softwares de Jyotish em ~1" (tarefa 243, mapa conferido pelo titular).
+ */
+export function ayanamshaVerdadeira(instante: Date) {
+  return ayanamshaLahiri(instante) + e_tilt(MakeTime(instante)).dpsi / 3600;
 }
 
 /** Longitude eclíptica tropical verdadeira (de data), geocêntrica. */
@@ -184,7 +196,7 @@ export function longitudeDoNodoVerdadeiro(instante: Date) {
 
 /** Longitude sideral (Lahiri) de um graha. Rahu e Ketu: nodo verdadeiro. */
 export function longitudeSideral(graha: Graha, instante: Date) {
-  const ayanamsha = ayanamshaLahiri(instante);
+  const ayanamsha = ayanamshaVerdadeira(instante);
   if (graha === 'rahu') {
     return normalizarGraus(longitudeDoNodoVerdadeiro(instante) - ayanamsha);
   }
@@ -249,7 +261,7 @@ export function ascendenteSideral(
 ) {
   return normalizarGraus(
     ascendenteTropical(instante, latitude, longitude) -
-      ayanamshaLahiri(instante)
+      ayanamshaVerdadeira(instante)
   );
 }
 

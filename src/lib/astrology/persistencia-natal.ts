@@ -10,7 +10,8 @@ import { senhorDoNakshatra } from './vimshottari';
 
 // Incrementar ao alterar efemérides, ayanamsha, casas ou serialização da base.
 // 6: Rahu/Ketu pelo nodo verdadeiro e velocidade de cada graha (tarefa 243).
-const VERSAO = 6;
+// 7: ayanamsha do Swiss com a nutação e exaltação por faixa de graus (243).
+const VERSAO = 7;
 const METODO = 'sideral-lahiri';
 const longitude = z.number().finite().min(0).lt(360);
 const baseSchema = z

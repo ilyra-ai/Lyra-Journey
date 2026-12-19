@@ -93,6 +93,19 @@ export const NOME_DA_RELACAO: Record<RelacaoComposta, string> = {
   'grande-inimigo': 'Grande inimigo',
 };
 
+/**
+ * Coluna "no signo" dos softwares de Jyotish: OWN no próprio signo e, nos
+ * demais, a relação composta com o regente (GFR, FRN, NTL, ENM, GEN).
+ */
+export const SIGLA_NO_SIGNO: Record<RelacaoComposta | 'proprio', string> = {
+  proprio: 'OWN',
+  'grande-amigo': 'GFR',
+  amigo: 'FRN',
+  neutro: 'NTL',
+  inimigo: 'ENM',
+  'grande-inimigo': 'GEN',
+};
+
 /** Natural + temporária (Panchadha Maitri). */
 export function relacaoComposta(
   natural: Natural,
@@ -147,7 +160,12 @@ export function dignidadeDoGraha(
         );
   const [signoMt, inicio, fim] = MOOLATRIKONA[graha];
   let dignidade: Dignidade;
-  if (EXALTACAO[graha] === signo) dignidade = 'exaltado';
+  // Lua (Touro) e Mercúrio (Virgem) têm exaltação e moolatrikona no mesmo
+  // signo: a exaltação vale só antes da faixa de moolatrikona (BPHS cap. 3:
+  // Mercúrio exaltado até 15° de Virgem, moolatrikona de 15° a 20° e signo
+  // próprio no resto; Lua exaltada até 3° de Touro).
+  if (EXALTACAO[graha] === signo && (signoMt !== signo || grauNoSigno < inicio))
+    dignidade = 'exaltado';
   else if ((EXALTACAO[graha] + 6) % 12 === signo) dignidade = 'debilitado';
   else if (signoMt === signo && grauNoSigno >= inicio && grauNoSigno < fim)
     dignidade = 'moolatrikona';

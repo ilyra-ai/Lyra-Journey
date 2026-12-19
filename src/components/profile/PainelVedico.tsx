@@ -199,9 +199,19 @@ function CartaoDoAstro({
   const jeito = JEITO_DO_GRAHA[planeta.graha];
   const info = GRAHAS_INFO[planeta.graha as Graha];
   const casa = planeta.casa ? CASAS_INFO[planeta.casa - 1] : null;
-  const dignidade = planeta.dignidade
-    ? JEITO_DA_DIGNIDADE[planeta.dignidade.codigo]
+  // "No signo" (OWN, ENM…) como nos softwares de Jyotish; exaltação,
+  // moolatrikona e queda aparecem à parte, como força do astro.
+  const noSigno = planeta.noSigno
+    ? JEITO_DA_DIGNIDADE[planeta.noSigno.codigo]
     : null;
+  const forca =
+    planeta.dignidade &&
+    ['exaltado', 'moolatrikona', 'debilitado'].includes(
+      planeta.dignidade.codigo
+    )
+      ? planeta.dignidade
+      : null;
+  const jeitoDaForca = forca ? JEITO_DA_DIGNIDADE[forca.codigo] : null;
   const [nome, sanscrito] = planeta.nome.replace(')', '').split(' (');
   return (
     <li className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm sm:p-4">
@@ -252,12 +262,21 @@ function CartaoDoAstro({
         </p>
       ) : null}
       <div className="flex flex-wrap gap-1.5">
-        {dignidade && planeta.dignidade ? (
+        {noSigno && planeta.noSigno ? (
           <Badge
-            variant={VARIANTE_DA_DIGNIDADE[planeta.dignidade.codigo]}
-            title={dignidade.frase}
+            variant={VARIANTE_DA_DIGNIDADE[planeta.noSigno.codigo]}
+            title={`No signo: ${noSigno.frase}`}
           >
-            {dignidade.emoji} {planeta.dignidade.nome}
+            {noSigno.emoji} {planeta.noSigno.nome}{' '}
+            <span className="opacity-70">{planeta.noSigno.sigla}</span>
+          </Badge>
+        ) : null}
+        {forca && jeitoDaForca ? (
+          <Badge
+            variant={VARIANTE_DA_DIGNIDADE[forca.codigo]}
+            title={jeitoDaForca.frase}
+          >
+            {jeitoDaForca.emoji} {forca.nome}
           </Badge>
         ) : null}
         {planeta.retrogrado ? (
@@ -274,9 +293,12 @@ function CartaoDoAstro({
           </Badge>
         ) : null}
       </div>
-      {dignidade ? (
+      {noSigno || jeitoDaForca ? (
         <p className="-mt-1 text-xs leading-5 text-muted-foreground">
-          {dignidade.emoji} {dignidade.frase}.
+          {noSigno ? `${noSigno.emoji} No signo: ${noSigno.frase}.` : ''}
+          {jeitoDaForca
+            ? ` ${jeitoDaForca.emoji} ${maiuscula(jeitoDaForca.frase)}.`
+            : ''}
         </p>
       ) : null}
     </li>
@@ -346,7 +368,7 @@ function Posicoes({ painel }: { painel: PainelVedicoJson }) {
                 <TableHead>Nakshatra</TableHead>
                 <TableHead className="text-right">Casa</TableHead>
                 <TableHead className="text-right">Velocidade</TableHead>
-                <TableHead>Dignidade</TableHead>
+                <TableHead>No signo</TableHead>
                 <TableHead>Karaka</TableHead>
               </TableRow>
             </TableHeader>
@@ -396,17 +418,19 @@ function Posicoes({ painel }: { painel: PainelVedicoJson }) {
                     {velocidade(p.velocidade)}
                   </TableCell>
                   <TableCell>
-                    {p.dignidade ? (
+                    {p.noSigno ? (
                       <span className="flex flex-col items-start gap-0.5">
                         <Badge
-                          variant={VARIANTE_DA_DIGNIDADE[p.dignidade.codigo]}
+                          variant={VARIANTE_DA_DIGNIDADE[p.noSigno.codigo]}
                         >
-                          {p.dignidade.nome}
+                          {p.noSigno.sigla} · {p.noSigno.nome}
                         </Badge>
-                        {p.relacaoComRegente &&
-                        p.relacaoComRegente !== p.dignidade.nome ? (
+                        {p.dignidade &&
+                        ['exaltado', 'moolatrikona', 'debilitado'].includes(
+                          p.dignidade.codigo
+                        ) ? (
                           <span className="text-xs text-muted-foreground">
-                            regente: {p.relacaoComRegente.toLowerCase()}
+                            {p.dignidade.nome}
                           </span>
                         ) : null}
                       </span>

@@ -7,12 +7,13 @@ import {
   type GrahaClassico,
   NOME_DA_DIGNIDADE,
   NOME_DA_RELACAO,
+  SIGLA_NO_SIGNO,
 } from './dignidade';
 import { NIVEIS_DO_DASHA } from './dasha-niveis';
 import { charaKarakas } from './karakas';
 import type { MapaNatal } from './mapa-natal';
 import {
-  ayanamshaLahiri,
+  ayanamshaVerdadeira,
   grausMinutosSegundos,
   normalizarGraus,
   posicao,
@@ -40,7 +41,7 @@ const arredondar = (valor: number, casas: number) =>
 function longitudeExterna(corpo: Body, instante: Date) {
   return normalizarGraus(
     Ecliptic(GeoVector(corpo, MakeTime(instante), true)).elon -
-      ayanamshaLahiri(instante)
+      ayanamshaVerdadeira(instante)
   );
 }
 
@@ -98,6 +99,19 @@ export function montarPainelVedico(mapa: MapaNatal) {
       relacaoComRegente: dignidade?.relacaoComRegente
         ? NOME_DA_RELACAO[dignidade.relacaoComRegente]
         : null,
+      noSigno: dignidade
+        ? dignidade.relacaoComRegente
+          ? {
+              codigo: dignidade.relacaoComRegente,
+              sigla: SIGLA_NO_SIGNO[dignidade.relacaoComRegente],
+              nome: NOME_DA_RELACAO[dignidade.relacaoComRegente],
+            }
+          : {
+              codigo: 'proprio',
+              sigla: SIGLA_NO_SIGNO.proprio,
+              nome: 'Signo próprio',
+            }
+        : null,
       karaka: karaka
         ? { sigla: karaka.sigla, nome: karaka.nome, tema: karaka.tema }
         : null,
@@ -134,7 +148,7 @@ export function montarPainelVedico(mapa: MapaNatal) {
     : null;
 
   return {
-    versao: 1,
+    versao: 2,
     ayanamsha: 'Lahiri',
     nodo: 'verdadeiro' as const,
     lagna: mapa.lagna

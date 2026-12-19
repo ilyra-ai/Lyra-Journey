@@ -6,6 +6,7 @@ import {
   type GrahaClassico,
   relacaoComposta,
   relacaoTemporaria,
+  SIGLA_NO_SIGNO,
 } from './dignidade';
 import { indiceDivisional } from './inovacoes/numerica';
 import { charaKarakas } from './karakas';
@@ -77,6 +78,34 @@ describe('dignidade e relação composta (Panchadha Maitri)', () => {
     expect(dignidadeDoGraha('saturno', 5, 28.5, signos).dignidade).toBe(
       'neutro'
     );
+  });
+
+  it('Lua e Mercúrio: exaltação só antes da faixa de moolatrikona', () => {
+    // BPHS cap. 3: Mercúrio exaltado até 15° de Virgem, moolatrikona de 15°
+    // a 20° e signo próprio de 20° a 30° (coluna OWN dos softwares).
+    expect(dignidadeDoGraha('mercurio', 5, 14.9, signos).dignidade).toBe(
+      'exaltado'
+    );
+    expect(dignidadeDoGraha('mercurio', 5, 17, signos).dignidade).toBe(
+      'moolatrikona'
+    );
+    expect(dignidadeDoGraha('mercurio', 5, 22.95, signos).dignidade).toBe(
+      'proprio'
+    );
+    // Lua exaltada até 3° de Touro; depois, moolatrikona.
+    const luaEmTouro = { ...signos, lua: 1 };
+    expect(dignidadeDoGraha('lua', 1, 2.4, luaEmTouro).dignidade).toBe(
+      'exaltado'
+    );
+    expect(dignidadeDoGraha('lua', 1, 10, luaEmTouro).dignidade).toBe(
+      'moolatrikona'
+    );
+  });
+
+  it('sigla "no signo" como nos softwares de Jyotish', () => {
+    expect(SIGLA_NO_SIGNO.proprio).toBe('OWN');
+    expect(SIGLA_NO_SIGNO.inimigo).toBe('ENM');
+    expect(SIGLA_NO_SIGNO.neutro).toBe('NTL');
   });
 
   it('exaltação vem antes de moolatrikona e signo próprio', () => {
