@@ -2,7 +2,7 @@
 
 A tarefa 95 substitui as cinco etapas anteriores por **Sobre você**, **Seu mapa** e **Conferir e entrar**, reutilizando os campos e componentes existentes. Os objetivos deixam o onboarding e continuam disponíveis no perfil. Concluir o percurso nunca limpa nem altera os objetivos já salvos. O apelido permanece opcional, com o rótulo “Como Você Gostaria de Ser Chamado”. Gênero e atividade ficam em preferências opcionais, sem seleção inicial inventada. Desde a tarefa 283, horário e moradia também são pedidos (veja abaixo).
 
-A referência consultada em 25/10/2026 foi [Question pages, fonte oficial do GOV.UK Design System](https://github.com/alphagov/govuk-design-system/blob/main/src/patterns/question-pages/index.md): perguntar apenas o necessário, agrupar perguntas relacionadas, identificar opções e permitir retornar. A interface mantém os tokens claros e os componentes do projeto, informa a etapa, conduz o foco ao título ou campo inválido e respeita movimento reduzido.
+A referência consultada em 25/10/2026 foi [Question pages, fonte oficial do GOV.UK Design System](https://github.com/alphagov/govuk-design-system/blob/main/src/patterns/question-pages/index.md): perguntar apenas o necessário, agrupar perguntas relacionadas, identificar opções e permitir retornar. Desde a tarefa 267, a tela usa a mesma moldura do app (fundo, fontes, cartões, botões e artes celestes) nos temas claro e escuro. Ela informa a etapa, conduz o foco ao título ou campo inválido e respeita movimento reduzido.
 
 ## O que é pedido e para quê (tarefa 283)
 

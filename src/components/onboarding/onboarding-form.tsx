@@ -1,34 +1,21 @@
 'use client';
 
 import * as React from 'react';
+import Image from 'next/image';
 import { z } from 'zod';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { format, parseISO } from 'date-fns';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  MapPin,
-  ShieldCheck,
-  UserRound,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { buscarJson } from '@/lib/http/transporte';
 import { apelidoSchema } from '@/lib/perfil/apelido';
 import { idadeDoNascimento } from '@/lib/perfil/conclusao-onboarding';
 import { ROTA_POLITICA_DE_PRIVACIDADE } from '@/lib/lgpd/documentos';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-  CardFooter,
-} from '@/components/ui/card';
 import {
   Form,
   FormField,
@@ -53,6 +40,10 @@ import { SeletorDeCidade } from '@/components/geo/SeletorDeCidade';
 import { EscolhaDaHoraNaConfiguracao } from '@/components/profile/EscolhaDaHora';
 import type { OpcaoDeHora } from '@/lib/perfil/hora-de-nascimento';
 import { retirarParaOCadastro } from '@/lib/descoberta/levar-ao-cadastro';
+import arteDoLugar from '@/assets/celestial/ceu-vedico-transparente.png';
+import arteDaConclusao from '@/assets/celestial/temas/realizacao.png';
+import arteDaPessoa from '@/assets/celestial/lua-transparente.png';
+import styles from './Onboarding.module.css';
 import { OnboardingNavigationDots } from './OnboardingNavigationDots';
 
 const cidade = z.object({
@@ -142,19 +133,22 @@ const etapas = [
     title: 'Vamos começar por você',
     description:
       'Cada campo diz para que serve. O que estiver marcado como opcional pode ficar em branco.',
-    icon: UserRound,
+    momento: 'Sobre você',
+    arte: arteDaPessoa,
   },
   {
     title: 'Seu lugar no mundo',
     description:
       'Cidade, data e hora de nascimento desenham o seu mapa. Se não souber a hora, é só dizer.',
-    icon: MapPin,
+    momento: 'Seu mapa',
+    arte: arteDoLugar,
   },
   {
     title: 'Tudo pronto para entrar',
     description:
       'Confira suas informações e escolha se autoriza o uso dos dados para personalizar seu cuidado.',
-    icon: ShieldCheck,
+    momento: 'Conferir e entrar',
+    arte: arteDaConclusao,
   },
 ];
 
@@ -564,30 +558,21 @@ export function OnboardingForm() {
   }
   if (loadedFor !== titular)
     return (
-      <Card className="w-full max-w-2xl">
-        <CardHeader>
-          <CardTitle>Preparando seu espaço</CardTitle>
-          <CardDescription>
-            Recuperando suas informações para você não precisar preenchê-las
-            outra vez.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {falhaPerfil ? (
-            <div role="alert" className="space-y-4">
-              <p>{falhaPerfil}</p>
-              <Button onClick={() => setTentativa((v) => v + 1)}>
-                Tentar novamente
-              </Button>
-            </div>
-          ) : (
-            <p role="status">Carregando seu perfil…</p>
-          )}
-        </CardContent>
-      </Card>
+      <section className={cn(styles.cartao, styles.espera)}>
+        <h2>Preparando seu espaço</h2>
+        {falhaPerfil ? (
+          <div role="alert" className="space-y-4">
+            <p>{falhaPerfil}</p>
+            <Button onClick={() => setTentativa((v) => v + 1)}>
+              Tentar novamente
+            </Button>
+          </div>
+        ) : (
+          <p role="status">Carregando seu perfil…</p>
+        )}
+      </section>
     );
   const atual = etapas[etapa],
-    Icone = atual.icon,
     v = form.getValues();
   const horarioEscolhido = janelaValida(
     v.birth_date,
@@ -597,7 +582,7 @@ export function OnboardingForm() {
   return (
     <Form {...form}>
       <form
-        className="w-full max-w-2xl space-y-5"
+        className={styles.formulario}
         onSubmit={(e) => {
           e.preventDefault();
           if (etapa < 2) void continuar();
@@ -609,45 +594,32 @@ export function OnboardingForm() {
             })(e);
         }}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <OnboardingNavigationDots current={etapa} count={3} />
-          <p className="text-xs text-muted-foreground" aria-live="polite">
-            {rascunhoSalvo
-              ? 'Rascunho recuperado nesta aba'
-              : dataDaLeitura
-                ? 'Trouxemos a data da sua leitura gratuita; confira'
-                : 'Você pode revisar antes de concluir'}
-          </p>
+        <div className={styles.abertura}>
+          <Image
+            src={atual.arte}
+            alt=""
+            priority
+            sizes="(max-width: 899px) 132px, 280px"
+            className={styles.arte}
+          />
+          <p className={styles.momento}>{atual.momento}</p>
+          <h2 ref={titulo} tabIndex={-1}>
+            {atual.title}
+          </h2>
+          <p>{atual.description}</p>
         </div>
-        <Card className="overflow-hidden">
-          <div className="h-1.5 bg-muted" aria-hidden="true">
-            <div
-              className="h-full bg-primary transition-[width] motion-reduce:transition-none"
-              style={{ width: `${((etapa + 1) / 3) * 100}%` }}
-            />
+        <div className={styles.cartao}>
+          <div className={styles.progresso}>
+            <OnboardingNavigationDots current={etapa} count={etapas.length} />
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              {rascunhoSalvo
+                ? 'Rascunho recuperado nesta aba'
+                : dataDaLeitura
+                  ? 'Trouxemos a data da sua leitura gratuita; confira'
+                  : 'Você pode revisar antes de concluir'}
+            </p>
           </div>
-          <CardHeader className="space-y-4 p-5 sm:p-7">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sidebar-accent text-primary">
-                <Icone aria-hidden="true" className="h-5 w-5" />
-              </div>
-              <p className="text-sm font-medium text-primary">
-                {['Sobre você', 'Seu mapa', 'Conferir e entrar'][etapa]}
-              </p>
-            </div>
-            <CardTitle
-              as="h2"
-              ref={titulo}
-              tabIndex={-1}
-              className="text-2xl font-display outline-none sm:text-3xl"
-            >
-              {atual.title}
-            </CardTitle>
-            <CardDescription className="text-base leading-relaxed">
-              {atual.description}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-5 px-5 sm:px-7">
+          <div className={styles.campos}>
             {etapa === 0 && (
               <>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -727,7 +699,7 @@ export function OnboardingForm() {
                     </FormItem>
                   )}
                 />
-                <fieldset className="rounded-md border border-border p-4">
+                <fieldset className={styles.grupo}>
                   <legend className="px-1 text-sm font-medium text-primary">
                     Se quiser contar mais (opcional)
                   </legend>
@@ -966,7 +938,7 @@ export function OnboardingForm() {
             )}
             {etapa === 2 && (
               <>
-                <dl className="grid gap-4 rounded-lg border border-border bg-background p-4 sm:grid-cols-2">
+                <dl className="grid gap-4 rounded-2xl border border-border/50 bg-background/55 p-4 sm:grid-cols-2">
                   <div>
                     <dt className="text-xs text-muted-foreground">Seu nome</dt>
                     <dd className="mt-1 break-words font-medium">
@@ -1017,7 +989,7 @@ export function OnboardingForm() {
                   control={form.control}
                   name="consent"
                   render={({ field }) => (
-                    <FormItem className="flex items-start gap-3 rounded-lg border border-border p-4">
+                    <FormItem className="flex items-start gap-3 rounded-2xl border border-border/50 p-4">
                       <FormControl>
                         <Checkbox
                           ref={field.ref}
@@ -1065,18 +1037,19 @@ export function OnboardingForm() {
                   : 'Suas respostas continuam no formulário para tentar de novo.'}
               </div>
             )}
-          </CardContent>
-          <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-5 sm:px-7">
+          </div>
+          <div className={styles.acoes}>
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
+              size="lg"
               disabled={etapa === 0 || enviando}
               onClick={() => window.history.back()}
             >
               <ArrowLeft aria-hidden="true" className="mr-2 h-4 w-4" />
               Voltar
             </Button>
-            <Button type="submit" disabled={enviando}>
+            <Button type="submit" size="lg" disabled={enviando}>
               {enviando
                 ? 'Salvando…'
                 : etapa === 2
@@ -1090,11 +1063,8 @@ export function OnboardingForm() {
                 <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" />
               )}
             </Button>
-          </CardFooter>
-        </Card>
-        <p className="text-center text-xs leading-relaxed text-muted-foreground">
-          Você pode revisar suas informações depois no perfil.
-        </p>
+          </div>
+        </div>
       </form>
     </Form>
   );
