@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Image, { type StaticImageData } from 'next/image';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -21,18 +21,6 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
-import maeArte from '@/assets/vinculos/mae.webp';
-import paiArte from '@/assets/vinculos/pai.webp';
-import irmaosMaisNovosArte from '@/assets/vinculos/irmaos-mais-novos.webp';
-import irmaosMaisVelhosArte from '@/assets/vinculos/irmaos-mais-velhos.webp';
-import tiosMaternosArte from '@/assets/vinculos/tios-maternos.webp';
-import avosPaternosArte from '@/assets/vinculos/avos-paternos.webp';
-import avosMaternosArte from '@/assets/vinculos/avos-maternos.webp';
-import filhosArte from '@/assets/vinculos/filhos.webp';
-import conjugeArte from '@/assets/vinculos/conjuge.webp';
-import sograArte from '@/assets/vinculos/sogra.webp';
-import sogroArte from '@/assets/vinculos/sogro.webp';
-import netosArte from '@/assets/vinculos/netos.webp';
 import { Button } from '@/components/ui/button';
 import { CruzamentoComParente } from './CruzamentoComParente';
 import {
@@ -68,8 +56,10 @@ import {
   vinculosEmDestaque,
   vinculosDaFamilia,
 } from './constelacao-dos-vinculos';
+import type { PedidoDeParentesco } from './navegacao-do-painel';
 import identidade from '@/components/public/CelestialIdentity.module.css';
 
+import { ILUSTRACAO_DO_VINCULO, JEITO_DO_VINCULO } from './parentes';
 import estilo from './VinculosFamiliares.module.css';
 
 const TOM = {
@@ -89,40 +79,6 @@ const TOM = {
     emoji: '⚖️',
   },
 } as const;
-
-/**
- * Rosto de cada vínculo (tarefas 246 e 254): ilustração em traço e
- * palavra-chave do tema, para reconhecer o parente de relance.
- */
-const JEITO_DO_VINCULO: Record<IdDoVinculo, { palavra: string }> = {
-  mae: { palavra: 'Acolhimento' },
-  pai: { palavra: 'Orientação' },
-  'irmaos-mais-novos': { palavra: 'Parceria' },
-  'irmaos-mais-velhos': { palavra: 'Rede de apoio' },
-  'tios-maternos': { palavra: 'Conselho' },
-  'avos-paternos': { palavra: 'Tradição' },
-  'avos-maternos': { palavra: 'Raízes afetivas' },
-  filhos: { palavra: 'Criação' },
-  conjuge: { palavra: 'Parceria de vida' },
-  sogra: { palavra: 'Família do par' },
-  sogro: { palavra: 'Família do par' },
-  netos: { palavra: 'Continuidade' },
-};
-
-const ILUSTRACAO_DO_VINCULO: Record<IdDoVinculo, StaticImageData> = {
-  mae: maeArte,
-  pai: paiArte,
-  'irmaos-mais-novos': irmaosMaisNovosArte,
-  'irmaos-mais-velhos': irmaosMaisVelhosArte,
-  'tios-maternos': tiosMaternosArte,
-  'avos-paternos': avosPaternosArte,
-  'avos-maternos': avosMaternosArte,
-  filhos: filhosArte,
-  conjuge: conjugeArte,
-  sogra: sograArte,
-  sogro: sogroArte,
-  netos: netosArte,
-};
 
 /** Ícone do selo de tom (traço fino, como a referência da tarefa 254). */
 const ICONE_DO_TOM = {
@@ -473,20 +429,21 @@ export function VinculosFamiliares({
   dados: doMapa,
   pesos,
   className,
-  abrirTodos = false,
-  aoFecharTodos,
+  pedido = null,
+  aoAtenderPedido,
 }: {
   dados: Vinculos | null;
   /** Respostas já gravadas, para a leitura nascer com elas (tarefa 277). */
   pesos?: PesosDosVinculos;
   className?: string;
-  /** "Parentesco" no menu principal abre a tela completa (tarefa 239). */
-  abrirTodos?: boolean;
-  aoFecharTodos?: () => void;
+  /** "Parentesco" no menu abre todos ou um parente (tarefas 239 e 275). */
+  pedido?: PedidoDeParentesco | null;
+  aoAtenderPedido?: () => void;
 }) {
   const [todosPeloBotao, setTodosAbertos] = useState(false);
-  const todosAbertos = todosPeloBotao || abrirTodos;
-  const [idAberto, setAberto] = useState<IdDoVinculo | null>(null);
+  const todosAbertos = todosPeloBotao || pedido === 'todos';
+  const [idEscolhido, setAberto] = useState<IdDoVinculo | null>(null);
+  const idAberto = idEscolhido ?? (pedido === 'todos' ? null : pedido);
   const [planoSalvo, setPlano] = useState<Plano>(null);
   const [salvando, setSalvando] = useState(false);
   const [familia, setFamilia] = useState<Familia>('origem');
@@ -766,7 +723,7 @@ export function VinculosFamiliares({
         open={todosAbertos}
         onOpenChange={(valor) => {
           setTodosAbertos(valor);
-          if (!valor) aoFecharTodos?.();
+          if (!valor) aoAtenderPedido?.();
         }}
       >
         <DialogContent
@@ -885,7 +842,9 @@ export function VinculosFamiliares({
       <Dialog
         open={aberto !== null}
         onOpenChange={(valor) => {
-          if (!valor) setAberto(null);
+          if (valor) return;
+          setAberto(null);
+          if (pedido && pedido !== 'todos') aoAtenderPedido?.();
         }}
       >
         <DialogContent

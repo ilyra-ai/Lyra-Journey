@@ -44,7 +44,7 @@ import {
   CommandShortcut,
 } from '@/components/ui/command';
 import { PlanBadge } from '@/components/subscription/PlanBadge';
-import { HREF_DO_PARENTESCO } from '@/components/dashboard/navegacao-do-painel';
+import { MenuDoParentesco } from './MenuDoParentesco';
 import { MenuDosMapas } from './MenuDosMapas';
 import { MobileSidebar } from './MobileSidebar';
 import { NotificationsMenu } from './NotificationsMenu';
@@ -252,12 +252,7 @@ export function Header() {
                 {indice === posicaoDosMapas ? (
                   <>
                     <MenuDosMapas />
-                    <Link
-                      href={HREF_DO_PARENTESCO}
-                      className={styles.primaryLink}
-                    >
-                      Parentesco
-                    </Link>
+                    <MenuDoParentesco />
                   </>
                 ) : null}
               </React.Fragment>

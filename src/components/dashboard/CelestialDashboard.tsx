@@ -155,9 +155,12 @@ export function CelestialDashboard() {
     null
   );
   const atalhoDoMenu = buscaAtendida === busca ? null : abaPelaUrl;
-  const parentescoPelaUrl = parentescoPedido(
-    busca.get(PARAMETRO_DO_PARENTESCO)
-  );
+  const [parentescoAtendido, setParentescoAtendido] =
+    useState<URLSearchParams | null>(null);
+  const parentescoPelaUrl =
+    parentescoAtendido === busca
+      ? null
+      : parentescoPedido(busca.get(PARAMETRO_DO_PARENTESCO));
   const [tipoEscolhido, setTipo] = useState<Aba>('vedico');
   const tipo = atalhoDoMenu ?? tipoEscolhido;
   const [modal, setModal] = useState<
@@ -511,8 +514,11 @@ export function CelestialDashboard() {
                 dados={data.leitura?.vinculos ?? null}
                 pesos={data.pesosDosVinculos}
                 className={styles.card}
-                abrirTodos={parentescoPelaUrl}
-                aoFecharTodos={() => tirarDaUrl(PARAMETRO_DO_PARENTESCO)}
+                pedido={parentescoPelaUrl}
+                aoAtenderPedido={() => {
+                  setParentescoAtendido(busca);
+                  tirarDaUrl(PARAMETRO_DO_PARENTESCO);
+                }}
               />
             </div>
           </div>

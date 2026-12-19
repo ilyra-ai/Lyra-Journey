@@ -2,7 +2,8 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { Menu, Gem, Users } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, Gem, Menu, Users } from 'lucide-react';
 import identidade from '@/components/public/CelestialIdentity.module.css';
 import styles from './CelestialNavigation.module.css';
 import { cn } from '@/lib/utils';
@@ -20,7 +21,13 @@ import {
   HREF_DO_PARENTESCO,
   MAPAS_DO_MENU,
   hrefDoMapa,
+  hrefDoParente,
 } from '@/components/dashboard/navegacao-do-painel';
+import {
+  ILUSTRACAO_DO_VINCULO,
+  PARENTES_DO_MENU,
+} from '@/components/dashboard/parentes';
+import { NOMES_DOS_VINCULOS } from '@/lib/lyra/vinculos-familiares';
 import { getVisibleNavigation, groupNavigation } from './navigation';
 import { useIsAdmin } from '@/hooks/use-is-admin';
 import { useRotaLiberada } from '@/hooks/use-rota-liberada';
@@ -35,6 +42,7 @@ export function MobileSidebar({
   const isAdmin = useIsAdmin();
   const { config: appConfig } = usePublicSitePageConfig('app');
   const rotaLiberada = useRotaLiberada();
+  const [parentesAbertos, setParentesAbertos] = useState(false);
 
   const grupos = groupNavigation(
     getVisibleNavigation(isAdmin, appConfig, rotaLiberada).filter(
@@ -78,12 +86,45 @@ export function MobileSidebar({
               </Link>
             </DropdownMenuItem>
           ))}
-          <DropdownMenuItem asChild>
-            <Link href={HREF_DO_PARENTESCO}>
-              <Users aria-hidden="true" />
-              Parentesco
-            </Link>
+          {/* Recolhido, para os 12 parentes não alongarem o menu. */}
+          <DropdownMenuItem
+            aria-expanded={parentesAbertos}
+            onSelect={(evento) => {
+              evento.preventDefault();
+              setParentesAbertos((aberto) => !aberto);
+            }}
+          >
+            <Users aria-hidden="true" />
+            Parentesco
+            <ChevronDown
+              className={cn(
+                'ml-auto transition-transform',
+                parentesAbertos && 'rotate-180'
+              )}
+              aria-hidden="true"
+            />
           </DropdownMenuItem>
+          {parentesAbertos ? (
+            <>
+              <DropdownMenuItem asChild className="pl-8">
+                <Link href={HREF_DO_PARENTESCO}>Todos</Link>
+              </DropdownMenuItem>
+              {PARENTES_DO_MENU.map((id) => (
+                <DropdownMenuItem asChild key={id} className="pl-8">
+                  <Link href={hrefDoParente(id)}>
+                    <Image
+                      src={ILUSTRACAO_DO_VINCULO[id]}
+                      alt=""
+                      width={24}
+                      height={24}
+                      className="size-6 object-contain"
+                    />
+                    {NOMES_DOS_VINCULOS[id]}
+                  </Link>
+                </DropdownMenuItem>
+              ))}
+            </>
+          ) : null}
         </DropdownMenuGroup>
         {Object.entries(grupos).map(([titulo, itens]) => (
           <DropdownMenuGroup key={titulo}>
