@@ -129,6 +129,7 @@ describe('mapa natal e dia védico', () => {
     expect(resposta.status).toBe(200);
     expect(resposta.json).toEqual({
       mapa: null,
+      painel: null,
       leitura: null,
       faltando: ['data', 'hora', 'local'],
       localDeNascimento: null,
@@ -177,6 +178,27 @@ describe('mapa natal e dia védico', () => {
     });
     expect(corpo.mapa.planetas).toHaveLength(9);
     expect(corpo.mapa.dasha.mahadasha.nome).toBe('Rahu');
+
+    // Painel védico completo (tarefa 243): nodo verdadeiro, 16 vargas,
+    // 7 karakas e o Vimshottari inteiro.
+    const painel = (
+      resposta.json as {
+        painel: {
+          nodo: string;
+          planetas: Array<{ graha: string; grau: string; velocidade: number }>;
+          vargas: Array<{ codigo: string }>;
+          karakas: unknown[];
+          dasha: { mahadashas: Array<{ nome: string }> };
+        };
+      }
+    ).painel;
+    expect(painel.nodo).toBe('verdadeiro');
+    expect(painel.vargas).toHaveLength(16);
+    expect(painel.karakas).toHaveLength(7);
+    expect(painel.dasha.mahadashas).toHaveLength(9);
+    const lua = painel.planetas.find((p) => p.graha === 'lua');
+    expect(lua?.grau).toMatch(/^3°4\d'\d{2}"$/);
+    expect(lua?.velocidade).toBeGreaterThan(15);
 
     // Leitura do motor da Lyra (tarefa 55), separada por tipo de mapa.
     const leitura = (
