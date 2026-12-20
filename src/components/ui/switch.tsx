@@ -11,6 +11,8 @@ const Switch = React.forwardRef<
   <SwitchPrimitives.Root
     ref={ref}
     className={cn(
+      // A área de toque passa do desenho: 24 px visíveis, 44 px de alvo.
+      "relative after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-['']",
       'peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-transparent p-0.5 transition-colors duration-(--duracao-rapida) focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=unchecked]:bg-control',
       className
     )}

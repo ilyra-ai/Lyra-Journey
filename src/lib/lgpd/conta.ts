@@ -285,6 +285,9 @@ const TABELAS_DO_TITULAR = [
   ['personal_reminders', 'user_id'],
   ['reminder_preferences', 'user_id'],
   ['reminder_occurrences', 'user_id'],
+  // Aviso diário (tarefa 263). Os endereços dos aparelhos ficam de fora:
+  // são segredos de envio, apagados ao desligar.
+  ['avisos_diarios', 'user_id'],
   ['feature_usage_counters', 'user_id'],
   // Uso de tokens das chamadas aos modelos de IA (tarefa 163).
   ['ia_uso', 'user_id'],

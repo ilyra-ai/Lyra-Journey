@@ -91,6 +91,14 @@ Baralho próprio de 27 cartas, sem sorteio: a contagem da Lua do dia (ao nascer 
 
 Das 18h às 4h, no fuso do perfil, o Painel faz uma pergunta curta; das 4h às 18h devolve a leitura que liga a resposta ao céu do dia. `GET`, `PUT` e `DELETE /api/pergunta-da-noite` valem só para a própria sessão, e só a noite de agora aceita resposta. Pergunta e resposta ficam em `perguntas_da_noite` (migration 099), cifradas com AES-256-GCM e chave amarrada ao titular e à noite. A leitura é montada por regras no servidor: o relato não vai a nenhum modelo de IA. Se o texto indicar risco à vida, aparece na hora só o apoio (CVV 188), sem leitura astrológica. Nenhuma rota administrativa lê a tabela; a pessoa revê e apaga as noites anteriores, e elas entram na exportação dela.
 
+## Aviso diário opcional (`lib/aviso-diario`, tarefa 263)
+
+Desligado por padrão. No fim da leitura de hoje, a pessoa liga o aviso e escolhe a hora, no fuso do perfil. O servidor confere a cada minuto quem deve ser avisado (`rotina.ts`, iniciada em `src/instrumentation.ts`) e reserva o dia no banco antes de enviar: um aviso por dia, mesmo com várias instâncias, sem nova tentativa se falhar ou se a pessoa não abrir. Com mais de duas horas de atraso, o aviso do dia não sai.
+
+O envio usa o push do navegador e chega com o app fechado. O pedido vai **sem conteúdo**, assinado com VAPID; o service worker `public/aviso-sw.js` busca o texto em `GET /api/aviso-diario/mensagem` com a sessão da própria pessoa. O texto fala só da Lua e do tema do dia. Sem sessão ou sem rede, aparece uma frase geral. O servidor só envia a endereços do Google, Mozilla, Microsoft e Apple.
+
+A migration 100 cria `avisos_diarios` (preferência), `avisos_aparelhos` (endereços cifrados, apagados ao desligar) e `chaves_do_servidor` (chave VAPID cifrada, criada no primeiro uso). Fora de `localhost`, o navegador exige HTTPS. No iPhone, a iLyra precisa estar na Tela de Início. O recurso não depende do grupo "Lembretes, notificações e descanso".
+
 ## Limites conhecidos
 
 - Locais com dia ou noite polar não têm nascer/pôr do sol: a rota do dia responde 422.

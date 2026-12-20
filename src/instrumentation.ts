@@ -12,6 +12,9 @@ export async function register() {
     iniciarRotinaDoCoach();
     const { iniciarRotinaDaMemoria } = await import('./lib/memoria/rotina');
     iniciarRotinaDaMemoria();
+    // Aviso diário opcional, na hora que cada pessoa escolheu (tarefa 263).
+    const { iniciarRotinaDoAviso } = await import('./lib/aviso-diario/rotina');
+    iniciarRotinaDoAviso();
     // Uso de tokens de cada chamada aos modelos de IA (tarefa 163).
     const { definirRegistroDoUso } = await import('./lib/ai/uso');
     const { gravarUsoNoBanco } = await import('./lib/ai/uso-servico');

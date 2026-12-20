@@ -1,0 +1,47 @@
+/* Aviso diário opcional (tarefa 263). */
+.faixa {
+  margin-top: 16px;
+  padding: 14px 18px;
+  border: 1px solid hsl(var(--border) / 0.5);
+  border-radius: 16px;
+  background: hsl(var(--card));
+}
+.linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.linha > div {
+  min-width: 0;
+}
+.faixa h3 {
+  font-family: var(--font-imprima);
+  font-size: var(--texto-cartao);
+  color: hsl(var(--primary));
+}
+.faixa p {
+  font-size: var(--texto-apoio);
+  color: hsl(var(--muted-foreground));
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: var(--texto-apoio);
+}
+.acoes input {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-size: var(--texto-corpo);
+}
+.acoes input:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}

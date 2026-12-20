@@ -631,7 +631,7 @@
  */
 @media (pointer: coarse) {
   :where(
-    button,
+    button:not([role='switch']),
     [role='button'],
     [role='tab'],
     select,
@@ -642,7 +642,7 @@
     min-height: 44px;
   }
 
-  :where(button, [role='button'], [role='tab']) {
+  :where(button:not([role='switch']), [role='button'], [role='tab']) {
     min-width: 44px;
   }
 }

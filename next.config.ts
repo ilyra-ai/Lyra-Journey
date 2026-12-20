@@ -95,7 +95,7 @@ const nextConfig: NextConfig = {
     return [
       { source: '/:path*', headers: cabecalhosDeSeguranca },
       {
-        source: '/offline-sw.js',
+        source: '/:worker(offline-sw|aviso-sw).js',
         headers: [
           {
             key: 'Cache-Control',
