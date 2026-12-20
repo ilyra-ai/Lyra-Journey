@@ -138,6 +138,27 @@ function instanteLocal(
   );
 }
 
+function longitudeDoPlaneta(planeta: PlanetaTropical, instante: Date) {
+  return normalizarGraus(
+    planeta === 'urano' || planeta === 'netuno' || planeta === 'plutao'
+      ? Ecliptic(GeoVector(EXTERIORES[planeta], MakeTime(instante), true)).elon
+      : longitudeTropical(planeta, instante)
+  );
+}
+
+/** Graus por dia, medidos nas 24 horas em volta do instante. */
+export function velocidadeTropical(planeta: PlanetaTropical, instante: Date) {
+  const antes = new Date(instante.getTime() - DIA / 2);
+  const depois = new Date(instante.getTime() + DIA / 2);
+  return (
+    normalizarGraus(
+      longitudeDoPlaneta(planeta, depois) -
+        longitudeDoPlaneta(planeta, antes) +
+        180
+    ) - 180
+  );
+}
+
 /** Casas iguais de 30° a partir do ascendente: sistema explícito, distinto das casas védicas por signo inteiro. */
 export function calcularMapaTropical(
   entrada: {
@@ -223,12 +244,7 @@ export function calcularBaseTropical(
   const planetas = Object.fromEntries(
     planetasTropicais.map((planeta) => [
       planeta,
-      normalizarGraus(
-        planeta === 'urano' || planeta === 'netuno' || planeta === 'plutao'
-          ? Ecliptic(GeoVector(EXTERIORES[planeta], MakeTime(instante), true))
-              .elon
-          : longitudeTropical(planeta, instante)
-      ),
+      longitudeDoPlaneta(planeta, instante),
     ])
   ) as BaseNatalTropical['planetas'];
   const polar = latitudePolar(cidade.latitude);
@@ -244,9 +260,12 @@ export function montarMapaTropical(
   nascimento: NascimentoTropical,
   base: BaseNatalTropical
 ) {
+  const instante = new Date(nascimento.instanteUtc);
   const planetas = planetasTropicais.map((planeta) => ({
     planeta,
     posicao: posicaoTropical(base.planetas[planeta]),
+    /** Movimento aparente para trás no céu; nunca acontece com Sol e Lua. */
+    retrogrado: velocidadeTropical(planeta, instante) < 0,
   }));
   const ascendente =
     base.ascendente === null ? null : posicaoTropical(base.ascendente);

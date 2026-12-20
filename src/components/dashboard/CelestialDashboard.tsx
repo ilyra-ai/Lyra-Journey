@@ -30,7 +30,7 @@ import { dataLocal } from '@/lib/astrology/tempo';
 import type { PainelCelestial } from '@/lib/astrology/painel-celestial';
 import type { PesosDosVinculos } from '@/lib/lyra/vinculos-familiares';
 import type { LeituraDaLyra } from '@/lib/lyra/leitura-do-mapa';
-import type { LeituraTropical } from '@/lib/lyra/leitura-tropical';
+import type { MapaOcidentalDoTitular } from '@/lib/astrology/tropical-do-perfil';
 import identidade from '@/components/public/CelestialIdentity.module.css';
 import { cn } from '@/lib/utils';
 import type { LeituraDeHoje as LeituraDoDiaDeHoje } from '@/lib/painel/leitura-de-hoje';
@@ -61,6 +61,10 @@ const MapaCompleto = dynamic(
   {
     loading: () => <p role="status">Carregando mapa completo…</p>,
   }
+);
+const MapaOcidental = dynamic(
+  () => import('./MapaOcidental').then((m) => m.MapaOcidental),
+  { loading: () => <p role="status">Desenhando o seu mapa…</p> }
 );
 const TIPOS = [
   { id: 'vedico', nome: 'Védico', arte: ceu },
@@ -205,9 +209,9 @@ export function CelestialDashboard() {
       cache: 'no-store',
     });
     if (!resposta.ok) throw new Error(resposta.falha.message);
-    return (resposta.corpo as { leitura: LeituraTropical | null }).leitura;
+    return resposta.corpo as MapaOcidentalDoTitular;
   }, []);
-  const ocidental = useKeyedResource<LeituraTropical | null>(
+  const ocidental = useKeyedResource<MapaOcidentalDoTitular | null>(
     session && acesso.enabled && tipo === 'ocidental'
       ? `${session.user.id}:${versao}`
       : null,
@@ -478,15 +482,15 @@ export function CelestialDashboard() {
                       <p role="status">Calculando sua leitura ocidental…</p>
                     ) : ocidental.error instanceof Error ? (
                       <p role="alert">{ocidental.error.message}</p>
-                    ) : ocidental.data ? (
-                      paragrafosDoOcidental(ocidental.data).map((paragrafo) => (
-                        <p key={paragrafo}>{paragrafo}</p>
-                      ))
+                    ) : ocidental.data?.leitura ? (
+                      paragrafosDoOcidental(ocidental.data.leitura).map(
+                        (paragrafo) => <p key={paragrafo}>{paragrafo}</p>
+                      )
                     ) : (
                       <p>Informe sua data de nascimento no perfil.</p>
                     )}
                   </TabsContent>
-                  {(tipo === 'ocidental' ? ocidental.data : data.mapa) ? (
+                  {(tipo === 'ocidental' ? ocidental.data?.mapa : data.mapa) ? (
                     <button
                       type="button"
                       className={styles.primaryButton}
@@ -582,7 +586,7 @@ export function CelestialDashboard() {
         <DialogContent className={cn(identidade.theme, styles.dialog)}>
           <DialogTitle>
             {modalAberto === 'ocidental'
-              ? 'Mapa astrológico tradicional ocidental'
+              ? 'Seu mapa ocidental'
               : modalAberto === 'mapa'
                 ? 'Seus mapas pessoais'
                 : modalAberto === 'signo'
@@ -592,28 +596,17 @@ export function CelestialDashboard() {
           <DialogDescription>
             {modalAberto === 'dia'
               ? 'Três perspectivas do seu mapa e o contexto calculado para a data selecionada.'
-              : 'Leituras pessoais calculadas com seus dados. Imagens ilustrativas; interpretações simbólicas para reflexão.'}
+              : modalAberto === 'ocidental'
+                ? `O céu do dia em que você nasceu.${
+                    ocidental.data?.mapa && 'planetas' in ocidental.data.mapa
+                      ? ' Toque na roda para entender cada parte.'
+                      : ''
+                  }`
+                : 'Leituras pessoais calculadas com seus dados. Imagens ilustrativas; interpretações simbólicas para reflexão.'}
           </DialogDescription>
           {modalAberto === 'ocidental' ? (
-            ocidental.data ? (
-              <section>
-                <h3>Zodíaco tropical</h3>
-                <p>{ocidental.data.resumo}</p>
-                {ocidental.data.ascendente ? (
-                  <p>{ocidental.data.ascendente}</p>
-                ) : null}
-                {ocidental.data.planetas
-                  .filter(({ planeta }) => planeta !== 'sol')
-                  .map(({ planeta, texto }) => (
-                    <p key={planeta}>{texto}</p>
-                  ))}
-                {ocidental.data.aspectos.map((aspecto) => (
-                  <p key={aspecto}>{aspecto}</p>
-                ))}
-                {ocidental.data.limites.map((limite) => (
-                  <p key={limite}>{limite}</p>
-                ))}
-              </section>
+            ocidental.data?.mapa ? (
+              <MapaOcidental {...ocidental.data} />
             ) : (
               <p role="status">
                 {ocidental.loading

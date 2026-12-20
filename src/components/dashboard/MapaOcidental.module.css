@@ -1,0 +1,402 @@
+/* Mapa ocidental interativo (tarefa 242). Cores por elemento e por tipo de
+   ligação; a diferença também aparece no tracejado, no emoji e no texto. */
+.mapa {
+  --fogo: 14 78% 46%;
+  --terra: 88 42% 34%;
+  --ar: 42 88% 40%;
+  --agua: 204 66% 42%;
+  --tensao: 350 68% 44%;
+  --ceu-centro: 44 80% 92%;
+  --ceu-borda: 40 44% 88%;
+  display: grid;
+  gap: 20px;
+  align-items: start;
+  margin-top: 16px;
+}
+:global(html.dark) .mapa,
+:global(html.dark) .bloco {
+  --fogo: 14 86% 66%;
+  --terra: 88 46% 62%;
+  --ar: 44 86% 66%;
+  --agua: 202 78% 70%;
+  --tensao: 350 84% 74%;
+  --ceu-centro: 246 34% 26%;
+  --ceu-borda: 240 32% 12%;
+}
+.bloco {
+  --fogo: 14 78% 46%;
+  --terra: 88 42% 34%;
+  --ar: 42 88% 40%;
+  --agua: 204 66% 42%;
+  --tensao: 350 68% 44%;
+  margin-top: 24px;
+}
+@media (min-width: 860px) {
+  .mapa {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+.roda {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  aspect-ratio: 1;
+  container-type: inline-size;
+}
+.roda > svg:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.luzDoCentro {
+  stop-color: hsl(var(--ceu-centro));
+}
+.bordaDoCeu {
+  stop-color: hsl(var(--ceu-borda));
+}
+.estrela {
+  fill: hsl(var(--primary) / 0.45);
+}
+
+.fogo {
+  --cor: var(--fogo);
+}
+.terra {
+  --cor: var(--terra);
+}
+.ar {
+  --cor: var(--ar);
+}
+.agua {
+  --cor: var(--agua);
+}
+.setor {
+  fill: hsl(var(--cor) / 0.2);
+  stroke: hsl(var(--cor) / 0.6);
+  stroke-width: 2;
+  transition: fill 0.25s ease;
+}
+.setor[data-ativo='true'] {
+  fill: hsl(var(--cor) / 0.48);
+}
+.grau {
+  stroke: hsl(var(--foreground) / 0.4);
+  stroke-width: 1.5;
+}
+
+.casa {
+  fill: transparent;
+}
+.casa[data-ativo='true'] {
+  fill: hsl(var(--primary) / 0.16);
+}
+.cuspide {
+  stroke: hsl(var(--foreground) / 0.28);
+  stroke-width: 2;
+}
+.eixo {
+  stroke: hsl(var(--primary));
+  stroke-width: 6;
+}
+.roda[data-hora-estimada='true'] .cuspide {
+  stroke-dasharray: 10 8;
+}
+.anel {
+  fill: hsl(var(--background) / 0.35);
+  stroke: hsl(var(--foreground) / 0.28);
+  stroke-width: 2;
+}
+
+.conjuncao {
+  --cor: var(--ar);
+}
+.trigono {
+  --cor: var(--agua);
+}
+.sextil {
+  --cor: var(--terra);
+}
+.quadratura {
+  --cor: var(--tensao);
+}
+.oposicao {
+  --cor: var(--fogo);
+}
+.aspecto {
+  stroke: hsl(var(--cor));
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: opacity 0.25s ease;
+}
+.aspecto.sextil {
+  stroke-dasharray: 2 10;
+}
+.aspecto.quadratura {
+  stroke-dasharray: 14 9;
+}
+.aspecto.oposicao {
+  stroke-dasharray: 26 10;
+}
+.aspecto[data-apagado='true'] {
+  opacity: 0.2;
+}
+.aspecto[data-foco='true'] {
+  stroke-width: 6;
+}
+.marca line {
+  stroke: hsl(var(--foreground) / 0.4);
+  stroke-width: 2;
+}
+.marca circle {
+  fill: hsl(var(--primary));
+}
+
+/* Alvos de toque sobre o desenho: menores que 44 px de propósito, porque as
+   mesmas escolhas estão nas listas abaixo da roda em tamanho cheio. */
+.ponto {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: hsl(var(--foreground));
+  transform: translate(-50%, -50%);
+  transition:
+    transform 0.2s ease,
+    opacity 0.25s ease,
+    box-shadow 0.2s ease;
+}
+button.ponto {
+  cursor: pointer;
+}
+.ponto[data-apagado='true'] {
+  opacity: 0.45;
+}
+.planeta {
+  width: 8.8%;
+  height: 8.8%;
+  z-index: 1;
+}
+.globo {
+  width: 100%;
+  height: 100%;
+}
+.planeta:hover,
+.planeta[aria-pressed='true'] {
+  transform: translate(-50%, -50%) scale(1.22);
+  opacity: 1;
+  z-index: 2;
+}
+.planeta[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px hsl(var(--primary));
+}
+.retrogrado {
+  position: absolute;
+  right: -14%;
+  bottom: -14%;
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-size: var(--texto-legenda);
+  line-height: 1;
+}
+.signo {
+  width: 9.4%;
+  height: 9.4%;
+}
+.signo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.signo:hover,
+.signo[aria-pressed='true'] {
+  transform: translate(-50%, -50%) scale(1.14);
+}
+.numero {
+  width: clamp(24px, 6%, 32px);
+  height: clamp(24px, 6%, 32px);
+  font-size: var(--texto-legenda);
+  font-weight: 600;
+  line-height: 1;
+}
+.numero:hover,
+.numero[aria-pressed='true'] {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+.ascendente {
+  position: absolute;
+  left: -3.5%;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-size: var(--texto-legenda);
+  font-weight: 700;
+  line-height: 1.2;
+  pointer-events: none;
+}
+.solNoCentro {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34%;
+  height: 34%;
+  transform: translate(-50%, -50%);
+}
+
+.cartao {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid hsl(var(--primary) / 0.35);
+  border-radius: 18px;
+  background: hsl(var(--card));
+}
+.cartao h3 {
+  margin: 0;
+}
+.cartao h4 {
+  margin: 16px 0 8px;
+  font-size: var(--texto-corpo);
+  font-weight: 700;
+}
+.topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.topo > div {
+  min-width: 0;
+}
+.topo p {
+  margin: 2px 0 0;
+}
+.arte {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+.arteDoPar {
+  width: 44px;
+  height: 44px;
+}
+.selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}
+.selo {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground));
+  font-size: var(--texto-apoio);
+  line-height: 1.35;
+}
+.pergunta {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: hsl(var(--secondary));
+}
+
+.ligacoes,
+.planetas {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ligacoes {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+}
+.planetas {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+.ligacao,
+.linha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid hsl(var(--border) / 0.5);
+  border-radius: 12px;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  font-size: var(--texto-apoio);
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+.ligacao {
+  border-left: 4px solid hsl(var(--cor));
+}
+.ligacao:hover,
+.linha:hover,
+.ligacao[aria-pressed='true'],
+.linha[aria-pressed='true'] {
+  background: hsl(var(--accent));
+}
+.linha[aria-pressed='true'] {
+  border-color: hsl(var(--primary));
+}
+.linha small {
+  display: block;
+  color: hsl(var(--muted-foreground));
+  font-size: var(--texto-legenda);
+}
+.arteDaLista {
+  width: 38px;
+  height: 38px;
+}
+
+.aviso {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid hsl(var(--primary) / 0.4);
+  border-radius: 14px;
+  background: hsl(var(--secondary));
+}
+.nota {
+  margin-top: 20px;
+  color: hsl(var(--muted-foreground));
+  font-size: var(--texto-apoio);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .roda {
+    animation: abrir 0.5s ease-out;
+  }
+}
+@keyframes abrir {
+  from {
+    opacity: 0;
+    transform: scale(0.96) rotate(-4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ponto,
+  .setor,
+  .aspecto {
+    transition: none;
+  }
+}

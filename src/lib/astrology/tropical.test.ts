@@ -90,6 +90,15 @@ describe('Mapa tropical independente', () => {
     expect(mapa.zodiaco).toBe('tropical');
   });
 
+  it('marca os planetas retrógrados na data de referência', () => {
+    // Céu de 01/12/1990: Marte (20/10/1990 a 01/01/1991) e Júpiter (desde
+    // 30/11/1990) retrógrados; os demais, diretos.
+    const mapa = calcularMapaTropical(entrada, agora);
+    expect(
+      mapa.planetas.filter((p) => p.retrogrado).map((p) => p.planeta)
+    ).toEqual(['marte', 'jupiter']);
+  });
+
   it('confere o Sol em ano bissexto com o JPL', () => {
     const mapa = calcularMapaTropical(
       { ...entrada, data: '2000-02-29', hora: '09:00' },

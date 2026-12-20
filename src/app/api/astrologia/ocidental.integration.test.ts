@@ -35,6 +35,23 @@ describe('Mapa ocidental privado com perfil real', () => {
         nascimento: { instanteUtc: '1990-12-01T12:30:00.000Z' },
       },
       leitura: { tipo: 'ocidental', natureza: 'interpretacao-simbolica' },
+      horaEstimada: false,
+    });
+  });
+
+  it('avisa quando a hora de nascimento é estimada pela pessoa', async () => {
+    const pessoa = await criarUsuario();
+    await executeStatement(
+      `UPDATE profiles SET birth_date='1990-12-01', birth_time='10:30',
+       birth_time_estimate='10:30', birth_location='São Paulo',
+       birth_latitude=-23.5505, birth_longitude=-46.6333,
+       birth_timezone='America/Sao_Paulo' WHERE id=?`,
+      [pessoa.id]
+    );
+    const resposta = await chamar(GET, { usuario: pessoa });
+    expect(resposta.json).toMatchObject({
+      horaEstimada: true,
+      mapa: { zodiaco: 'tropical' },
     });
   });
 

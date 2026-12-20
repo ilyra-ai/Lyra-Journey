@@ -20,12 +20,17 @@ const esquemaBase = z.object({
   ascendente: longitude.nullable(),
 });
 
+export type MapaOcidentalDoTitular = Awaited<
+  ReturnType<typeof tropicalDoTitular>
+>;
+
 /** Consulta privada: serializa a leitura do perfil e a gravação da base natal. */
 export async function tropicalDoTitular(
   userId: string,
   agora = new Date(),
   ocorrencia?: 'anterior' | 'posterior'
 ) {
+  let horaEstimada = false;
   const mapa = await withTransaction(async (connection) => {
     await queryRows(
       'SELECT id FROM profiles WHERE id = ? FOR UPDATE',
@@ -34,6 +39,7 @@ export async function tropicalDoTitular(
     );
     const { nascimento } = await lerPerfilAstrologico(userId, connection);
     const { data, hora, local } = nascimento;
+    horaEstimada = nascimento.horaEstimada;
     if (!data || !hora || !local) {
       await executeStatement(
         'DELETE FROM astrological_natal_bases WHERE user_id=? AND method=?',
@@ -95,6 +101,8 @@ export async function tropicalDoTitular(
   return {
     mapa,
     leitura: mapa ? lerMapaTropical(mapa) : null,
+    /** Com a hora estimada, Ascendente, casas e o grau da Lua podem mudar. */
+    horaEstimada,
     faltando: mapa?.faltando ?? ['data'],
   };
 }

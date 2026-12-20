@@ -14,6 +14,15 @@ O cálculo usa o zodíaco tropical, longitudes geocêntricas na eclíptica verda
 
 `leitura-tropical.ts` interpreta as posições tropicais, casas e aspectos efetivamente calculados. O vocabulário editorial de signos, planetas e casas é uma base simbólica explícita. Não incorpora nakshatras, dashas, doshas, correspondências Samādhi ou Score de Ação Quântico. A leitura natal não é apresentada como previsão individual do dia.
 
+## Roda interativa (tarefa 242)
+
+`components/dashboard/MapaOcidental.tsx` abre em "Explorar meu mapa" e no menu Mapas → Ocidental. É um desenho próprio em SVG, sem biblioteca nova: anel dos signos com as ilustrações do app e cores por elemento, planetas ilustrados, casas e ligações. `lib/astrology/roda-ocidental.ts` só converte as longitudes do motor em pontos do desenho; planetas muito próximos usam uma segunda faixa e se afastam o mínimo, sem sair da própria casa (salvo quando ela não comporta todos), e o grau exato continua marcado no anel.
+
+- **Interação:** planetas, signos e casas são botões sobre o desenho. Toque, Tab e setas escolhem; o cartão ao lado explica em linguagem simples, e as listas abaixo repetem planetas e ligações em alvos de 44 px.
+- **Retrógrados:** `retrogrado` em cada planeta, pela direção do movimento nas 24 horas em volta do nascimento.
+- **Incerteza:** hora estimada pela pessoa (`horaEstimada`) mostra aviso e casas tracejadas. Só com a data, a roda destaca o signo do Sol e não desenha mais nada. Em latitude polar, não há Ascendente nem casas.
+- **Geradores avaliados (tarefa 241):** o ASTR3 foi descartado por decisão do usuário em 20/12/2026: não mostra ilustrações, prende a rolagem no celular e exige WebGL.
+
 ## Consulta privada
 
 `GET /api/astrologia/ocidental` exige a sessão existente e lê apenas o perfil do titular. Não recebe identificador de outra conta nem salva novos dados. Usa `Cache-Control: private, no-store`. O parâmetro opcional `ocorrencia=anterior|posterior` resolve horários repetidos. Dados locais inválidos retornam 422; ausência de data retorna mapa e leitura nulos.
