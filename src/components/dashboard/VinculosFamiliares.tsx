@@ -200,14 +200,10 @@ function Avatar({
       src={ILUSTRACAO_DO_VINCULO[vinculo.id]}
       alt=""
       aria-hidden="true"
-      sizes={grande ? '96px' : pequeno ? '64px' : '84px'}
+      sizes={grande ? '96px' : pequeno ? '44px' : '84px'}
       className={cn(
         'shrink-0 object-contain drop-shadow-[0_6px_10px_rgb(60_40_10/0.18)]',
-        grande
-          ? 'size-24'
-          : pequeno
-            ? 'size-14 sm:size-16'
-            : 'size-[72px] sm:size-[84px]'
+        grande ? 'size-24' : pequeno ? 'size-11' : 'size-[72px] sm:size-[84px]'
       )}
     />
   );
@@ -655,8 +651,8 @@ export function VinculosFamiliares({
           className={estilo.verTodos}
           onClick={() => setTodosAbertos(true)}
         >
+          <Users aria-hidden="true" />
           Ver todos
-          <ChevronRight aria-hidden="true" />
         </button>
       </div>
 

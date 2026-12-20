@@ -204,9 +204,9 @@
   /* Nunca encolhe: com vários cartões, é o conjunto que rola. */
   flex-shrink: 0;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
   overflow: hidden;
-  padding: 14px 16px 14px 20px;
+  padding: 10px 14px 10px 18px;
   border: 1px solid color-mix(in srgb, var(--tom) 32%, transparent);
   border-radius: 18px;
   background:
@@ -334,13 +334,52 @@
   cursor: wait;
 }
 
+/* Botão em destaque, com ícone (tarefa 302). */
 .verTodos {
   display: inline-flex;
+  min-height: 36px;
   align-items: center;
-  gap: 4px;
-  color: hsl(var(--primary));
+  gap: 8px;
+  margin-left: auto;
+  padding: 4px 16px;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
   font-size: var(--texto-apoio);
+  font-weight: 600;
+  box-shadow: 0 6px 16px -8px hsl(var(--primary) / 0.7);
   cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.verTodos:hover {
+  background: hsl(var(--primary-hover));
+}
+/* Cartão do parente compacto (tarefa 302). */
+.detalhe .leituraCompleta {
+  min-height: 34px;
+  gap: 6px;
+  padding: 4px 14px;
+  font-size: var(--texto-apoio);
+}
+.detalhe .leituraCompleta svg {
+  width: 14px;
+  height: 14px;
+}
+.detalhe .resumo {
+  font-size: var(--texto-apoio);
+  line-height: 1.4;
+}
+.detalhe .contagem,
+.detalhe .peso span,
+.detalhe .peso button {
+  font-size: var(--texto-legenda);
+}
+.detalhe .peso {
+  gap: 6px;
+}
+.detalhe .peso button {
+  min-height: 30px;
+  padding: 2px 10px;
 }
 .verTodos svg {
   width: 16px;
@@ -370,12 +409,10 @@
   }
   /* Sem a legenda aqui: a cor de cada parente vem escrita no detalhe
      (chip) e no nome acessível do botão; "Ver todos" fica à direita. */
-  /* "Ver todos" sobe para o canto inferior direito da constelação, que
-     fica vazio, e não gasta uma linha. */
+  /* Como botão cheio, "Ver todos" cobria o nome do parente de baixo: agora
+     tem a sua linha, com a altura que o cartão compacto liberou. */
   .rodape {
-    position: relative;
-    z-index: 1;
-    margin-top: -22px;
+    margin-top: 8px;
     justify-content: flex-end;
   }
   /* Avisa quantos são, porque os de baixo só aparecem rolando. */
@@ -402,8 +439,7 @@
     font-size: var(--texto-secao);
   }
   .detalhe {
-    gap: 6px;
-    padding: 10px 14px;
+    padding: 8px 12px 8px 16px;
   }
   .resumo {
     display: -webkit-box;
@@ -666,6 +702,10 @@
 .detalhe .chip {
   border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
   background: color-mix(in srgb, currentColor 13%, hsl(var(--card)));
+}
+.detalhe .chip {
+  padding: 1px 8px;
+  font-size: var(--texto-legenda);
 }
 /* "Pede atenção" igual nos dois temas: branco sobre vermelho, contraste
    6,5:1 (tarefa 279).
