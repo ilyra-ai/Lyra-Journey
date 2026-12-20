@@ -5,6 +5,7 @@ import { executeStatement, queryRows } from '@/lib/mysql/pool';
 import { buscarCidades } from '@/lib/geo/cidades';
 import { dataLocal } from '@/lib/astrology/tempo';
 import type { PainelCelestial } from '@/lib/astrology/painel-celestial';
+import type { LeituraDeHoje } from '@/lib/painel/leitura-de-hoje';
 import { carregarPainelDoTitular } from '@/lib/astrology/persistencia-painel';
 import * as painel from './painel/route';
 import * as localizacao from '../perfil/localizacao/route';
@@ -106,11 +107,24 @@ describe('painel celestial com dados e motores reais', () => {
           Date.parse(item.data) - Date.parse(corpo.dias[indice - 1].data)
         ).toBe(86_400_000);
     }
+    // Leitura de hoje (tarefa 258): do titular, no dia civil do perfil, e
+    // fora do cálculo guardado, para ser refeita a cada acesso.
+    const { leituraDeHoje } = resposta.json as {
+      leituraDeHoje: LeituraDeHoje;
+    };
+    expect(leituraDeHoje.data).toBe(corpo.hoje);
+    expect(leituraDeHoje.amanha?.data).toBe(corpo.dias[1].data);
+    const [guardado] = await queryRows<{ payload: string }>(
+      'SELECT payload FROM astrological_daily_panels WHERE user_id=?',
+      [pessoa.id]
+    );
+    expect(guardado.payload).not.toContain('leituraDeHoje');
     const natal = await chamar(mapa.GET, { usuario: pessoa });
     expect(corpo.mapa).toEqual((natal.json as { mapa: unknown }).mapa);
     const outra = await criarUsuario('patient', 'PainelOutroTitular');
     const isolado = await chamar(painel.GET, { usuario: outra });
     expect((isolado.json as PainelCelestial).mapa).toBeNull();
     expect((isolado.json as PainelCelestial).dias).toEqual([]);
+    expect(isolado.json).toMatchObject({ leituraDeHoje: null });
   });
 });

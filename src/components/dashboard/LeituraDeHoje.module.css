@@ -1,0 +1,131 @@
+/* Leitura de hoje e convite para voltar amanhã (tarefa 258). */
+.cartao {
+  min-width: 0;
+  margin-bottom: 18px;
+  padding: 22px 24px;
+  border: 1px solid hsl(var(--border) / 0.75);
+  border-radius: 16px;
+}
+.cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.cabecalho > div {
+  min-width: 0;
+}
+.cabecalho > img {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+}
+.cabecalho h2 {
+  font-size: var(--texto-secao);
+  line-height: 1.1;
+}
+.cabecalho p {
+  margin-top: 4px;
+  color: hsl(var(--muted-foreground));
+  font-size: var(--texto-corpo);
+}
+.blocos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.bloco {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid hsl(var(--border) / 0.5);
+  border-radius: 16px;
+  background: hsl(var(--card));
+}
+.tituloDoBloco {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tituloDoBloco img {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.tituloDoBloco h3 {
+  min-width: 0;
+  font-family: var(--font-imprima), sans-serif;
+  font-size: var(--texto-cartao);
+  font-weight: 400;
+  line-height: 1.2;
+}
+.bloco ul {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: var(--texto-corpo);
+  line-height: 1.45;
+}
+.bloco li::marker {
+  color: hsl(var(--primary));
+}
+.amanha {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 14px 18px;
+  border: 1px solid hsl(var(--primary) / 0.45);
+  border-radius: 16px;
+  background: hsl(var(--primary) / 0.1);
+}
+.amanha > div {
+  min-width: 0;
+}
+.amanha > img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+.amanha p {
+  font-size: var(--texto-corpo);
+  line-height: 1.45;
+}
+.amanha strong {
+  display: block;
+  margin-top: 2px;
+  color: hsl(var(--primary));
+  font-size: var(--texto-cartao);
+  font-weight: 700;
+  line-height: 1.25;
+}
+/* No computador a distância vem da grade do painel. */
+@media (min-width: 1024px) and (min-height: 820px) {
+  .cartao {
+    margin: 0;
+  }
+}
+@media (max-width: 1279px) {
+  .blocos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 599px) {
+  .cartao {
+    padding: 16px;
+  }
+  .cabecalho {
+    gap: 12px;
+  }
+  .cabecalho > img {
+    width: 64px;
+    height: 64px;
+  }
+  .blocos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

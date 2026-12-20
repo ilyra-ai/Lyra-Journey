@@ -787,7 +787,9 @@
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-rows: auto auto minmax(0, 2.1fr) minmax(0, 1fr) auto;
+    /* Título, destaques, leitura de hoje (tarefa 258), mapa e linha do
+       tempo: a leitura empurra os cartões, que mantêm a própria altura. */
+    grid-template-rows: auto auto auto 480px 240px auto;
     /* O botão flutuante da Lyra fica sobre a linha do rodapé "iLyra";
        esta folga só garante que ele não encoste nos cartões. */
     padding-bottom: 14px;

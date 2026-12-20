@@ -1,0 +1,76 @@
+import Image, { type StaticImageData } from 'next/image';
+
+import lua from '@/assets/celestial/lua-transparente.png';
+import desgaste from '@/assets/celestial/temas/desgaste.png';
+import grandeApoio from '@/assets/celestial/temas/grande-apoio.png';
+import realizacao from '@/assets/celestial/temas/realizacao.png';
+import resistencias from '@/assets/celestial/temas/resistencias.png';
+import type { LeituraDeHoje as Leitura } from '@/lib/painel/leitura-de-hoje';
+
+import styles from './LeituraDeHoje.module.css';
+import { arteDoTema } from './temas-do-dia';
+
+const BLOCOS: ReadonlyArray<{
+  id: 'dicas' | 'conflitos' | 'fazer' | 'evitar';
+  titulo: string;
+  emoji: string;
+  arte: StaticImageData;
+}> = [
+  { id: 'dicas', titulo: 'Dicas', emoji: '💡', arte: grandeApoio },
+  {
+    id: 'conflitos',
+    titulo: 'Possíveis conflitos',
+    emoji: '⚡',
+    arte: resistencias,
+  },
+  { id: 'fazer', titulo: 'O que fazer', emoji: '✅', arte: realizacao },
+  { id: 'evitar', titulo: 'O que evitar', emoji: '🚫', arte: desgaste },
+];
+
+/** Leitura do dia e convite para voltar amanhã (tarefa 258). */
+export function LeituraDeHoje({ leitura }: { leitura: Leitura }) {
+  return (
+    <section className={styles.cartao} aria-labelledby="titulo-leitura-de-hoje">
+      <header className={styles.cabecalho}>
+        <Image
+          src={arteDoTema(leitura.tema ?? undefined) ?? lua}
+          alt=""
+          sizes="96px"
+        />
+        <div>
+          <h2 id="titulo-leitura-de-hoje">{leitura.titulo}</h2>
+          <p>{leitura.resumo}</p>
+        </div>
+      </header>
+      <div className={styles.blocos}>
+        {BLOCOS.map((bloco) => (
+          <section key={bloco.id} className={styles.bloco}>
+            <div className={styles.tituloDoBloco}>
+              <Image src={bloco.arte} alt="" sizes="48px" />
+              <h3>
+                <span aria-hidden="true">{bloco.emoji}</span> {bloco.titulo}
+              </h3>
+            </div>
+            <ul>
+              {leitura[bloco.id].map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+      {leitura.amanha ? (
+        <div className={styles.amanha}>
+          <Image src={lua} alt="" sizes="64px" />
+          <div>
+            <p>{leitura.amanha.resumo}</p>
+            <strong>
+              <span aria-hidden="true">✨</span> Acesse novamente amanhã para
+              ver o seu dia
+            </strong>
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}

@@ -3,6 +3,7 @@ import { carregarPainelDoTitular } from '@/lib/astrology/persistencia-painel';
 import { requireServerSession } from '@/lib/mysql/server-auth';
 import { requireFeatureEnabled } from '@/lib/plans/service';
 import { respostaDeErro } from '@/lib/http/api';
+import { lerHoje } from '@/lib/painel/leitura-de-hoje';
 import { lerPesosDosVinculos } from '@/lib/prevencao/servico';
 
 export const runtime = 'nodejs';
@@ -16,9 +17,10 @@ export async function GET() {
       carregarPainelDoTitular(session.user.id),
       lerPesosDosVinculos(session.user.id),
     ]);
-    // Fora do painel guardado: a resposta muda a qualquer hora do dia.
+    // Fora do painel guardado: mudam a qualquer hora do dia. A leitura de
+    // hoje é refeita a cada acesso (tarefa 258).
     return NextResponse.json(
-      { ...painel, pesosDosVinculos },
+      { ...painel, pesosDosVinculos, leituraDeHoje: lerHoje(painel) },
       { headers: { 'Cache-Control': 'private, no-store' } }
     );
   } catch (erro) {

@@ -38,7 +38,9 @@ import type { LeituraDaLyra } from '@/lib/lyra/leitura-do-mapa';
 import type { LeituraTropical } from '@/lib/lyra/leitura-tropical';
 import identidade from '@/components/public/CelestialIdentity.module.css';
 import { cn } from '@/lib/utils';
+import type { LeituraDeHoje as LeituraDoDiaDeHoje } from '@/lib/painel/leitura-de-hoje';
 import { BotaoDaLyra } from './BotaoDaLyra';
+import { LeituraDeHoje } from './LeituraDeHoje';
 import { PrevencaoCard } from './PrevencaoCard';
 import { VinculosFamiliares } from './VinculosFamiliares';
 import {
@@ -73,7 +75,10 @@ type Tipo = (typeof TIPOS)[number]['id'];
 type Aba = (typeof ABAS)[number]['id'];
 type Dia = PainelCelestial['dias'][number];
 /** O painel do dia e o que a pessoa respondeu sobre cada vínculo. */
-type Painel = PainelCelestial & { pesosDosVinculos?: PesosDosVinculos };
+type Painel = PainelCelestial & {
+  pesosDosVinculos?: PesosDosVinculos;
+  leituraDeHoje?: LeituraDoDiaDeHoje | null;
+};
 const registrarErro = (erro: unknown) =>
   console.error('Falha ao carregar o painel celestial:', erro);
 function resumo(leitura: LeituraDaLyra, tipo: Tipo) {
@@ -250,6 +255,9 @@ export function CelestialDashboard() {
   const dia = data?.dias.find((item) => item.data === diaSelecionado) ?? hoje;
   const sol = data?.mapa?.planetas.find((planeta) => planeta.graha === 'sol');
   const imagemSigno = sol ? arteDoSigno(sol.signo) : null;
+  // O tema acompanha a troca de clima da Lua durante o dia (tarefa 258).
+  const temaDeHoje = data?.leituraDeHoje?.tema ?? hoje?.dia?.pessoal?.tara.tema;
+  const arteDeHoje = arteDoTema(temaDeHoje);
   const nome = [profile?.first_name, profile?.last_name]
     .filter(Boolean)
     .join(' ');
@@ -386,20 +394,21 @@ export function CelestialDashboard() {
                 className={cn(styles.card, styles.highlight)}
                 onClick={() => abrirDia(hoje)}
               >
-                {arteDoDia(hoje) ? (
-                  <Image src={arteDoDia(hoje)!} alt="" sizes="100px" />
+                {arteDeHoje ? (
+                  <Image src={arteDeHoje} alt="" sizes="100px" />
                 ) : null}
                 <span>
                   <strong>Destaque do dia</strong>
                   <small>
-                    {hoje.dia?.pessoal?.tara.tema ??
-                      hoje.dia?.yoga.nome ??
-                      'Consultar seu dia'}
+                    {temaDeHoje ?? hoje.dia?.yoga.nome ?? 'Consultar seu dia'}
                   </small>
                 </span>
                 <ChevronRight aria-hidden="true" />
               </button>
             </div>
+          ) : null}
+          {data.leituraDeHoje ? (
+            <LeituraDeHoje leitura={data.leituraDeHoje} />
           ) : null}
           {telaMenor ? cartaoDoSigno : null}
           <div className={styles.mainGrid}>
@@ -551,34 +560,37 @@ export function CelestialDashboard() {
                       vectorEffect="non-scaling-stroke"
                     />
                   </svg>
-                  {data.dias.map((item, indice) => (
-                    <button
-                      type="button"
-                      key={item.data}
-                      className={styles.day}
-                      onClick={() => abrirDia(item)}
-                      aria-label={`Abrir resumo dos três mapas de ${formatarData(item.data)}`}
-                    >
-                      {arteDoDia(item) ? (
-                        <Image src={arteDoDia(item)!} alt="" sizes="90px" />
-                      ) : (
-                        <span
-                          className={styles.dayWithoutArt}
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span className={styles.dayLabel}>
-                        {item.dia?.pessoal?.tara.tema ??
-                          item.dia?.yoga.nome ??
-                          'Leitura do dia'}
-                      </span>
-                      <span className={styles.dayDot} aria-hidden="true" />
-                      <time dateTime={item.data}>
-                        {indice === 0 ? 'Hoje · ' : ''}
-                        {formatarData(item.data, true)}
-                      </time>
-                    </button>
-                  ))}
+                  {data.dias.map((item, indice) => {
+                    const arte = indice === 0 ? arteDeHoje : arteDoDia(item);
+                    const tema =
+                      indice === 0 ? temaDeHoje : item.dia?.pessoal?.tara.tema;
+                    return (
+                      <button
+                        type="button"
+                        key={item.data}
+                        className={styles.day}
+                        onClick={() => abrirDia(item)}
+                        aria-label={`Abrir resumo dos três mapas de ${formatarData(item.data)}`}
+                      >
+                        {arte ? (
+                          <Image src={arte} alt="" sizes="90px" />
+                        ) : (
+                          <span
+                            className={styles.dayWithoutArt}
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span className={styles.dayLabel}>
+                          {tema ?? item.dia?.yoga.nome ?? 'Leitura do dia'}
+                        </span>
+                        <span className={styles.dayDot} aria-hidden="true" />
+                        <time dateTime={item.data}>
+                          {indice === 0 ? 'Hoje · ' : ''}
+                          {formatarData(item.data, true)}
+                        </time>
+                      </button>
+                    );
+                  })}
                 </div>
               ) : (
                 <p>
