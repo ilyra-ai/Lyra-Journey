@@ -11,7 +11,8 @@ import { dataLocal } from './tempo';
 // Incrementar quando mudar a composição da leitura diária ou seu formato.
 // 3: vínculos de filhos, cônjuge, sogra, sogro e netos (tarefa 214).
 // 4: dias anteriores da semana, dia lunar e hemisfério (tarefa 260).
-const versaoDoPainel = 4;
+// 5: elementos e centros de energia do desenho do Samādhi (tarefa 306).
+const versaoDoPainel = 5;
 
 function hash(texto: string) {
   return createHash('sha256').update(texto).digest('hex');

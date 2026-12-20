@@ -3,6 +3,8 @@ import type { Graha } from '@/lib/astrology/sideral';
 import type { Elemento } from './jyotish';
 import type { Verbete } from './tipos';
 
+export { SA_MINIMO, scoreDeAcao } from '../score-de-acao';
+
 /**
  * Os quatro tipos de mapa que a Lyra lê, separados de forma explícita (tarefas
  * 55 e 156, pedidos do usuário). Fontes: os documentos do usuário "Mapa Lyra
@@ -236,35 +238,6 @@ export const LINHAGENS_ESTELARES = [
   { nome: 'Arcturus', papel: 'cura espiritual (o curador)' },
   { nome: 'Andrômeda', papel: 'visão de futuro e consciência expandida' },
 ] as const;
-
-/**
- * Score de Ação do Mapa Quântico (§3.4 e §9.2):
- * SA = clamp(0, 100, 100 × (HD×0,5 + LA×0,5) × (0,4×corpo + 0,3×pressão + 0,3×tempo)),
- * com corpo = min(1, energia/8), pressão = 1 − min(1, pressão/10) e
- * tempo = min(1, minutos/30). HD e LA são aderências de 0 a 1 da ação aos
- * temas do Desenho Humano e ao módulo simbólico escolhido.
- */
-export function scoreDeAcao(entrada: {
-  aderenciaHd: number;
-  aderenciaLyra: number;
-  energia: number;
-  pressao: number;
-  minutos: number;
-}): number {
-  const limitar = (v: number, min: number, max: number) =>
-    Math.min(max, Math.max(min, v));
-  const corpo = Math.min(1, limitar(entrada.energia, 0, 10) / 8);
-  const pressao = 1 - Math.min(1, limitar(entrada.pressao, 0, 10) / 10);
-  const tempo = Math.min(1, Math.max(0, entrada.minutos) / 30);
-  const fusao =
-    limitar(entrada.aderenciaHd, 0, 1) * 0.5 +
-    limitar(entrada.aderenciaLyra, 0, 1) * 0.5;
-  const moduladores = 0.4 * corpo + 0.3 * pressao + 0.3 * tempo;
-  return Math.round(limitar(100 * fusao * moduladores, 0, 100));
-}
-
-/** Ação só é executada com SA de 60 ou mais (regra prática do §3.4). */
-export const SA_MINIMO = 60;
 
 export const VERBETES_DOS_MAPAS: readonly Verbete[] = [
   {

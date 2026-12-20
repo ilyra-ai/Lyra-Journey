@@ -1,0 +1,159 @@
+/* Os quatro mapas da pessoa no cartão do Painel (tarefa 306). As cores vêm da
+   paleta da roda (`.paleta` em MapaOcidental.module.css), nos dois temas. */
+.figura {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.desenho {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 1;
+}
+.desenho > svg:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Os controles do Quântico dividem a altura do cartão com o desenho. */
+@media (min-width: 700px) {
+  .comControles .desenho {
+    max-width: 260px;
+  }
+}
+.figura figcaption {
+  width: 100%;
+  color: hsl(var(--muted-foreground));
+  font-size: var(--texto-apoio);
+  line-height: 1.4;
+  text-align: center;
+}
+
+.carta text {
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.papel {
+  fill: hsl(var(--background));
+  stroke: hsl(var(--primary) / 0.6);
+  stroke-width: 2;
+}
+.casa {
+  fill: transparent;
+  stroke: hsl(var(--primary) / 0.45);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+.casa[data-primeira='true'] {
+  fill: hsl(var(--primary) / 0.12);
+}
+.sigla {
+  fill: hsl(var(--foreground));
+  font-weight: 600;
+}
+.ascendente {
+  fill: hsl(var(--primary));
+  font-weight: 700;
+}
+.numero {
+  fill: hsl(var(--muted-foreground));
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.direcao {
+  fill: hsl(var(--cor));
+  stroke: hsl(var(--cor) / 0.6);
+  stroke-width: 2;
+}
+.direcao[data-dominante='true'] {
+  stroke: hsl(var(--cor));
+  stroke-width: 8;
+}
+.contagem {
+  fill: hsl(var(--foreground));
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.centro {
+  fill: hsl(var(--foreground) / 0.1);
+  stroke: hsl(var(--foreground) / 0.45);
+  stroke-width: 2.5;
+}
+.centro[data-cuidado='true'] {
+  stroke: hsl(var(--tensao));
+  stroke-width: 5;
+  stroke-dasharray: 7 5;
+}
+.centro[data-ativo='true'] {
+  fill: hsl(var(--primary));
+  stroke: hsl(var(--primary));
+}
+
+.orbita {
+  fill: none;
+  stroke: hsl(var(--foreground) / 0.16);
+  stroke-width: 2;
+}
+.trilho {
+  fill: none;
+  stroke: hsl(var(--cor) / 0.18);
+  stroke-width: 34;
+}
+.arco {
+  fill: none;
+  stroke: hsl(var(--cor));
+  stroke-width: 34;
+  stroke-linecap: butt;
+  transition: stroke-dasharray 0.3s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .arco {
+    transition: none;
+  }
+}
+.desenho .pequeno {
+  width: 7%;
+  height: 7%;
+}
+.controles {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+.controle {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 8px;
+  color: hsl(var(--foreground));
+  text-align: left;
+}
+.controle input {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  accent-color: hsl(var(--cor));
+  cursor: pointer;
+}
+.controle input:focus-visible {
+  border-radius: 6px;
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+.controle output {
+  font-weight: 600;
+  text-align: right;
+}
+@media (pointer: coarse) {
+  .controle input {
+    height: 44px;
+  }
+}

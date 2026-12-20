@@ -1,6 +1,7 @@
 /* Mapa ocidental interativo (tarefa 242). Cores por elemento e por tipo de
    ligação; a diferença também aparece no tracejado, no emoji e no texto. */
-.mapa {
+.mapa,
+.paleta {
   --fogo: 14 78% 46%;
   --terra: 88 42% 34%;
   --ar: 42 88% 40%;
@@ -8,12 +9,15 @@
   --tensao: 350 68% 44%;
   --ceu-centro: 44 80% 92%;
   --ceu-borda: 40 44% 88%;
+}
+.mapa {
   display: grid;
   gap: 20px;
   align-items: start;
   margin-top: 16px;
 }
 :global(html.dark) .mapa,
+:global(html.dark) .paleta,
 :global(html.dark) .bloco {
   --fogo: 14 86% 66%;
   --terra: 88 46% 62%;

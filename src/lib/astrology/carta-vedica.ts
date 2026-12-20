@@ -1,5 +1,5 @@
 import { SIGLA_DO_GRAHA } from './astrolabio';
-import type { MapaDoVarga } from './vargas';
+import type { PontoNoVarga } from './vargas';
 
 /**
  * Ocupação das cartas védicas (tarefa 243): o que vai em cada signo e em
@@ -13,6 +13,9 @@ import type { MapaDoVarga } from './vargas';
  * As posições vêm do motor (`vargas.ts`): aqui só se organiza a exibição,
  * com os astros empilhados na ordem tradicional e o grau no D1.
  */
+
+/** Só o que o desenho precisa de cada ponto. */
+type PontoDaCarta = Pick<PontoNoVarga, 'ponto' | 'indiceDoSigno'>;
 
 export interface OcupanteDaCarta {
   /** 'lagna' ou o graha. */
@@ -41,7 +44,7 @@ const ORDEM = [
  * graus, quando informados (D1), vão junto de cada sigla.
  */
 export function ocupantesPorSigno(
-  varga: Pick<MapaDoVarga, 'lagna' | 'planetas'>,
+  varga: { lagna: PontoDaCarta | null; planetas: readonly PontoDaCarta[] },
   grausNoSigno?: ReadonlyMap<string, number>
 ): Map<number, OcupanteDaCarta[]> {
   const porSigno = new Map<number, OcupanteDaCarta[]>();

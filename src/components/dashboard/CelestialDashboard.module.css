@@ -139,10 +139,24 @@
   align-self: center;
 }
 .mapArt {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+}
+.mapArt > img {
   width: 100%;
   height: 340px;
   object-fit: contain;
-  border-radius: 12px;
+}
+/* Reserva o lugar do desenho, para a tela não pular quando ele chega. */
+.esperaDoMapa {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 340px;
+  color: hsl(var(--muted-foreground));
+  font-size: var(--texto-apoio);
 }
 .reading {
   display: flex;
@@ -626,7 +640,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
-  .mapArt {
+  .mapArt > img {
     height: 220px;
   }
   .tabs {
@@ -679,13 +693,7 @@
   }
   .mapArt {
     grid-area: arte;
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    max-height: 360px;
-    justify-self: center;
     align-self: center;
-    object-fit: contain;
   }
   .reading {
     grid-area: leitura;
@@ -772,11 +780,6 @@
     width: 100%;
     gap: 16px;
     margin-top: 8px;
-  }
-  .mapArt {
-    height: 100%;
-    min-height: 0;
-    align-self: center;
   }
   .reading {
     min-height: 0;

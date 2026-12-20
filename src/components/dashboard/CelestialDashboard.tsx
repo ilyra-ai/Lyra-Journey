@@ -67,6 +67,28 @@ const MapaOcidental = dynamic(
   () => import('./MapaOcidental').then((m) => m.MapaOcidental),
   { loading: () => <p role="status">Desenhando o seu mapa…</p> }
 );
+/* Os mapas da pessoa vêm num pedaço só, depois do painel (tarefa 306). */
+const esperaDoMapa = () => (
+  <p role="status" className={styles.esperaDoMapa}>
+    Desenhando o seu mapa…
+  </p>
+);
+const MapaVedicoDaPessoa = dynamic(
+  () => import('./MapasDaPessoa').then((m) => m.MapaVedicoDaPessoa),
+  { loading: esperaDoMapa }
+);
+const MapaSamadhiDaPessoa = dynamic(
+  () => import('./MapasDaPessoa').then((m) => m.MapaSamadhiDaPessoa),
+  { loading: esperaDoMapa }
+);
+const MapaQuanticoDaPessoa = dynamic(
+  () => import('./MapasDaPessoa').then((m) => m.MapaQuanticoDaPessoa),
+  { loading: esperaDoMapa }
+);
+const MapaOcidentalDaPessoa = dynamic(
+  () => import('./MapasDaPessoa').then((m) => m.MapaOcidentalDaPessoa),
+  { loading: esperaDoMapa }
+);
 const TIPOS = [
   { id: 'vedico', nome: 'Védico', arte: ceu },
   { id: 'samadhi', nome: 'Lyra DM Samādhi', arte: lotus },
@@ -449,13 +471,32 @@ export function CelestialDashboard() {
                     </TabsTrigger>
                   ))}
                 </TabsList>
-                <Image
-                  src={aba.arte}
-                  alt={`Ilustração da perspectiva ${aba.nome}`}
-                  className={styles.mapArt}
-                  sizes="(max-width: 699px) 90vw, (max-width: 1199px) 45vw, 430px"
-                  priority
-                />
+                <div className={styles.mapArt}>
+                  {tipo === 'ocidental' && ocidental.loading ? (
+                    esperaDoMapa()
+                  ) : tipo === 'ocidental' && ocidental.data?.mapa ? (
+                    <MapaOcidentalDaPessoa
+                      mapa={ocidental.data.mapa}
+                      horaEstimada={ocidental.data.horaEstimada}
+                    />
+                  ) : tipo === 'vedico' && data.mapa ? (
+                    <MapaVedicoDaPessoa mapa={data.mapa} />
+                  ) : tipo === 'samadhi' && data.mapa && data.leitura ? (
+                    <MapaSamadhiDaPessoa
+                      mapa={data.mapa}
+                      samadhi={data.leitura.samadhi}
+                    />
+                  ) : tipo === 'quantum' && data.mapa ? (
+                    <MapaQuanticoDaPessoa mapa={data.mapa} />
+                  ) : (
+                    <Image
+                      src={aba.arte}
+                      alt={`Ilustração da perspectiva ${aba.nome}; o seu mapa aparece aqui quando puder ser calculado`}
+                      sizes="(max-width: 699px) 90vw, (max-width: 1199px) 45vw, 430px"
+                      priority
+                    />
+                  )}
+                </div>
                 <div className={styles.reading}>
                   {TIPOS.map((item) => (
                     <TabsContent

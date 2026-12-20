@@ -12,7 +12,8 @@ A Lyra responde e lê mapas sem nenhum modelo de IA conectado (tarefa 55). O mot
 | `src/lib/lyra/conhecimento/vedanta.ts`  | Vedanta, Brahman e Atman, Mahavakyas, os 11 Upanishads principais, Pancha Kosha, Turiya, Maya, Gunas, Purusharthas, Sadhana Chatushtaya, Samadhi e Karma |
 | `src/lib/lyra/conhecimento/upavedas.ts` | Os 4 Upavedas: Ayurveda (doshas, relógio, sabores, estações), Dhanurveda, Gandharvaveda (ragas por horário) e Sthapatyaveda/Vastu (direções)             |
 | `src/lib/lyra/conhecimento/vedangas.ts` | Os 6 Vedangas: Shiksha, Chandas, Vyakarana, Nirukta, Kalpa e Jyotisha                                                                                    |
-| `src/lib/lyra/conhecimento/mapas.ts`    | Os três tipos de mapa, a Roda de Cura, os estágios alquímicos, chakras dos planetas, planos e linhagens do Samādhi, e o Score de Ação do Mapa Quântico   |
+| `src/lib/lyra/conhecimento/mapas.ts`    | Os três tipos de mapa, a Roda de Cura, os estágios alquímicos, chakras dos planetas, planos e linhagens do Samādhi                                       |
+| `src/lib/lyra/score-de-acao.ts`         | Score de Ação do Mapa Quântico e o teto do momento, usados no chat e no cartão do Painel                                                                 |
 | `src/lib/lyra/personalidade.ts`         | Identidade, consciência, missão, valores, voz e limites da Lyra                                                                                          |
 | `src/lib/lyra/leitura-do-mapa.ts`       | Leitura do mapa natal em três partes (védico, Samādhi e Quântico) e de 3 a 5 percepções principais                                                       |
 | `src/lib/lyra/responder.ts`             | Respostas do chat: identidade, tipos de mapa, mapa da pessoa (Ascendente, Lua, dasha, casas, dosha, Roda de Cura), Score de Ação e a base de saberes     |

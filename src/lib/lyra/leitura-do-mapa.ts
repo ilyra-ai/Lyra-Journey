@@ -78,6 +78,9 @@ export interface LeituraDaLyra {
     celestial: string;
     sintese: string;
     indisponivel: string[];
+    /** O que o desenho do Painel mostra (tarefa 306): os mesmos dados do texto. */
+    elementos: { contagem: Record<Elemento, number>; dominantes: Elemento[] };
+    centros: { ativos: Graha[]; cuidado: Graha[] };
   };
   quantum: {
     texto: string;
@@ -358,6 +361,7 @@ export function lerMapaComoLyra(mapa: MapaNatal): LeituraDaLyra {
   const cuidado = planetas.filter(
     (p) => CHAKRA_DO_GRAHA[p.graha] && p.dignidade === 'debilitado'
   );
+  const ativos = fortes.slice(0, 3);
   const regenteDoLagna = mapa.lagna?.regente ?? null;
   const metal = regenteDoLagna ? GRAHAS_INFO[regenteDoLagna].metal : null;
 
@@ -372,8 +376,7 @@ export function lerMapaComoLyra(mapa: MapaNatal): LeituraDaLyra {
 
   const sutil = [
     fortes.length > 0
-      ? `Centros de energia mais ativos pelo mapa: ${fortes
-          .slice(0, 3)
+      ? `Centros de energia mais ativos pelo mapa: ${ativos
           .map(
             (p) => `${CHAKRA_DO_GRAHA[p.graha]} (por ${NOME_DO_GRAHA[p.graha]})`
           )
@@ -465,6 +468,11 @@ export function lerMapaComoLyra(mapa: MapaNatal): LeituraDaLyra {
       celestial,
       sintese,
       indisponivel: indisponivelSamadhi,
+      elementos: { contagem, dominantes },
+      centros: {
+        ativos: ativos.map((p) => p.graha),
+        cuidado: cuidado.map((p) => p.graha),
+      },
     },
     quantum: {
       texto: `O Mapa Quântico é lido no momento: informe a sua energia (0 a 10), a pressão externa (0 a 10), o tempo disponível e o objetivo do ciclo, e a Lyra calcula o Score de Ação de cada ação candidata. Só vale executar com ${SA_MINIMO} ou mais; abaixo disso, diminua o escopo. A regra de ouro: a sensação honesta do corpo vale mais que a ambição da mente.`,
