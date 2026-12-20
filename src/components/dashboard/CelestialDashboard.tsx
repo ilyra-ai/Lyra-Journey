@@ -40,6 +40,7 @@ import type {
 } from '@/lib/painel/lua-da-semana';
 import { BotaoDaLyra } from './BotaoDaLyra';
 import { LeituraDeHoje } from './LeituraDeHoje';
+import { LinhaTemporal } from './LinhaTemporal';
 import { LuaDaSemana } from './LuaDaSemana';
 import { PrevencaoCard } from './PrevencaoCard';
 import { VinculosFamiliares } from './VinculosFamiliares';
@@ -552,6 +553,23 @@ export function CelestialDashboard() {
               )}
             </section>
           </div>
+          {data.dias.length > 1 ? (
+            <section
+              className={cn(
+                styles.card,
+                styles.timelineCard,
+                styles.linhaTemporal
+              )}
+              aria-labelledby="titulo-linha-temporal"
+            >
+              <h2 id="titulo-linha-temporal">Linha temporal</h2>
+              <LinhaTemporal
+                dias={data.dias}
+                temaDeHoje={temaDeHoje}
+                onAbrir={abrirDia}
+              />
+            </section>
+          ) : null}
           <PrevencaoCard className={cn(styles.card, 'mt-6')} />
           <BotaoDaLyra />
           <div className={styles.footer}>iLyra</div>
@@ -591,7 +609,7 @@ export function CelestialDashboard() {
                 ? 'Seus mapas pessoais'
                 : modalAberto === 'signo'
                   ? `${sol?.signo ?? 'Signo'} · ${nome}`
-                  : `Lua da semana · ${dia ? formatarData(dia.data) : ''}`}
+                  : `Leitura do dia · ${dia ? formatarData(dia.data) : ''}`}
           </DialogTitle>
           <DialogDescription>
             {modalAberto === 'dia'

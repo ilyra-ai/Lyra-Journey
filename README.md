@@ -33,7 +33,7 @@ A iLyra calcula o seu mapa de nascimento e transforma o céu de hoje em uma leit
   <tr>
     <td align="center" width="33%"><img src="./docs/imagens/celular-1.webp" alt="Painel no celular, com a Lua de hoje e a leitura do dia." width="240"></td>
     <td align="center" width="33%"><img src="./docs/imagens/celular-2.webp" alt="Carta do dia virada, com o botão Guardar carta e o convite para voltar amanhã." width="240"></td>
-    <td align="center" width="33%"><img src="./docs/imagens/celular-3.webp" alt="Lua da semana: hoje revelado e os próximos dias ainda encobertos." width="240"></td>
+    <td align="center" width="33%"><img src="./docs/imagens/celular-3.webp" alt="Lua da semana: a leitura de hoje e a fase da Lua nos próximos dias." width="240"></td>
   </tr>
   <tr>
     <td align="center">Seu painel</td>
@@ -50,7 +50,7 @@ A iLyra calcula o seu mapa de nascimento e transforma o céu de hoje em uma leit
 | **Dias seguidos com a Lyra**  | Conta a sua sequência. Uma pausa a cada 7 dias não quebra a conta.                                 |
 | **Carta do dia**              | Uma entre 27 cartas, escolhida pela Lua e pelo seu mapa, sem sorteio. Você pode guardar a coleção. |
 | **Pergunta da noite**         | Uma pergunta curta das 18h às 4h. De manhã, uma leitura liga a sua resposta ao céu do dia.         |
-| **Lua da semana**             | As fases da semana. Cada dia se revela quando chega.                                               |
+| **Lua da semana**             | As fases da Lua na semana e, na linha temporal, a leitura dos próximos 7 dias.                     |
 | **Aviso diário** _(opcional)_ | Desligado por padrão. Um por dia, na hora que você escolher, sem insistir.                         |
 
 ### Quando quiser ir mais fundo

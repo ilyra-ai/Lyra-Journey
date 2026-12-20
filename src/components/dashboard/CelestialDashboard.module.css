@@ -457,6 +457,9 @@
   font-size: var(--texto-secao);
   line-height: 1.1;
 }
+.linhaTemporal {
+  margin-top: 16px;
+}
 .chatCard > [role='alert'],
 .chatCard > [role='status'] {
   max-height: 25%;
@@ -696,7 +699,7 @@
     display: grid;
     /* Título, destaques, leitura de hoje (tarefa 258), mapa e linha do
        tempo: a leitura empurra os cartões, que mantêm a própria altura. */
-    grid-template-rows: auto auto auto 440px 240px auto;
+    grid-template-rows: auto auto auto 440px 240px max-content auto;
     /* O botão flutuante da Lyra fica sobre a linha do rodapé "iLyra";
        esta folga só garante que ele não encoste nos cartões. */
     padding-bottom: 14px;
@@ -705,6 +708,7 @@
   .intro,
   .highlights,
   .bottomGrid,
+  .linhaTemporal,
   .footer {
     margin: 0;
   }

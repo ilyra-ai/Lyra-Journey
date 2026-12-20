@@ -48,7 +48,8 @@ function nomeDaFase(dia: DiaDaLua) {
   return dia.fase ? `Lua ${dia.fase.toLocaleLowerCase('pt-BR')}` : '';
 }
 
-/** Calendário da semana: hoje se revela, o futuro espera (tarefa 260). */
+/** Calendário da semana: a fase de cada dia; a leitura dos
+ * próximos abre na Linha temporal (tarefas 260 e 304). */
 export function LuaDaSemana({
   semana,
   temaDeHoje,
@@ -61,7 +62,8 @@ export function LuaDaSemana({
   return (
     <>
       <p className={styles.dica}>
-        Hoje já se revelou. Os próximos dias saem da neblina quando você voltar.
+        A fase da Lua em cada dia. A leitura dos próximos está na linha
+        temporal.
       </p>
       <ol className={styles.semana}>
         {semana.dias.map((dia) => {
@@ -88,7 +90,7 @@ export function LuaDaSemana({
                   {dia.fase}
                 </span>
                 <span className="sr-only">
-                  . Este dia ainda não se revelou.
+                  . A leitura deste dia está na linha temporal.
                 </span>
               </li>
             );

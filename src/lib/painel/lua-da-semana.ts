@@ -4,8 +4,8 @@ import type { PainelCelestial } from '@/lib/astrology/painel-celestial';
 /**
  * Lua da semana (tarefa 260): o calendário de domingo a sábado da semana de
  * hoje, no fuso do perfil. Os dias que já passaram e o de hoje vêm com a
- * leitura. O futuro fica na neblina: só a data e a fase da Lua saem do
- * servidor, para a surpresa não estar escondida apenas na tela.
+ * leitura. Do futuro, aqui só vão a data e a fase da Lua: a leitura dos
+ * próximos dias está na Linha temporal (tarefa 304).
  */
 export type DiaDoPainel = PainelCelestial['dias'][number];
 

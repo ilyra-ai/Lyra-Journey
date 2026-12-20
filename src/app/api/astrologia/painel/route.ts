@@ -10,8 +10,8 @@ import { lerPesosDosVinculos } from '@/lib/prevencao/servico';
 export const runtime = 'nodejs';
 
 /**
- * Adaptador privado dos cálculos existentes para o painel. Os próximos dias
- * saem só na Lua da semana, com a fase da Lua (tarefa 260).
+ * Adaptador privado dos cálculos existentes para o painel. `dias` traz
+ * hoje e os seis seguintes, para a Linha temporal (tarefa 304).
  */
 export async function GET() {
   try {
@@ -30,7 +30,7 @@ export async function GET() {
         faltando: painel.faltando,
         mapa: painel.mapa,
         leitura: painel.leitura,
-        dias: painel.dias.slice(0, 1),
+        dias: painel.dias,
         pesosDosVinculos,
         leituraDeHoje: lerHoje(painel),
         luaDaSemana: montarLuaDaSemana(painel),

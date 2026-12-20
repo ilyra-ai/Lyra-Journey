@@ -93,9 +93,11 @@ describe('painel celestial com dados e motores reais', () => {
     const aberto = resposta.json as PainelCelestial & {
       luaDaSemana: LuaDaSemana;
     };
-    // Os próximos dias ficam na neblina (tarefa 260): o navegador recebe a
-    // leitura só até hoje e, do futuro, a data e a fase da Lua.
-    expect(aberto.dias).toHaveLength(1);
+    // Linha temporal (tarefa 304): hoje e os seis dias seguintes, com leitura.
+    // Na Lua da semana, o futuro leva só a data e a fase.
+    expect(aberto.dias).toHaveLength(7);
+    expect(aberto.dias[0].data).toBe(aberto.hoje);
+    expect(aberto.dias.every((dia) => dia.leitura)).toBe(true);
     expect(aberto).not.toHaveProperty('diasAnteriores');
     expect(aberto.luaDaSemana.dias).toHaveLength(7);
     expect(
