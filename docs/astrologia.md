@@ -87,6 +87,10 @@ Substitui a antiga Linha temporal no Painel. `lib/painel/lua-da-semana.ts` monta
 
 Baralho próprio de 27 cartas, sem sorteio: a contagem da Lua do dia (ao nascer do sol) a partir da estrela de nascimento escolhe a carta, que vale o dia inteiro. `GET /api/cartas` traz a carta de hoje e a coleção; `POST` guarda a carta de hoje, sempre a que o servidor calculou; `DELETE /api/cartas/[carta]` retira. A coleção fica em `cartas_guardadas` (migration 098), só da própria sessão, e entra na exportação da pessoa. Sem mapa pessoal, não há carta.
 
+## Pergunta da noite e leitura da manhã (`lib/pergunta-da-noite`, tarefa 262)
+
+Das 18h às 4h, no fuso do perfil, o Painel faz uma pergunta curta; das 4h às 18h devolve a leitura que liga a resposta ao céu do dia. `GET`, `PUT` e `DELETE /api/pergunta-da-noite` valem só para a própria sessão, e só a noite de agora aceita resposta. Pergunta e resposta ficam em `perguntas_da_noite` (migration 099), cifradas com AES-256-GCM e chave amarrada ao titular e à noite. A leitura é montada por regras no servidor: o relato não vai a nenhum modelo de IA. Se o texto indicar risco à vida, aparece na hora só o apoio (CVV 188), sem leitura astrológica. Nenhuma rota administrativa lê a tabela; a pessoa revê e apaga as noites anteriores, e elas entram na exportação dela.
+
 ## Limites conhecidos
 
 - Locais com dia ou noite polar não têm nascer/pôr do sol: a rota do dia responde 422.

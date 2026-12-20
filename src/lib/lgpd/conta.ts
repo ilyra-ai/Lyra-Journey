@@ -18,6 +18,7 @@ import {
 import { apagarMemorias, exportarMemorias } from '@/lib/memoria/servico';
 import { executeStatement, queryRows, withTransaction } from '@/lib/mysql/pool';
 import { registrarErroInterno } from '@/lib/observability/log-seguro';
+import { listarNoites } from '@/lib/pergunta-da-noite/servico';
 import { listarDiasComALyra } from '@/lib/presenca/servico';
 import { STORAGE_BUCKETS, resolveStoragePath } from '@/lib/storage/local';
 
@@ -373,6 +374,9 @@ export async function exportarDadosDoTitular(userId: string) {
     dias_com_a_lyra: await listarDiasComALyra(userId),
     // Coleção de cartas do dia (tarefa 261).
     cartas_guardadas: await listarCartas(userId),
+    // Pergunta da noite (tarefa 262): cifrada no banco e aberta só aqui, na
+    // exportação pedida pelo próprio titular.
+    perguntas_da_noite: await listarNoites(userId),
     consentimentos: await listarConsentimentos(userId),
     compras: await listarComprasDoTitular(userId),
     assinaturas,

@@ -1,0 +1,65 @@
+/* Pergunta da noite e leitura da manhã (tarefa 262). */
+.faixa {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid hsl(var(--primary) / 0.45);
+  border-radius: 16px;
+  background: hsl(var(--card));
+}
+.lua {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+.conteudo {
+  overflow-wrap: anywhere;
+}
+.campo {
+  margin-top: 8px;
+  border-radius: 12px;
+  font-size: var(--texto-corpo);
+}
+.ajuda {
+  margin-top: 6px;
+  font-size: var(--texto-apoio);
+  color: hsl(var(--muted-foreground));
+}
+.resposta {
+  margin: 8px 0;
+  padding-left: 14px;
+  border-left: 3px solid hsl(var(--primary) / 0.45);
+  white-space: pre-wrap;
+}
+.apoio {
+  padding: 12px 14px;
+  border: 1px solid hsl(var(--primary) / 0.55);
+  border-radius: 12px;
+  background: hsl(var(--primary) / 0.1);
+  font-weight: 700;
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.acoes:empty {
+  display: none;
+}
+@media (max-width: 599px) {
+  .faixa {
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+  }
+  .conteudo {
+    width: 100%;
+  }
+  .acoes > button {
+    flex: 1 1 auto;
+  }
+}

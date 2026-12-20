@@ -9,6 +9,7 @@ import type { LeituraDeHoje as Leitura } from '@/lib/painel/leitura-de-hoje';
 
 import { CartaDoDia } from './CartaDoDia';
 import styles from './LeituraDeHoje.module.css';
+import { PerguntaDaNoite } from './PerguntaDaNoite';
 import { SequenciaDeDias } from './SequenciaDeDias';
 import { arteDoTema } from './temas-do-dia';
 
@@ -45,6 +46,7 @@ export function LeituraDeHoje({ leitura }: { leitura: Leitura }) {
         </div>
       </header>
       <SequenciaDeDias data={leitura.data} />
+      <PerguntaDaNoite data={leitura.data} />
       <div className={styles.blocos}>
         {BLOCOS.map((bloco) => (
           <section key={bloco.id} className={styles.bloco}>
