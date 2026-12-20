@@ -184,6 +184,14 @@
   box-shadow: none;
   border-radius: 8px;
 }
+/* No claro, a aba e o botão principal seguem o marrom do app; o amarelo é do
+   tema escuro (tarefa 300). */
+:global(html.light) .tabs button[data-state='active'],
+:global(html.light) .primaryButton {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
 .summary {
   margin: 0;
   border-left: 1px solid hsl(var(--primary) / 0.75);

@@ -17,7 +17,7 @@
   height: 118px;
   border: 1px solid hsl(var(--primary) / 0.55);
   border-radius: 12px;
-  background: hsl(var(--primary) / 0.1);
+  background: var(--destaque-suave);
   outline: 1px solid hsl(var(--primary) / 0.3);
   outline-offset: -7px;
 }

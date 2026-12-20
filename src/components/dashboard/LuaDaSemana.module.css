@@ -87,6 +87,9 @@
   border-color: hsl(var(--primary) / 0.55);
   background: hsl(var(--primary) / 0.1);
 }
+:global(html.light) .hoje {
+  background: hsl(44 84% 89%);
+}
 .hoje time,
 .hoje .tema {
   font-weight: 700;

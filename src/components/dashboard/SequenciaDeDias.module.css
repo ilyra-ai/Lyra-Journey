@@ -16,8 +16,9 @@
   min-width: 0;
 }
 .texto strong {
+  font-family: var(--font-imprima), sans-serif;
   font-size: var(--texto-cartao);
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.25;
   color: hsl(var(--primary));
 }
@@ -54,5 +55,5 @@
 .aberto,
 .pausa {
   border: 1px solid hsl(var(--primary) / 0.45);
-  background: hsl(var(--primary) / 0.1);
+  background: var(--destaque-suave);
 }
