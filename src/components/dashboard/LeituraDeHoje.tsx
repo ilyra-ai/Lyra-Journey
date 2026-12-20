@@ -48,14 +48,17 @@ export function LeituraDeHoje({ leitura }: { leitura: Leitura }) {
       </header>
       <SequenciaDeDias data={leitura.data} />
       <PerguntaDaNoite data={leitura.data} />
+      <h3 className={styles.comoSera}>
+        <span aria-hidden="true">🌞</span> Como será o seu dia hoje
+      </h3>
       <div className={styles.blocos}>
         {BLOCOS.map((bloco) => (
           <section key={bloco.id} className={styles.bloco}>
             <div className={styles.tituloDoBloco}>
               <Image src={bloco.arte} alt="" sizes="48px" />
-              <h3>
+              <h4>
                 <span aria-hidden="true">{bloco.emoji}</span> {bloco.titulo}
-              </h3>
+              </h4>
             </div>
             <ul>
               {leitura[bloco.id].map((item) => (
