@@ -2,7 +2,7 @@
 
 > Desde a tarefa 268 (19/12/2026), esta página e a API dela são só do
 > administrador, que vê apenas os próprios dados. Outra conta volta ao Painel e
-> a API responde 403. A "Linha temporal" do Painel é outra função e continua
+> a API responde 403. A "Lua da semana" do Painel é outra função e continua
 > para todos.
 
 A página `/linha-do-tempo` (menu **Minha linha do tempo**) permite escolher um

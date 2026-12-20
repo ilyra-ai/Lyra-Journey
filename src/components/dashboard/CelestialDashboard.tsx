@@ -5,12 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
-import {
-  ChevronRight,
-  RefreshCw,
-  MousePointerClick,
-  Orbit,
-} from 'lucide-react';
+import { ChevronRight, RefreshCw, Orbit } from 'lucide-react';
 import ceu from '@/assets/celestial/ceu-vedico-transparente.png';
 import lotus from '@/assets/celestial/temas/sensibilidade.png';
 import esfera from '@/assets/celestial/esfera-quantum-transparente.png';
@@ -39,8 +34,13 @@ import type { LeituraTropical } from '@/lib/lyra/leitura-tropical';
 import identidade from '@/components/public/CelestialIdentity.module.css';
 import { cn } from '@/lib/utils';
 import type { LeituraDeHoje as LeituraDoDiaDeHoje } from '@/lib/painel/leitura-de-hoje';
+import type {
+  DiaDoPainel as Dia,
+  LuaDaSemana as SemanaDaLua,
+} from '@/lib/painel/lua-da-semana';
 import { BotaoDaLyra } from './BotaoDaLyra';
 import { LeituraDeHoje } from './LeituraDeHoje';
+import { LuaDaSemana } from './LuaDaSemana';
 import { PrevencaoCard } from './PrevencaoCard';
 import { VinculosFamiliares } from './VinculosFamiliares';
 import {
@@ -73,11 +73,11 @@ const ABAS = [
 ] as const;
 type Tipo = (typeof TIPOS)[number]['id'];
 type Aba = (typeof ABAS)[number]['id'];
-type Dia = PainelCelestial['dias'][number];
 /** O painel do dia e o que a pessoa respondeu sobre cada vínculo. */
-type Painel = PainelCelestial & {
+type Painel = Omit<PainelCelestial, 'sul' | 'diasAnteriores'> & {
   pesosDosVinculos?: PesosDosVinculos;
   leituraDeHoje?: LeituraDoDiaDeHoje | null;
+  luaDaSemana?: SemanaDaLua | null;
 };
 const registrarErro = (erro: unknown) =>
   console.error('Falha ao carregar o painel celestial:', erro);
@@ -92,9 +92,6 @@ function formatarData(data: string, curta = false) {
     year: curta ? undefined : 'numeric',
     timeZone: 'UTC',
   }).format(new Date(`${data}T12:00:00Z`));
-}
-function arteDoDia(dia: Dia) {
-  return arteDoTema(dia.dia?.pessoal?.tara.tema);
 }
 function ResumosDoDia({ dia }: { dia: Dia }) {
   return (
@@ -171,7 +168,7 @@ export function CelestialDashboard() {
   const [modal, setModal] = useState<
     'mapa' | 'ocidental' | 'dia' | 'signo' | null
   >(null);
-  const [diaSelecionado, setDiaSelecionado] = useState<string | null>(null);
+  const [diaSelecionado, setDiaSelecionado] = useState<Dia | null>(null);
   // Volta de uma pergunta sobre um ponto do mapa (tarefa 187): `/?ponto=sol`
   // abre o mapa completo com o planeta escolhido. Ao fechar, sai da URL.
   const pontoPeloLink = useSyncExternalStore(
@@ -248,11 +245,11 @@ export function CelestialDashboard() {
     };
   }, [data?.fuso, data?.hoje]);
   const abrirDia = (dia: Dia) => {
-    setDiaSelecionado(dia.data);
+    setDiaSelecionado(dia);
     setModal('dia');
   };
   const hoje = data?.dias[0];
-  const dia = data?.dias.find((item) => item.data === diaSelecionado) ?? hoje;
+  const dia = diaSelecionado ?? hoje;
   const sol = data?.mapa?.planetas.find((planeta) => planeta.graha === 'sol');
   const imagemSigno = sol ? arteDoSigno(sol.signo) : null;
   // O tema acompanha a troca de clima da Lua durante o dia (tarefa 258).
@@ -535,66 +532,18 @@ export function CelestialDashboard() {
             {telaMenor ? null : cartaoDoSigno}
             <section
               className={cn(styles.card, styles.timelineCard)}
-              aria-labelledby="titulo-linha-temporal"
+              aria-labelledby="titulo-lua-da-semana"
             >
-              <div className={styles.timelineHeading}>
-                <h2 id="titulo-linha-temporal">
-                  Linha temporal <span>- Seu mapa nos próximos 7 dias</span>
-                </h2>
-                <span className={styles.dateHint}>
-                  <MousePointerClick aria-hidden="true" /> Clique na data
-                </span>
-              </div>
-              {data.dias.length ? (
-                <div className={styles.timeline}>
-                  <svg
-                    className={styles.timelineWave}
-                    viewBox="0 0 600 32"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M0 16 C25 0 75 0 100 16 S175 32 200 16 S275 0 300 16 S375 32 400 16 S475 0 500 16 S575 32 600 16"
-                      fill="none"
-                      stroke="currentColor"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                  </svg>
-                  {data.dias.map((item, indice) => {
-                    const arte = indice === 0 ? arteDeHoje : arteDoDia(item);
-                    const tema =
-                      indice === 0 ? temaDeHoje : item.dia?.pessoal?.tara.tema;
-                    return (
-                      <button
-                        type="button"
-                        key={item.data}
-                        className={styles.day}
-                        onClick={() => abrirDia(item)}
-                        aria-label={`Abrir resumo dos três mapas de ${formatarData(item.data)}`}
-                      >
-                        {arte ? (
-                          <Image src={arte} alt="" sizes="90px" />
-                        ) : (
-                          <span
-                            className={styles.dayWithoutArt}
-                            aria-hidden="true"
-                          />
-                        )}
-                        <span className={styles.dayLabel}>
-                          {tema ?? item.dia?.yoga.nome ?? 'Leitura do dia'}
-                        </span>
-                        <span className={styles.dayDot} aria-hidden="true" />
-                        <time dateTime={item.data}>
-                          {indice === 0 ? 'Hoje · ' : ''}
-                          {formatarData(item.data, true)}
-                        </time>
-                      </button>
-                    );
-                  })}
-                </div>
+              <h2 id="titulo-lua-da-semana">Lua da semana</h2>
+              {data.luaDaSemana ? (
+                <LuaDaSemana
+                  semana={data.luaDaSemana}
+                  temaDeHoje={temaDeHoje}
+                  onAbrir={abrirDia}
+                />
               ) : (
                 <p>
-                  Informe sua cidade no perfil para calcular os próximos dias.
+                  Informe sua cidade no perfil para ver a Lua da sua semana.
                 </p>
               )}
             </section>
@@ -638,7 +587,7 @@ export function CelestialDashboard() {
                 ? 'Seus mapas pessoais'
                 : modalAberto === 'signo'
                   ? `${sol?.signo ?? 'Signo'} · ${nome}`
-                  : `Linha temporal · ${dia ? formatarData(dia.data) : ''}`}
+                  : `Lua da semana · ${dia ? formatarData(dia.data) : ''}`}
           </DialogTitle>
           <DialogDescription>
             {modalAberto === 'dia'

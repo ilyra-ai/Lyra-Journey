@@ -50,7 +50,7 @@ export const RECURSOS_DA_ROTA: Readonly<
  * Páginas que só o administrador usa (tarefa 268). Saem dos menus, da busca e
  * dos atalhos das outras pessoas; o proxy não entrega a página e as rotas de
  * API exclusivas delas exigem `requireAdminSession`. O administrador vê só os
- * próprios dados. A "Linha temporal" do Painel é outra função e continua
+ * próprios dados. A "Lua da semana" do Painel é outra função e continua
  * para todos.
  */
 export const ROTAS_SO_DO_ADMINISTRADOR: readonly string[] = [

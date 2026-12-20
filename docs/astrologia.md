@@ -79,6 +79,10 @@ Cada comparação fica em `almas_gemeas_do_titular` (migration 096), cifrada com
 
 `lib/painel/leitura-de-hoje.ts` monta Dicas, Possíveis conflitos, O que fazer e O que evitar a cada `GET /api/astrologia/painel`, com a hora de agora e fora do cálculo guardado em `astrological_daily_panels`; de amanhã sai só uma frase. Ao mostrar a leitura, o painel chama `POST /api/astrologia/painel/presenca`, que grava uma linha por pessoa e por dia em `dias_com_a_lyra` (migration 097), com a data do servidor no fuso do perfil. `lib/presenca/sequencia.ts` calcula a sequência: um dia sem abrir vira pausa e não quebra a conta, uma vez a cada 7 dias; dois dias seguidos sem abrir recomeçam. As datas entram na exportação da própria pessoa.
 
+## Lua da semana (tarefa 260)
+
+Substitui a antiga Linha temporal no Painel. `lib/painel/lua-da-semana.ts` monta a semana de domingo a sábado no fuso do perfil, com os dias que já vêm em `astrological_daily_panels` (versão 4 do painel: dias anteriores da semana, dia lunar e hemisfério). O passado e o dia de hoje abrem a leitura; do futuro, a API manda só a data e a fase da Lua. O desenho da Lua segue o dia lunar e inverte o lado iluminado no hemisfério sul. Os próximos dias por completo continuam na página Semanal e na conversa com a Lyra.
+
 ## Limites conhecidos
 
 - Locais com dia ou noite polar não têm nascer/pôr do sol: a rota do dia responde 422.

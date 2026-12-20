@@ -10,7 +10,8 @@ import { dataLocal } from './tempo';
 
 // Incrementar quando mudar a composição da leitura diária ou seu formato.
 // 3: vínculos de filhos, cônjuge, sogra, sogro e netos (tarefa 214).
-const versaoDoPainel = 3;
+// 4: dias anteriores da semana, dia lunar e hemisfério (tarefa 260).
+const versaoDoPainel = 4;
 
 function hash(texto: string) {
   return createHash('sha256').update(texto).digest('hex');

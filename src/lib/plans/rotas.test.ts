@@ -150,7 +150,7 @@ describe('rotas do app conforme o plano', () => {
       expect(rotaLiberadaNoPlano(`${href}?dia=1`, completo, false)).toBe(false);
     }
     expect(rotaSoDoAdministrador('/conexoes-outra')).toBe(false);
-    // A "Linha temporal" do Painel é outra função e segue para todos.
+    // A "Lua da semana" do Painel é outra função e segue para todos.
     expect(rotaLiberadaNoPlano('/?visao=linha', completo, false)).toBe(true);
   });
 

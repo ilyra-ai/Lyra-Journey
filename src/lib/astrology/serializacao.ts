@@ -100,6 +100,7 @@ export function diaParaJson(dia: DiaVedico) {
     porDoSol: horaLocal(p.porDoSol, fuso),
     vara: p.vara.nome,
     tithi: {
+      indice: p.tithi.indice,
       nome: p.tithi.nome,
       paksha: p.tithi.paksha,
       termina: horaLocal(p.tithi.termina, fuso),

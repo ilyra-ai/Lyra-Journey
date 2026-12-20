@@ -423,7 +423,7 @@
 }
 .bottomGrid {
   display: grid;
-  /* Seu signo à esquerda, linha temporal à direita (tarefa 240). */
+  /* Seu signo à esquerda, Lua da semana à direita (tarefas 240 e 260). */
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
   gap: 16px;
   margin-top: 16px;
@@ -437,113 +437,12 @@
   font-size: var(--texto-secao);
   line-height: 1.1;
 }
-.timeline {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  margin-top: 14px;
-}
-.timelineHeading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  flex-wrap: wrap;
-}
-.timelineHeading h2 span {
-  font:
-    400 var(--texto-legenda) / 1.3 var(--font-imprima),
-    sans-serif;
-  color: hsl(var(--muted-foreground));
-}
-.dateHint {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 8px;
-  border-radius: 8px;
-  background: hsl(var(--primary) / 0.12);
-  color: hsl(var(--primary));
-  font-size: var(--texto-legenda);
-}
-.dateHint svg {
-  width: 15px;
-  height: 15px;
-}
-.timelineWave {
-  position: absolute;
-  left: 7%;
-  right: 7%;
-  bottom: 24px;
-  width: 86%;
-  height: 28px;
-  color: hsl(var(--primary));
-  pointer-events: none;
-}
-.day {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-  gap: 4px;
-  padding: 0 3px;
-  color: inherit;
-  background: transparent;
-  border-radius: 8px;
-  cursor: pointer;
-}
-.day img {
-  width: auto;
-  max-width: 100%;
-  aspect-ratio: 1;
-  height: 58px;
-  object-fit: cover;
-  border-radius: 9px;
-}
-.dayWithoutArt {
-  height: 58px;
-}
 .chatCard > [role='alert'],
 .chatCard > [role='status'] {
   max-height: 25%;
   overflow-y: auto;
   overflow-wrap: anywhere;
   flex-shrink: 0;
-}
-.dayLabel {
-  display: block;
-  max-width: 100%;
-  font-family: var(--font-imprima), sans-serif;
-  font-size: var(--texto-legenda);
-  overflow-wrap: anywhere;
-  text-align: center;
-  line-height: 1.2;
-  min-height: 29px;
-}
-.dayDot {
-  position: relative;
-  width: 12px;
-  height: 12px;
-  margin-block: 8px;
-  flex-shrink: 0;
-  border: 1px solid hsl(var(--primary));
-  border-radius: 50%;
-  background: #262734;
-}
-.day:nth-of-type(1) .dayDot {
-  background: hsl(var(--primary));
-  box-shadow: 0 0 0 4px hsl(var(--primary) / 0.15);
-}
-.day time {
-  font-family: var(--font-imprima), sans-serif;
-  font-size: var(--texto-apoio);
-  height: 20px;
-  line-height: 20px;
-  white-space: nowrap;
-}
-.day:nth-of-type(1) time {
-  color: hsl(var(--primary));
 }
 .signBody {
   display: grid;
@@ -673,7 +572,7 @@
   }
 }
 /* Celular e tablet abrem direto no mapa e, depois, nos vínculos (tarefa 266).
-   Lua, período e destaque continuam na linha temporal e em "Explorar meu
+   Lua, período e destaque continuam na Lua da semana e em "Explorar meu
    mapa". */
 @media (max-width: 1023px) {
   .highlights {
@@ -708,22 +607,6 @@
   }
   .excerpt {
     -webkit-line-clamp: 5;
-  }
-  .timeline {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px 4px;
-  }
-  .timelineWave {
-    display: none;
-  }
-  .day {
-    gap: 5px;
-  }
-  .dayDot {
-    display: none;
-  }
-  .dayLabel {
-    min-height: 0;
   }
   .signBody {
     gap: 12px;
@@ -968,34 +851,6 @@
   .timelineCard h2,
   .signCard h2 {
     font-size: var(--texto-secao);
-  }
-  .timeline {
-    min-height: 0;
-    flex: 1;
-    align-items: end;
-    margin-top: 6px;
-  }
-  .timelineWave {
-    bottom: 20px;
-  }
-  .day {
-    gap: 4px;
-  }
-  .day img {
-    height: clamp(24px, 4.8vh, 48px);
-  }
-  .dayLabel {
-    min-height: 0;
-    font-size: var(--texto-legenda);
-    line-height: 1.1;
-  }
-  .dayDot {
-    width: 12px;
-    height: 12px;
-    margin-block: 4px;
-  }
-  .day time {
-    font-size: var(--texto-legenda);
   }
   .signBody {
     min-height: 0;

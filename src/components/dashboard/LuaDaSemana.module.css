@@ -1,0 +1,137 @@
+/* Lua da semana (tarefa 260). */
+.dica {
+  margin-top: 2px;
+  font-size: var(--texto-apoio);
+  line-height: 1.4;
+  color: hsl(var(--muted-foreground));
+}
+.semana {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.semana li {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.dia {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  gap: 4px;
+  padding: 8px 4px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  text-align: center;
+  font-size: var(--texto-legenda);
+  line-height: 1.2;
+}
+.dia time {
+  color: hsl(var(--muted-foreground));
+  white-space: nowrap;
+}
+.dia img,
+.neblina {
+  width: 48px;
+  height: 48px;
+}
+.dia img {
+  object-fit: contain;
+}
+.neblina {
+  display: grid;
+  place-items: center;
+}
+.neblina .lua {
+  width: 34px;
+  height: 34px;
+}
+.tema {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.fase {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: hsl(var(--muted-foreground));
+}
+.lua {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.sombra {
+  fill: hsl(var(--primary) / 0.16);
+  stroke: hsl(var(--primary) / 0.55);
+  stroke-width: 0.7;
+}
+.luz {
+  fill: hsl(43 74% 62%);
+}
+.aberto {
+  cursor: pointer;
+}
+.aberto:hover {
+  border-color: hsl(var(--primary) / 0.4);
+}
+.hoje {
+  border-color: hsl(var(--primary) / 0.55);
+  background: hsl(var(--primary) / 0.1);
+}
+.hoje time,
+.hoje .tema {
+  font-weight: 700;
+  color: hsl(var(--primary));
+}
+.hoje img {
+  animation: revelar 1.4s ease-out both;
+}
+.semana .futuro {
+  border: 1px dashed hsl(var(--border));
+  background: linear-gradient(
+    180deg,
+    hsl(var(--muted) / 0.25),
+    hsl(var(--muted) / 0.75)
+  );
+}
+.futuro .lua {
+  filter: blur(0.6px);
+}
+@keyframes revelar {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: scale(0.85);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hoje img {
+    animation: none;
+  }
+}
+@media (min-width: 640px) {
+  .semana {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .semana {
+    flex: 1;
+    min-height: 0;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .dia {
+    justify-content: center;
+    padding-block: 4px;
+  }
+}

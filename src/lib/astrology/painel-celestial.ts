@@ -15,9 +15,12 @@ export function montarPainelCelestial(
   const local = perfil.localDoDia;
   const mapa = baseNatal;
   const hoje = local ? dataLocal(agora, local.fuso) : null;
-  const dias =
+  // Domingo é o primeiro dia da semana; negativo é dia que já passou.
+  const passados = hoje ? new Date(`${hoje}T12:00:00Z`).getUTCDay() : 0;
+  const calculados =
     hoje && local
-      ? Array.from({ length: 7 }, (_, indice) => {
+      ? Array.from({ length: passados + 7 }, (_, posicao) => {
+          const indice = posicao - passados;
           const calendario = new Date(`${hoje}T12:00:00Z`);
           calendario.setUTCDate(calendario.getUTCDate() + indice);
           const data = calendario.toISOString().slice(0, 10);
@@ -49,7 +52,11 @@ export function montarPainelCelestial(
     faltando: perfil.faltando,
     mapa: mapa ? mapaParaJson(mapa) : null,
     leitura: mapa ? lerMapaComoLyra(mapa) : null,
-    dias,
+    /** Hoje e os próximos seis dias. */
+    dias: calculados.slice(passados),
+    /** Do domingo desta semana até ontem (tarefa 260). */
+    diasAnteriores: calculados.slice(0, passados),
+    sul: (local?.latitude ?? 0) < 0,
   };
 }
 

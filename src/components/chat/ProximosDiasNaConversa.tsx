@@ -22,7 +22,7 @@ const hora = (iso: string) =>
 /**
  * Bloco "Seus próximos 7 dias" na resposta da Lyra (tarefa 147.CHAT.03).
  * Abas por dia, como cápsulas; cada dia mostra o tema, a Lua e o resumo dos
- * três mapas, com o mesmo cálculo da linha temporal do painel. O estado da
+ * três mapas, com o mesmo cálculo do painel. O estado da
  * aba é só desta mensagem.
  */
 export function ProximosDiasNaConversa({

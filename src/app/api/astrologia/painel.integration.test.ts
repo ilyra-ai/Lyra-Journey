@@ -6,6 +6,7 @@ import { buscarCidades } from '@/lib/geo/cidades';
 import { dataLocal } from '@/lib/astrology/tempo';
 import type { PainelCelestial } from '@/lib/astrology/painel-celestial';
 import type { LeituraDeHoje } from '@/lib/painel/leitura-de-hoje';
+import type { LuaDaSemana } from '@/lib/painel/lua-da-semana';
 import { carregarPainelDoTitular } from '@/lib/astrology/persistencia-painel';
 import * as painel from './painel/route';
 import * as localizacao from '../perfil/localizacao/route';
@@ -89,7 +90,22 @@ describe('painel celestial com dados e motores reais', () => {
     ).toBe(200);
     const resposta = await chamar(painel.GET, { usuario: pessoa });
     expect(resposta.status).toBe(200);
-    const corpo = resposta.json as PainelCelestial;
+    const aberto = resposta.json as PainelCelestial & {
+      luaDaSemana: LuaDaSemana;
+    };
+    // Os próximos dias ficam na neblina (tarefa 260): o navegador recebe a
+    // leitura só até hoje e, do futuro, a data e a fase da Lua.
+    expect(aberto.dias).toHaveLength(1);
+    expect(aberto).not.toHaveProperty('diasAnteriores');
+    expect(aberto.luaDaSemana.dias).toHaveLength(7);
+    expect(
+      new Date(`${aberto.luaDaSemana.dias[0].data}T12:00:00Z`).getUTCDay()
+    ).toBe(0);
+    for (const dia of aberto.luaDaSemana.dias) {
+      expect(dia.momento === 'futuro').toBe(dia.data > aberto.hoje!);
+      expect('dia' in dia).toBe(dia.momento !== 'futuro');
+    }
+    const corpo = await carregarPainelDoTitular(pessoa.id);
     expect(corpo.fuso).toBe(cidade.fuso);
     expect(corpo.hoje).toBe(dataLocal(new Date(), cidade.fuso));
     expect(corpo.dias).toHaveLength(7);
