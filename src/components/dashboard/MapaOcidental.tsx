@@ -19,6 +19,7 @@ import type { PlanetaTropical } from '@/lib/astrology/tropical';
 import type { MapaOcidentalDoTitular } from '@/lib/astrology/tropical-do-perfil';
 import {
   AREA_DA_CASA,
+  CASA_EM_PALAVRAS_SIMPLES,
   CASAS,
   JEITO_DO_ASPECTO,
   JEITO_DO_PLANETA,
@@ -346,28 +347,45 @@ function CartaoDaEscolha({
   if (escolha.tipo === 'casa' && mapa.casas) {
     const casa = mapa.casas[escolha.id - 1];
     const aqui = mapa.planetas.filter((p) => casaDe(p) === escolha.id);
+    const texto = CASA_EM_PALAVRAS_SIMPLES[escolha.id - 1];
+    const signo = casa.cuspide.signo;
     return (
       <>
         <h3>
-          Casa {escolha.id}: {AREA_DA_CASA[escolha.id - 1]}
+          <span aria-hidden="true">{texto.emoji}</span> Casa {escolha.id}:{' '}
+          {AREA_DA_CASA[escolha.id - 1]}
         </h3>
-        <div className={styles.selos}>
-          <Selo>
-            Começa a {grauEMinuto(casa.cuspide.grauNoSigno)} de{' '}
-            {casa.cuspide.signo}
-            {horaEstimada ? ' (aproximado)' : ''}
-          </Selo>
-          {escolha.id === 1 ? <Selo>🌅 Ascendente</Selo> : null}
-        </div>
+        <p>{texto.oQueE}</p>
         <p>
-          🧭 <strong>Área da vida:</strong> {CASAS[escolha.id - 1]}.
+          👉 <strong>No dia a dia:</strong> {texto.noDiaADia}.
         </p>
         <p>
-          🪐 <strong>Planetas aqui:</strong>{' '}
-          {aqui.length > 0
-            ? `${listar(aqui.map((p) => `${nomeDe(p.planeta)} (${JEITO_DO_PLANETA[p.planeta].palavra.toLowerCase()})`))}.`
-            : `nenhum. É comum e não significa falta: o signo de ${casa.cuspide.signo} dá o tom desta área.`}
+          🌟 <strong>Seu jeito nesta área:</strong> {signo}
+          {horaEstimada ? ' (aproximado)' : ''}, com{' '}
+          {SIGNOS_OCIDENTAIS[signo].forcas.join('; ')}.
         </p>
+        {aqui.length > 0 ? (
+          <>
+            <p>
+              🪐 <strong>Quem mora aqui no seu mapa:</strong>
+            </p>
+            <ul className={styles.moradores}>
+              {aqui.map((p) => (
+                <li key={p.planeta}>
+                  {JEITO_DO_PLANETA[p.planeta].emoji}{' '}
+                  <strong>{nomeDe(p.planeta)}</strong>:{' '}
+                  {JEITO_DO_PLANETA[p.planeta].papel}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p>
+            🪐 <strong>Nenhum planeta mora aqui.</strong> É comum e não quer
+            dizer que falte algo nesta área.
+          </p>
+        )}
+        <p className={styles.pergunta}>💭 {texto.pergunta}</p>
       </>
     );
   }
@@ -474,6 +492,14 @@ function RodaCompleta({
     tipo: 'planeta',
     id: 'sol',
   });
+  const cartao = React.useRef<HTMLDivElement>(null);
+  // No celular a explicação fica abaixo da roda: ela vem para a tela.
+  const escolher = (nova: Escolha) => {
+    setEscolha(nova);
+    requestAnimationFrame(() =>
+      cartao.current?.scrollIntoView({ block: 'nearest' })
+    );
+  };
   const asc = mapa.ascendente?.longitude ?? 0;
   const planetas = acomodarPlanetas(
     mapa.planetas.map((p) => ({ ...p, longitude: p.posicao.longitude })),
@@ -563,6 +589,9 @@ function RodaCompleta({
                     )}
                     className={styles.casa}
                     data-ativo={ativo('casa', numero)}
+                    // A área inteira da casa responde ao toque; o teclado e o
+                    // leitor de tela usam o botão do número (tarefa 305).
+                    onClick={() => escolher({ tipo: 'casa', id: numero })}
                   />
                   <line
                     x1={a.x.toFixed(2)}
@@ -648,7 +677,7 @@ function RodaCompleta({
               data-apagado={
                 planetasEmFoco.size > 0 && !planetasEmFoco.has(p.planeta)
               }
-              onClick={() => setEscolha({ tipo: 'planeta', id: p.planeta })}
+              onClick={() => escolher({ tipo: 'planeta', id: p.planeta })}
             >
               <ArteDoPlaneta graha={p.planeta} className={styles.globo} />
               {p.retrogrado ? (
@@ -670,7 +699,7 @@ function RodaCompleta({
                 title={signo}
                 aria-pressed={ativo('signo', signo)}
                 tabIndex={entraNoTab('signo', signo)}
-                onClick={() => setEscolha({ tipo: 'signo', id: signo })}
+                onClick={() => escolher({ tipo: 'signo', id: signo })}
               >
                 {arte ? <Image src={arte} alt="" sizes="64px" /> : null}
               </button>
@@ -686,7 +715,7 @@ function RodaCompleta({
               title={`Casa ${numero}: ${AREA_DA_CASA[numero - 1]}`}
               aria-pressed={ativo('casa', numero)}
               tabIndex={entraNoTab('casa', numero)}
-              onClick={() => setEscolha({ tipo: 'casa', id: numero })}
+              onClick={() => escolher({ tipo: 'casa', id: numero })}
             >
               {numero}
             </button>
@@ -697,11 +726,11 @@ function RodaCompleta({
             </span>
           ) : null}
         </div>
-        <div className={styles.cartao} aria-live="polite">
+        <div ref={cartao} className={styles.cartao} aria-live="polite">
           <CartaoDaEscolha
             mapa={mapa}
             escolha={escolha}
-            escolher={setEscolha}
+            escolher={escolher}
             horaEstimada={horaEstimada}
           />
         </div>
@@ -716,7 +745,7 @@ function RodaCompleta({
                 type="button"
                 className={styles.linha}
                 aria-pressed={ativo('planeta', p.planeta)}
-                onClick={() => setEscolha({ tipo: 'planeta', id: p.planeta })}
+                onClick={() => escolher({ tipo: 'planeta', id: p.planeta })}
               >
                 <ArteDoPlaneta
                   graha={p.planeta}
@@ -738,13 +767,39 @@ function RodaCompleta({
         </ul>
       </section>
 
+      {mapa.casas ? (
+        <section className={styles.bloco}>
+          <h3>As 12 casas: áreas da sua vida</h3>
+          <ul className={styles.planetas}>
+            {mapa.casas.map(({ numero }) => (
+              <li key={numero}>
+                <button
+                  type="button"
+                  className={styles.linha}
+                  aria-pressed={ativo('casa', numero)}
+                  onClick={() => escolher({ tipo: 'casa', id: numero })}
+                >
+                  <span className={styles.emojiDaCasa} aria-hidden="true">
+                    {CASA_EM_PALAVRAS_SIMPLES[numero - 1].emoji}
+                  </span>
+                  <span>
+                    <strong>{AREA_DA_CASA[numero - 1]}</strong>
+                    <small>Casa {numero}</small>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {mapa.aspectos.length > 0 ? (
         <section className={styles.bloco}>
           <h3>Como eles conversam</h3>
           <ListaDeAspectos
             aspectos={mapa.aspectos}
             escolha={escolha}
-            escolher={setEscolha}
+            escolher={escolher}
           />
         </section>
       ) : null}
@@ -783,7 +838,8 @@ export function MapaOcidental({
           {mapa.casas ? (
             <>
               {' '}
-              Os números são as <strong>casas</strong>: a área da vida.
+              As 12 fatias numeradas são as <strong>casas</strong>: cada uma é
+              uma área da vida. Toque em uma fatia para saber de qual.
             </>
           ) : null}
         </p>

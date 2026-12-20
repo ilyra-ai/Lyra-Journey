@@ -90,9 +90,20 @@
 
 .casa {
   fill: transparent;
+  cursor: pointer;
+  transition: fill 0.2s ease;
+}
+.casa:hover {
+  fill: hsl(var(--primary) / 0.09);
+}
+/* O traço e as estrelas não roubam o toque da casa. */
+.cuspide,
+.marca,
+.estrela {
+  pointer-events: none;
 }
 .casa[data-ativo='true'] {
-  fill: hsl(var(--primary) / 0.16);
+  fill: hsl(var(--primary) / 0.24);
 }
 .cuspide {
   stroke: hsl(var(--foreground) / 0.28);
@@ -262,6 +273,7 @@ button.ponto {
 
 .cartao {
   min-width: 0;
+  scroll-margin: 12px;
   padding: 18px;
   border: 1px solid hsl(var(--primary) / 0.35);
   border-radius: 18px;
@@ -309,6 +321,23 @@ button.ponto {
   color: hsl(var(--secondary-foreground));
   font-size: var(--texto-apoio);
   line-height: 1.35;
+}
+.moradores {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.emojiDaCasa {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: hsl(var(--secondary));
+  font-size: var(--texto-cartao);
 }
 .pergunta {
   padding: 10px 12px;

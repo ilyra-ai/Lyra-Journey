@@ -121,6 +121,91 @@ export const AREA_DA_CASA = [
   'Mundo interior',
 ] as const;
 
+/** Cada casa explicada para quem nunca leu um mapa (tarefa 305). */
+export const CASA_EM_PALAVRAS_SIMPLES: readonly {
+  emoji: string;
+  oQueE: string;
+  noDiaADia: string;
+  pergunta: string;
+}[] = [
+  {
+    emoji: '🙋',
+    oQueE: 'É a casa de quem você é e da primeira impressão que você passa.',
+    noDiaADia:
+      'seu jeito de chegar, sua aparência e como você começa algo novo',
+    pergunta: 'Como as pessoas me veem quando me conhecem?',
+  },
+  {
+    emoji: '💰',
+    oQueE: 'É a casa do seu dinheiro e daquilo que tem valor para você.',
+    noDiaADia:
+      'como você ganha, gasta, guarda e o que faz você se sentir seguro',
+    pergunta: 'O que eu valorizo de verdade?',
+  },
+  {
+    emoji: '💬',
+    oQueE: 'É a casa das conversas e do aprendizado do dia a dia.',
+    noDiaADia: 'mensagens, estudos, trajetos curtos, irmãos e vizinhos',
+    pergunta: 'Eu escuto tanto quanto falo?',
+  },
+  {
+    emoji: '🏡',
+    oQueE: 'É a casa da sua família e do lugar onde você descansa.',
+    noDiaADia: 'seu lar, suas lembranças de infância e quem cuidou de você',
+    pergunta: 'Onde eu me sinto em casa?',
+  },
+  {
+    emoji: '🎨',
+    oQueE: 'É a casa da alegria, do namoro e do que você cria.',
+    noDiaADia: 'paqueras, filhos, festas, arte e tudo que você faz por prazer',
+    pergunta: 'O que me faz sorrir sem esforço?',
+  },
+  {
+    emoji: '🗓️',
+    oQueE: 'É a casa da sua rotina e do cuidado com você.',
+    noDiaADia: 'tarefas, horários, hábitos e o trabalho de todo dia',
+    pergunta: 'Minha rotina cuida de mim ou só me cansa?',
+  },
+  {
+    emoji: '💍',
+    oQueE: 'É a casa das relações a dois.',
+    noDiaADia: 'casamento, namoro firme, sócios e combinados com outra pessoa',
+    pergunta: 'O que eu procuro em quem caminha ao meu lado?',
+  },
+  {
+    emoji: '🦋',
+    oQueE: 'É a casa da confiança profunda e dos recomeços.',
+    noDiaADia:
+      'intimidade, dinheiro dividido com alguém, perdas e viradas de vida',
+    pergunta: 'O que eu já posso deixar para trás?',
+  },
+  {
+    emoji: '✈️',
+    oQueE: 'É a casa das viagens e do que dá sentido à sua vida.',
+    noDiaADia: 'lugares distantes, cursos longos, fé e o que você acredita',
+    pergunta: 'O que eu ainda quero conhecer?',
+  },
+  {
+    emoji: '🏆',
+    oQueE: 'É a casa da sua carreira e de como o mundo conhece você.',
+    noDiaADia: 'profissão, metas, reconhecimento e responsabilidades',
+    pergunta: 'Pelo que eu quero ser lembrado?',
+  },
+  {
+    emoji: '👥',
+    oQueE: 'É a casa dos amigos e dos planos para o futuro.',
+    noDiaADia:
+      'grupos, causas, projetos em equipe e sonhos para os próximos anos',
+    pergunta: 'Com quem eu quero construir o que vem?',
+  },
+  {
+    emoji: '🌙',
+    oQueE: 'É a casa do seu mundo interior, aquele que quase ninguém vê.',
+    noDiaADia: 'descanso, silêncio, sonhos, intuição e momentos a sós',
+    pergunta: 'Quando foi a última vez que eu parei de verdade?',
+  },
+];
+
 /** Como dois planetas conversam, em linguagem simples. */
 export const JEITO_DO_ASPECTO: Record<
   string,
