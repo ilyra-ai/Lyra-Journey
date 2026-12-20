@@ -77,9 +77,9 @@ Tudo deve funcionar DE FORMA REAL.
 
 Clone obrigatoriamente:
 
-https://github.com/ilyra-ai/iLyra-Journey
+https://github.com/ilyra-ai/Lyra-Journey
 
-(Nome atual desde 24/11/2026; antes, ilyra-ai/Lyra-MetaCare, que o GitHub redireciona.)
+(Nome atual desde 20/12/2026; antes, ilyra-ai/iLyra-Journey e ilyra-ai/Lyra-MetaCare, que o GitHub redireciona.)
 
 Utilize a branch:
 
@@ -1928,4 +1928,4 @@ Faça push.
 
 Continue para a próxima tarefa.
 
-O objetivo final é transformar o repositório ilyra-ai/iLyra-Journey em uma plataforma tecnicamente consistente, atualizada para o ecossistema estável de outubro de 2026, segura, reproduzível e executável de ponta a ponta, sem simulações, sem placeholders, sem hardcodes indevidos, sem código cortado e sem erros escondidos.
+O objetivo final é transformar o repositório ilyra-ai/Lyra-Journey em uma plataforma tecnicamente consistente, atualizada para o ecossistema estável de outubro de 2026, segura, reproduzível e executável de ponta a ponta, sem simulações, sem placeholders, sem hardcodes indevidos, sem código cortado e sem erros escondidos.

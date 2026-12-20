@@ -3,7 +3,7 @@ INSTRUÇÃO MESTRA (OBRIGATÓRIO PARA TODOS OS MODELOS E AGENTES DE IA):
 - O arquivo `CLAUDE.md`, na raiz do repositório, contém a INSTRUÇÃO MESTRA DE ENGENHARIA, AUDITORIA FORENSE, UPGRADE E ESTABILIZAÇÃO TOTAL do projeto iLyra (antes Lyra MetaCare).
 - Todo modelo ou agente de IA (Claude, Codex, Copilot, Cursor, Gemini, Devin ou qualquer outro) DEVE ler o `CLAUDE.md` por completo, na íntegra, em sua totalidade, linha a linha, antes de executar qualquer comando ou modificar qualquer arquivo neste repositório, e DEVE cumpri-lo integralmente.
 - Em caso de conflito entre este `AGENTS.md` e o `CLAUDE.md`, prevalece a regra mais restritiva e que preserve mais requisitos; o conflito deve ser apontado explicitamente.
-- O andamento das tarefas da INSTRUÇÃO MESTRA é registrado obrigatoriamente no **Lyra Audit OS**, projeto **Lyra Journey** (`ilyra-ai/iLyra-Journey`), pelo MCP `lyra-audit-os`, a cada tarefa iniciada, bloqueada ou finalizada, com as evidências reais (SHA, testes, QA) vinculadas à tarefa.
+- O andamento das tarefas da INSTRUÇÃO MESTRA é registrado obrigatoriamente no **Lyra Task** (antes, Lyra Audit OS), projeto **Lyra Journey** (`ilyra-ai/Lyra-Journey`), pelo MCP `lyra-audit-os`, a cada tarefa iniciada, bloqueada ou finalizada, com as evidências reais (SHA, testes, QA) vinculadas à tarefa.
 - O `claude-gestao.md` está congelado como histórico desde 14/12/2026: ele é a fonte da importação das tarefas 1 a 236 no Lyra Audit OS e não recebe mais atualizações.
 
 IDIOMA (OBRIGATÓRIO):
