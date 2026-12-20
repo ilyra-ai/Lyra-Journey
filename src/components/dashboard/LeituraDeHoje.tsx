@@ -8,6 +8,7 @@ import resistencias from '@/assets/celestial/temas/resistencias.png';
 import type { LeituraDeHoje as Leitura } from '@/lib/painel/leitura-de-hoje';
 
 import styles from './LeituraDeHoje.module.css';
+import { SequenciaDeDias } from './SequenciaDeDias';
 import { arteDoTema } from './temas-do-dia';
 
 const BLOCOS: ReadonlyArray<{
@@ -42,6 +43,7 @@ export function LeituraDeHoje({ leitura }: { leitura: Leitura }) {
           <p>{leitura.resumo}</p>
         </div>
       </header>
+      <SequenciaDeDias data={leitura.data} />
       <div className={styles.blocos}>
         {BLOCOS.map((bloco) => (
           <section key={bloco.id} className={styles.bloco}>

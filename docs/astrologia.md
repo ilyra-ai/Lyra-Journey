@@ -75,6 +75,10 @@ Os testes `sideral.test.ts`, `tempo-e-dia.test.ts`, `engine.test.ts` e `painel-v
 
 Cada comparação fica em `almas_gemeas_do_titular` (migration 096), cifrada com AES-256-GCM e chave amarrada ao titular e à comparação; a leitura é recalculada ao abrir. `GET /api/conexoes` lista, `POST` cria ou altera (com `id`), `GET` e `DELETE /api/conexoes/[id]` reabrem e apagam, sempre da própria sessão. Até 30 pessoas por conta. Nenhuma rota administrativa lê a tabela; só a exportação da própria pessoa traz os dados.
 
+## Leitura de hoje e sequência de dias (tarefas 258 e 259)
+
+`lib/painel/leitura-de-hoje.ts` monta Dicas, Possíveis conflitos, O que fazer e O que evitar a cada `GET /api/astrologia/painel`, com a hora de agora e fora do cálculo guardado em `astrological_daily_panels`; de amanhã sai só uma frase. Ao mostrar a leitura, o painel chama `POST /api/astrologia/painel/presenca`, que grava uma linha por pessoa e por dia em `dias_com_a_lyra` (migration 097), com a data do servidor no fuso do perfil. `lib/presenca/sequencia.ts` calcula a sequência: um dia sem abrir vira pausa e não quebra a conta, uma vez a cada 7 dias; dois dias seguidos sem abrir recomeçam. As datas entram na exportação da própria pessoa.
+
 ## Limites conhecidos
 
 - Locais com dia ou noite polar não têm nascer/pôr do sol: a rota do dia responde 422.

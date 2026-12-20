@@ -1,0 +1,58 @@
+/* Dias seguidos com a Lyra (tarefa 259). */
+.sequencia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 16px;
+  padding: 12px 18px;
+  border: 1px solid hsl(var(--border) / 0.5);
+  border-radius: 16px;
+  background: hsl(var(--card));
+}
+.texto {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.texto strong {
+  font-size: var(--texto-cartao);
+  font-weight: 700;
+  line-height: 1.25;
+  color: hsl(var(--primary));
+}
+.texto p {
+  margin-top: 2px;
+  font-size: var(--texto-apoio);
+  line-height: 1.45;
+  color: hsl(var(--muted-foreground));
+}
+.semana {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-legenda);
+}
+.semana li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.marca {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px dashed hsl(var(--border));
+  border-radius: 999px;
+  font-size: var(--texto-corpo);
+  line-height: 1;
+}
+.aberto,
+.pausa {
+  border: 1px solid hsl(var(--primary) / 0.45);
+  background: hsl(var(--primary) / 0.1);
+}

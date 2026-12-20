@@ -17,6 +17,7 @@ import {
 import { apagarMemorias, exportarMemorias } from '@/lib/memoria/servico';
 import { executeStatement, queryRows, withTransaction } from '@/lib/mysql/pool';
 import { registrarErroInterno } from '@/lib/observability/log-seguro';
+import { listarDiasComALyra } from '@/lib/presenca/servico';
 import { STORAGE_BUCKETS, resolveStoragePath } from '@/lib/storage/local';
 
 // ---------------------------------------------------------------------------
@@ -367,6 +368,8 @@ export async function exportarDadosDoTitular(userId: string) {
     parentes: await exportarDadosDosParentes(userId),
     // Comparações da Alma Gêmea (tarefa 285), nas mesmas condições.
     almas_gemeas: await listarComparacoes(userId),
+    // Dias em que abriu a leitura do painel (tarefa 259): só as datas.
+    dias_com_a_lyra: await listarDiasComALyra(userId),
     consentimentos: await listarConsentimentos(userId),
     compras: await listarComprasDoTitular(userId),
     assinaturas,
