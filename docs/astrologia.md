@@ -83,6 +83,10 @@ Cada comparação fica em `almas_gemeas_do_titular` (migration 096), cifrada com
 
 Substitui a antiga Linha temporal no Painel. `lib/painel/lua-da-semana.ts` monta a semana de domingo a sábado no fuso do perfil, com os dias que já vêm em `astrological_daily_panels` (versão 4 do painel: dias anteriores da semana, dia lunar e hemisfério). O passado e o dia de hoje abrem a leitura; do futuro, a API manda só a data e a fase da Lua. O desenho da Lua segue o dia lunar e inverte o lado iluminado no hemisfério sul. Os próximos dias por completo continuam na página Semanal e na conversa com a Lyra.
 
+## Carta do dia (`lib/cartas`, tarefa 261)
+
+Baralho próprio de 27 cartas, sem sorteio: a contagem da Lua do dia (ao nascer do sol) a partir da estrela de nascimento escolhe a carta, que vale o dia inteiro. `GET /api/cartas` traz a carta de hoje e a coleção; `POST` guarda a carta de hoje, sempre a que o servidor calculou; `DELETE /api/cartas/[carta]` retira. A coleção fica em `cartas_guardadas` (migration 098), só da própria sessão, e entra na exportação da pessoa. Sem mapa pessoal, não há carta.
+
 ## Limites conhecidos
 
 - Locais com dia ou noite polar não têm nascer/pôr do sol: a rota do dia responde 422.

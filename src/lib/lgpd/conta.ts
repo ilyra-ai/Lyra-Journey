@@ -6,6 +6,7 @@ import { rm } from 'node:fs/promises';
 import type { PoolConnection, RowDataPacket } from 'mysql2/promise';
 
 import { getStripeProviderName } from '@/lib/billing/config';
+import { listarCartas } from '@/lib/cartas/servico';
 import { listarComparacoes } from '@/lib/conexoes/guardadas';
 import { exportarDadosDosParentes } from '@/lib/parentesco/dados-do-parente';
 import { HttpError } from '@/lib/http-error';
@@ -370,6 +371,8 @@ export async function exportarDadosDoTitular(userId: string) {
     almas_gemeas: await listarComparacoes(userId),
     // Dias em que abriu a leitura do painel (tarefa 259): só as datas.
     dias_com_a_lyra: await listarDiasComALyra(userId),
+    // Coleção de cartas do dia (tarefa 261).
+    cartas_guardadas: await listarCartas(userId),
     consentimentos: await listarConsentimentos(userId),
     compras: await listarComprasDoTitular(userId),
     assinaturas,
