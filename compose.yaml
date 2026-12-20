@@ -12,6 +12,10 @@
 # Se o volume já estiver inicializado, editar o .env.local NÃO
 # altera automaticamente as credenciais existentes.
 
+# Nome fixo: sem ele o Docker usa o nome da pasta, e renomear a pasta
+# criaria volumes novos e vazios, deixando o banco atual para trás.
+name: lyra-metacare
+
 services:
   mysql:
     image: mysql:9.7.2
