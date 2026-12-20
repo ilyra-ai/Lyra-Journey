@@ -83,14 +83,14 @@ Cada comparação fica em `almas_gemeas_do_titular` (migration 096), cifrada com
 
 `components/dashboard/MapasDaPessoa.tsx` desenha, em cada aba do cartão, o mapa calculado da própria pessoa no lugar da ilustração:
 
-- **Védico:** carta do norte da Índia (D1) com o ascendente e os nove astros. Sem ascendente, a carta do sul, que tem os signos fixos e dispensa as casas.
+- **Védico:** roda sideral com o signo do ascendente no alto e os signos no sentido anti-horário (tarefa 307): ascendente (L), nove grahas e os três planetas externos, cada um com o grau no signo e ℞ quando retrógrado. Rahu e Ketu usam o nodo lunar **verdadeiro**. Sem a hora, Áries fica no alto e não há marca de ascendente. A geometria está em `lib/astrology/roda-vedica.ts`; as cartas do norte e do sul continuam no mapa completo.
 - **Lyra DM Samādhi:** astros nas posições siderais, a Roda de Cura com a contagem de cada elemento e os centros de energia acesos. Os dados vêm em `leitura.samadhi.elementos` e `leitura.samadhi.centros`, os mesmos do texto.
 - **Quântico:** astros do nascimento em volta e três respostas do momento (energia, pressão e tempo). O número do centro é o **teto** do Score de Ação, o de uma ação totalmente alinhada (`tetoDoMomento`, em `lib/lyra/score-de-acao.ts`). As respostas ficam só na tela: não são gravadas nem enviadas. Desenho Humano e Arkático aparecem como não calculados.
 - **Ocidental:** a roda tropical em miniatura; só com a data, o signo do Sol.
 
 Ao lado do desenho fica um resumo de duas ou três frases, as primeiras da própria leitura (`leitura-do-cartao.ts`, tarefa 252). "Saber mais" abre o mapa completo da aba, o mesmo destino do menu Mapas.
 
-A legenda diz quando a hora é estimada ou falta. Sem data de nascimento, continua a ilustração com o convite para completar o perfil. O formato do Samādhi mudou o painel guardado para a versão 5, que refaz as leituras antigas sozinha.
+A legenda diz quando a hora é estimada ou falta. Sem data de nascimento, continua a ilustração com o convite para completar o perfil. O formato do Samādhi mudou o painel guardado para a versão 5, e os planetas externos, para a 6, que refaz as leituras antigas sozinha.
 
 ## Lua da semana e Linha temporal (tarefas 260 e 304)
 

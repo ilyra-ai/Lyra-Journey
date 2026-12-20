@@ -480,7 +480,10 @@ export function CelestialDashboard() {
                       horaEstimada={ocidental.data.horaEstimada}
                     />
                   ) : tipo === 'vedico' && data.mapa ? (
-                    <MapaVedicoDaPessoa mapa={data.mapa} />
+                    <MapaVedicoDaPessoa
+                      mapa={data.mapa}
+                      externos={data.externos}
+                    />
                   ) : tipo === 'samadhi' && data.mapa && data.leitura ? (
                     <MapaSamadhiDaPessoa
                       mapa={data.mapa}

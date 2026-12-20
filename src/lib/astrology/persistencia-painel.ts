@@ -12,7 +12,8 @@ import { dataLocal } from './tempo';
 // 3: vínculos de filhos, cônjuge, sogra, sogro e netos (tarefa 214).
 // 4: dias anteriores da semana, dia lunar e hemisfério (tarefa 260).
 // 5: elementos e centros de energia do desenho do Samādhi (tarefa 306).
-const versaoDoPainel = 5;
+// 6: planetas externos da roda védica (tarefa 307).
+const versaoDoPainel = 6;
 
 function hash(texto: string) {
   return createHash('sha256').update(texto).digest('hex');

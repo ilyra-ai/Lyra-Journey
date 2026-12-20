@@ -3,7 +3,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import { calcularMapaNatal } from '@/lib/astrology/mapa-natal';
+import { planetasExternos } from '@/lib/astrology/painel-vedico';
 import { mapaParaJson } from '@/lib/astrology/serializacao';
+import {
+  ayanamshaLahiri,
+  longitudeDoNodoVerdadeiro,
+} from '@/lib/astrology/sideral';
 import { lerMapaComoLyra } from '@/lib/lyra/leitura-do-mapa';
 import { SA_MINIMO, tetoDoMomento } from '@/lib/lyra/score-de-acao';
 
@@ -28,24 +33,49 @@ const natal = (hora: string | null) =>
   calcularMapaNatal({ ...nascimento, hora }, agora);
 
 describe('Mapas da pessoa no cartão do Painel (tarefa 306)', () => {
-  it('a carta védica traz os nove astros e o ascendente calculados', () => {
-    const mapa = mapaParaJson(natal('10:30'));
+  it('a roda védica traz astros, ascendente e graus do motor', () => {
+    const base = natal('10:30');
+    const mapa = mapaParaJson(base);
     const html = renderToStaticMarkup(
-      createElement(MapaVedicoDaPessoa, { mapa })
+      createElement(MapaVedicoDaPessoa, {
+        mapa,
+        externos: planetasExternos(base),
+      })
     );
     expect(html).toContain(`ascendente em ${mapa.lagna!.signo}`);
     for (const p of mapa.planetas) {
-      expect(html).toContain(`${p.nome.split(' (')[0]} em ${p.signo}`);
+      // O apóstrofo dos minutos vira entidade no HTML.
+      expect(html.replaceAll('&#x27;', "'")).toContain(
+        `${p.nome.split(' (')[0]} em ${p.signo} ${p.grau}`
+      );
     }
-    expect(html.match(/<polygon/g)).toHaveLength(12);
+    // Nove grahas, três externos e o ascendente.
+    expect(html.match(/data-claro=/g)).toHaveLength(13);
+    expect(html).toContain('nodo verdadeiro');
   });
 
-  it('sem a hora, não desenha casas e diz o que falta', () => {
+  it('Rahu da roda é o do nodo verdadeiro, oposto a Ketu', () => {
+    const base = natal('10:30');
+    const { planetas } = mapaParaJson(base);
+    const rahu = planetas.find((p) => p.graha === 'rahu')!.longitude;
+    const ketu = planetas.find((p) => p.graha === 'ketu')!.longitude;
+    const verdadeiro =
+      longitudeDoNodoVerdadeiro(base.nascimentoUtc) -
+      ayanamshaLahiri(base.nascimentoUtc);
+    expect(rahu).toBeCloseTo((verdadeiro + 360) % 360, 1);
+    expect((ketu - rahu + 360) % 360).toBeCloseTo(180, 1);
+  });
+
+  it('sem a hora, não marca o ascendente e diz o que falta', () => {
+    const base = natal(null);
     const html = renderToStaticMarkup(
-      createElement(MapaVedicoDaPessoa, { mapa: mapaParaJson(natal(null)) })
+      createElement(MapaVedicoDaPessoa, {
+        mapa: mapaParaJson(base),
+        externos: planetasExternos(base),
+      })
     );
-    expect(html).not.toContain('<polygon');
-    expect(html).not.toContain('>Asc<');
+    expect(html.match(/data-claro=/g)).toHaveLength(12);
+    expect(html).not.toContain('Ascendente (L)');
     expect(html).toContain('Sem a hora de nascimento');
   });
 

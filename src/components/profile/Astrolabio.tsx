@@ -298,7 +298,7 @@ export function Astrolabio({
                     })}
                     °; casas por signo inteiro a partir do Lagna.
                     {planeta.graha === 'rahu' || planeta.graha === 'ketu'
-                      ? ' Nodos lunares médios, sempre retrógrados.'
+                      ? ' Nodo lunar verdadeiro, não o médio.'
                       : ''}
                   </dd>
                 </div>

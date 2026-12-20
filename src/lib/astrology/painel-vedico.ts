@@ -57,6 +57,32 @@ function velocidadeExterna(corpo: Body, instante: Date) {
   return normalizarGraus(depois - antes + 180) - 180;
 }
 
+/** Urano, Netuno e Plutão siderais: usados na tabela e na roda do Painel. */
+export function planetasExternos(mapa: MapaNatal) {
+  const signoDoLagna = mapa.lagna?.signo ?? null;
+  return EXTERNOS.map(({ planeta, nome, corpo }) => {
+    const longitude = longitudeExterna(corpo, mapa.nascimentoUtc);
+    const pos = posicao(longitude);
+    const velocidade = velocidadeExterna(corpo, mapa.nascimentoUtc);
+    return {
+      planeta,
+      nome,
+      indiceDoSigno: pos.signo,
+      signo: pos.nomeDoSigno,
+      longitude: arredondar(longitude, 4),
+      grau: grausMinutosSegundos(pos.grauNoSigno),
+      nakshatra: pos.nomeDoNakshatra,
+      pada: pos.pada,
+      casa:
+        signoDoLagna === null
+          ? null
+          : ((pos.signo - signoDoLagna + 12) % 12) + 1,
+      retrogrado: velocidade < 0,
+      velocidade: arredondar(velocidade, 4),
+    };
+  });
+}
+
 export function montarPainelVedico(mapa: MapaNatal) {
   const doGraha = Object.fromEntries(
     mapa.planetas.map((p) => [p.graha, p])
@@ -118,29 +144,6 @@ export function montarPainelVedico(mapa: MapaNatal) {
     };
   });
 
-  const signoDoLagna = mapa.lagna?.signo ?? null;
-  const externos = EXTERNOS.map(({ planeta, nome, corpo }) => {
-    const longitude = longitudeExterna(corpo, mapa.nascimentoUtc);
-    const pos = posicao(longitude);
-    const velocidade = velocidadeExterna(corpo, mapa.nascimentoUtc);
-    return {
-      planeta,
-      nome,
-      indiceDoSigno: pos.signo,
-      signo: pos.nomeDoSigno,
-      longitude: arredondar(longitude, 4),
-      grau: grausMinutosSegundos(pos.grauNoSigno),
-      nakshatra: pos.nomeDoNakshatra,
-      pada: pos.pada,
-      casa:
-        signoDoLagna === null
-          ? null
-          : ((pos.signo - signoDoLagna + 12) % 12) + 1,
-      retrogrado: velocidade < 0,
-      velocidade: arredondar(velocidade, 4),
-    };
-  });
-
   // Sem a hora, a Lua natal (e o dasha) não é determinável: o motor não
   // inventa a linha do tempo (as alternativas ficam em `possibilidades`).
   const mahadashas = mapa.horaConhecida
@@ -164,7 +167,7 @@ export function montarPainelVedico(mapa: MapaNatal) {
         }
       : null,
     planetas,
-    externos,
+    externos: planetasExternos(mapa),
     karakas: karakas.map((k) => ({
       graha: k.graha,
       nome: doGraha[k.graha].nome,

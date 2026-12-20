@@ -3,13 +3,8 @@
 import * as React from 'react';
 import Image from 'next/image';
 
-import { ArteDoPlaneta } from '@/components/profile/ArteDoPlaneta';
-import {
-  CASAS_DO_NORTE,
-  linhasDaCasa,
-  ocupantesPorSigno,
-  signoDaCasa,
-} from '@/lib/astrology/carta-vedica';
+import { ArteDoPlaneta, PALETAS } from '@/components/profile/ArteDoPlaneta';
+import type { PainelCelestial } from '@/lib/astrology/painel-celestial';
 import {
   acomodarPlanetas,
   CENTRO,
@@ -18,6 +13,7 @@ import {
   ponto,
   RAIOS,
 } from '@/lib/astrology/roda-ocidental';
+import { acomodarNosSignos, esquerdaDaRoda } from '@/lib/astrology/roda-vedica';
 import type { MapaNatalJson } from '@/lib/astrology/serializacao';
 import type { MapaOcidentalDoTitular } from '@/lib/astrology/tropical-do-perfil';
 import type { LeituraDaLyra } from '@/lib/lyra/leitura-do-mapa';
@@ -91,129 +87,180 @@ const onde = (mapa: Mapa) =>
 
 /* ---------------------------------------------------------------- Védico */
 
-const SIGLA_DO_SIGNO = 'Ári Tou Gêm Cân Leã Vir Lib Esc Sag Cap Aqu Pei'.split(
-  ' '
-);
-/** Coluna e linha de cada signo na carta do sul, que tem os signos fixos. */
-const CELA_DO_SUL = [
-  [1, 0],
-  [2, 0],
-  [3, 0],
-  [3, 1],
-  [3, 2],
-  [3, 3],
-  [2, 3],
-  [1, 3],
-  [0, 3],
-  [0, 2],
-  [0, 1],
-  [0, 0],
-] as const;
+/** Símbolo tradicional de cada astro; o ascendente é o L de Lagna. */
+const SIMBOLO: Record<string, string> = {
+  lagna: 'L',
+  sol: '☉',
+  lua: '☽',
+  marte: '♂',
+  mercurio: '☿',
+  jupiter: '♃',
+  venus: '♀',
+  saturno: '♄',
+  rahu: '☊',
+  ketu: '☋',
+  urano: '♅',
+  netuno: '♆',
+  plutao: '♇',
+};
+/** Esferas escuras pedem símbolo claro. */
+const SIMBOLO_CLARO = new Set(['marte', 'saturno', 'rahu', 'netuno', 'plutao']);
+/** O ascendente usa o dourado da Lyra. */
+const DOURADO = { claro: '#fff8dc', medio: '#f0d98a', escuro: '#a87f2c' };
+/** Desenha o símbolo como texto, nunca como emoji colorido. */
+const COMO_TEXTO = '\uFE0E';
 
-function Siglas({
-  linhas,
-  x,
-  y,
+type Externos = PainelCelestial['externos'];
+
+export function MapaVedicoDaPessoa({
+  mapa,
+  externos,
 }: {
-  linhas: readonly string[];
-  x: number;
-  y: number;
+  mapa: Mapa;
+  externos: Externos;
 }) {
-  const altura = 21;
-  return linhas.map((linha, i) => (
-    <text
-      key={linha}
-      x={x}
-      y={y + (i - (linhas.length - 1) / 2) * altura}
-      fontSize="18"
-      className={linha.startsWith('Asc') ? styles.ascendente : styles.sigla}
-    >
-      {linha}
-    </text>
-  ));
-}
-
-export function MapaVedicoDaPessoa({ mapa }: { mapa: Mapa }) {
-  const porSigno = ocupantesPorSigno({
-    lagna: mapa.lagna
-      ? { ponto: 'lagna', indiceDoSigno: mapa.lagna.indiceDoSigno }
-      : null,
-    planetas: mapa.planetas.map((p) => ({
-      ponto: p.graha,
-      indiceDoSigno: p.indiceDoSigno,
-    })),
-  });
+  const id = React.useId().replace(/:/g, '');
   const lagna = mapa.lagna;
+  const esquerda = esquerdaDaRoda(lagna?.indiceDoSigno ?? 0);
+  const astros = acomodarNosSignos([
+    ...(lagna
+      ? [
+          {
+            id: 'lagna',
+            longitude: lagna.longitude,
+            grau: lagna.grau,
+            retrogrado: false,
+          },
+        ]
+      : []),
+    ...mapa.planetas.map((p) => ({
+      id: p.graha as string,
+      longitude: p.longitude,
+      grau: p.grau,
+      // Rahu e Ketu quase sempre recuam: marcar não acrescenta nada.
+      retrogrado: p.retrogrado && p.graha !== 'rahu' && p.graha !== 'ketu',
+    })),
+    ...externos.map((p) => ({
+      id: p.planeta as string,
+      longitude: p.longitude,
+      grau: p.grau,
+      retrogrado: p.retrogrado,
+    })),
+  ]);
   return (
     <Figura
-      rotulo={`Seu mapa védico: ${lagna ? `ascendente em ${lagna.signo}, ` : ''}${onde(mapa)}`}
+      rotulo={`Seu mapa védico: ${lagna ? `ascendente em ${lagna.signo} ${lagna.grau}, ` : ''}${mapa.planetas
+        .map((p) => `${nomeCurto(p.nome)} em ${p.signo} ${p.grau}`)
+        .join(
+          ', '
+        )}, ${externos.map((p) => `${p.nome} em ${p.signo}`).join(', ')}`}
       legenda={
         <>
           {lagna
-            ? `Ascendente em ${lagna.signo} e Lua em ${mapa.lua.signo}. `
+            ? `Ascendente (L) em ${lagna.signo}, no alto, e Lua em ${mapa.lua.signo}. `
             : null}
-          {avisoDaHora(mapa)}
+          O número é o grau no signo. Rahu ☊{COMO_TEXTO} e Ketu ☋{COMO_TEXTO}{' '}
+          pelo nodo verdadeiro. {avisoDaHora(mapa)}
         </>
       }
     >
       <svg
-        viewBox="-3 -3 406 406"
+        viewBox={CAIXA}
         aria-hidden="true"
         focusable="false"
-        className={styles.carta}
+        className={styles.rodaVedica}
       >
-        <rect width="400" height="400" className={styles.papel} />
-        {lagna
-          ? CASAS_DO_NORTE.map(({ casa, pontos, centro, numero, linhas }) => {
-              const signo = signoDaCasa(casa, lagna.indiceDoSigno);
-              return (
-                <g key={casa}>
-                  <polygon
-                    points={pontos}
-                    className={styles.casa}
-                    data-primeira={casa === 1}
-                  />
-                  <text
-                    x={numero[0]}
-                    y={numero[1]}
-                    fontSize="14"
-                    className={styles.numero}
-                  >
-                    {signo + 1}
-                  </text>
-                  <Siglas
-                    linhas={linhasDaCasa(porSigno.get(signo) ?? [], linhas)}
-                    x={centro[0]}
-                    y={centro[1]}
-                  />
-                </g>
-              );
-            })
-          : CELA_DO_SUL.map(([coluna, linha], signo) => (
-              <g key={signo}>
-                <rect
-                  x={coluna * 100}
-                  y={linha * 100}
-                  width="100"
-                  height="100"
-                  className={styles.casa}
-                />
-                <text
-                  x={coluna * 100 + 24}
-                  y={linha * 100 + 16}
-                  fontSize="14"
-                  className={styles.numero}
-                >
-                  {SIGLA_DO_SIGNO[signo]}
-                </text>
-                <Siglas
-                  linhas={linhasDaCasa(porSigno.get(signo) ?? [], 3)}
-                  x={coluna * 100 + 50}
-                  y={linha * 100 + 60}
-                />
-              </g>
-            ))}
+        <defs>
+          {astros.map(({ id: astro }) => {
+            const cor = PALETAS[astro] ?? DOURADO;
+            return (
+              <radialGradient
+                key={astro}
+                id={`${id}-${astro}`}
+                cx="36%"
+                cy="32%"
+                r="78%"
+              >
+                <stop offset="0%" stopColor={cor.claro} />
+                <stop offset="55%" stopColor={cor.medio} />
+                <stop offset="100%" stopColor={cor.escuro} />
+              </radialGradient>
+            );
+          })}
+        </defs>
+        <FundoDoCeu />
+        <AnelDosSignos
+          ascendente={esquerda}
+          destacados={lagna ? [lagna.signo] : []}
+        />
+        {lagna ? (
+          <path
+            d={fatia(lagna.indiceDoSigno * 30, 30, RAIOS.zodiaco, 60, esquerda)}
+            className={styles.signoDoLagna}
+          />
+        ) : null}
+        {SIGNOS.map((signo, i) => {
+          const a = ponto(i * 30, RAIOS.zodiaco, esquerda);
+          const b = ponto(i * 30, 60, esquerda);
+          return (
+            <line
+              key={signo}
+              x1={a.x.toFixed(2)}
+              y1={a.y.toFixed(2)}
+              x2={b.x.toFixed(2)}
+              y2={b.y.toFixed(2)}
+              className={styles.divisa}
+            />
+          );
+        })}
+        <circle cx={CENTRO} cy={CENTRO} r="60" className={styles.miolo} />
+        {astros.map((astro) => {
+          const exato = ponto(astro.longitude, RAIOS.zodiaco, esquerda);
+          const esfera = ponto(astro.posicaoNoDesenho, 322, esquerda);
+          const grau = ponto(
+            astro.posicaoNoDesenho,
+            astro.baixo ? 206 : 256,
+            esquerda
+          );
+          return (
+            <g key={astro.id}>
+              <circle
+                cx={exato.x.toFixed(1)}
+                cy={exato.y.toFixed(1)}
+                r="6"
+                className={styles.marca}
+              />
+              <circle
+                cx={esfera.x.toFixed(1)}
+                cy={esfera.y.toFixed(1)}
+                r="28"
+                fill={`url(#${id}-${astro.id})`}
+                className={styles.esfera}
+              />
+              <text
+                x={esfera.x.toFixed(1)}
+                y={esfera.y.toFixed(1)}
+                fontSize="37"
+                className={styles.simboloDoAstro}
+                data-claro={SIMBOLO_CLARO.has(astro.id)}
+              >
+                {SIMBOLO[astro.id]}
+                {COMO_TEXTO}
+              </text>
+              <text
+                x={grau.x.toFixed(1)}
+                y={grau.y.toFixed(1)}
+                fontSize="42"
+                className={styles.grau}
+              >
+                {Number.parseInt(astro.grau, 10)}
+                {astro.retrogrado ? '℞' : ''}
+              </text>
+            </g>
+          );
+        })}
       </svg>
+      <Signos ascendente={esquerda} />
     </Figura>
   );
 }

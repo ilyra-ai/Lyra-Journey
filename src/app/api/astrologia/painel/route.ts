@@ -29,6 +29,7 @@ export async function GET() {
         fuso: painel.fuso,
         faltando: painel.faltando,
         mapa: painel.mapa,
+        externos: painel.externos,
         leitura: painel.leitura,
         dias: painel.dias,
         pesosDosVinculos,

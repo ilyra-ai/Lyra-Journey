@@ -4,6 +4,7 @@ import { diaParaJson, mapaParaJson } from './serializacao';
 import { dataLocal, localParaUtc } from './tempo';
 import { lerMapaComoLyra } from '@/lib/lyra/leitura-do-mapa';
 import { LocalSemNascerDoSolError } from './panchang';
+import { planetasExternos } from './painel-vedico';
 import { mapaNatalNaData, type MapaNatal } from './mapa-natal';
 
 /** Composição de apresentação: reutiliza integralmente os motores existentes. */
@@ -51,6 +52,8 @@ export function montarPainelCelestial(
     fuso: local?.fuso ?? null,
     faltando: perfil.faltando,
     mapa: mapa ? mapaParaJson(mapa) : null,
+    /** Urano, Netuno e Plutão, para a roda védica (tarefa 307). */
+    externos: mapa ? planetasExternos(mapa) : [],
     leitura: mapa ? lerMapaComoLyra(mapa) : null,
     /** Hoje e os próximos seis dias. */
     dias: calculados.slice(passados),

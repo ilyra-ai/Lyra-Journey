@@ -17,7 +17,8 @@ interface Paleta {
   escuro: string;
 }
 
-const PALETAS: Record<string, Paleta> = {
+/** Cores tradicionais de cada astro, também usadas na roda védica. */
+export const PALETAS: Record<string, Paleta> = {
   sol: { claro: '#fff4c2', medio: '#f5b82e', escuro: '#c2620c' },
   lua: { claro: '#ffffff', medio: '#dfe3ea', escuro: '#9aa3b2' },
   marte: { claro: '#ffb199', medio: '#d9472b', escuro: '#7c1d12' },

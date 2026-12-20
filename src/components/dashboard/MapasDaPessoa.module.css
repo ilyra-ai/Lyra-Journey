@@ -34,30 +34,39 @@
   text-align: center;
 }
 
-.carta text {
+/* Roda védica (tarefa 307). */
+.rodaVedica text {
   text-anchor: middle;
   dominant-baseline: central;
 }
-.papel {
-  fill: hsl(var(--background));
-  stroke: hsl(var(--primary) / 0.6);
+.signoDoLagna {
+  fill: hsl(var(--primary) / 0.14);
+}
+.divisa {
+  stroke: hsl(var(--primary) / 0.4);
   stroke-width: 2;
 }
-.casa {
-  fill: transparent;
-  stroke: hsl(var(--primary) / 0.45);
-  stroke-width: 1.4;
-  stroke-linejoin: round;
+.miolo {
+  fill: hsl(var(--primary) / 0.1);
+  stroke: hsl(var(--primary) / 0.5);
+  stroke-width: 2;
 }
-.casa[data-primeira='true'] {
-  fill: hsl(var(--primary) / 0.12);
-}
-.sigla {
-  fill: hsl(var(--foreground));
-  font-weight: 600;
-}
-.ascendente {
+.marca {
   fill: hsl(var(--primary));
+}
+.esfera {
+  stroke: hsl(var(--primary));
+  stroke-width: 2.5;
+}
+.simboloDoAstro {
+  fill: #1c160c;
+  font-weight: 700;
+}
+.simboloDoAstro[data-claro='true'] {
+  fill: #ffffff;
+}
+.grau {
+  fill: hsl(var(--foreground));
   font-weight: 700;
 }
 .numero {
