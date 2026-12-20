@@ -44,7 +44,7 @@ import { arteDoSigno } from './signos';
  * Os quatro mapas da pessoa, em tamanho de cartão (tarefa 306). Tudo é
  * desenhado com as posições que o motor calculou; o que depende de um dado
  * que falta aparece escrito na legenda, nunca inventado. Para explorar tocando
- * em cada parte existe o mapa completo, em "Explorar meu mapa".
+ * em cada parte existe o mapa completo, em "Saber mais".
  */
 
 type Mapa = MapaNatalJson;

@@ -216,9 +216,8 @@
   border-left: 1px solid hsl(var(--primary) / 0.75);
   padding-left: 20px;
   min-height: 0;
-  /* O cartão fica baixo: a leitura longa rola por dentro e aparece inteira em
-     "Explorar meu mapa" (tarefa 303). */
-  max-height: 250px;
+  /* O resumo é curto (tarefa 252) e cabe inteiro; a rolagem só entra quando a
+     pessoa aumenta a letra do navegador. */
   overflow-y: auto;
 }
 .summary p {

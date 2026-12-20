@@ -16,7 +16,7 @@ O cálculo usa o zodíaco tropical, longitudes geocêntricas na eclíptica verda
 
 ## Roda interativa (tarefa 242)
 
-`components/dashboard/MapaOcidental.tsx` abre em "Explorar meu mapa" e no menu Mapas → Ocidental. É um desenho próprio em SVG, sem biblioteca nova: anel dos signos com as ilustrações do app e cores por elemento, planetas ilustrados, casas e ligações. `lib/astrology/roda-ocidental.ts` só converte as longitudes do motor em pontos do desenho; planetas muito próximos usam uma segunda faixa e se afastam o mínimo, sem sair da própria casa (salvo quando ela não comporta todos), e o grau exato continua marcado no anel.
+`components/dashboard/MapaOcidental.tsx` abre em "Saber mais" e no menu Mapas → Ocidental. É um desenho próprio em SVG, sem biblioteca nova: anel dos signos com as ilustrações do app e cores por elemento, planetas ilustrados, casas e ligações. `lib/astrology/roda-ocidental.ts` só converte as longitudes do motor em pontos do desenho; planetas muito próximos usam uma segunda faixa e se afastam o mínimo, sem sair da própria casa (salvo quando ela não comporta todos), e o grau exato continua marcado no anel.
 
 - **Interação:** planetas, signos e casas são botões sobre o desenho. Toque, Tab e setas escolhem; o cartão ao lado explica em linguagem simples, e as listas abaixo repetem planetas, casas e ligações em alvos de 44 px. A fatia inteira de cada casa responde ao toque, e a explicação é escrita para quem nunca leu um mapa (`CASA_EM_PALAVRAS_SIMPLES`, tarefa 305).
 - **Retrógrados:** `retrogrado` em cada planeta, pela direção do movimento nas 24 horas em volta do nascimento.

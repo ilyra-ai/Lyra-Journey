@@ -50,7 +50,7 @@ import {
   lerAbaDoMapa,
   parentescoPedido,
 } from './navegacao-do-painel';
-import { paragrafosDoMapa, paragrafosDoOcidental } from './leitura-do-cartao';
+import { resumoDoMapa, resumoDoOcidental } from './leitura-do-cartao';
 import { arteDoSigno } from './signos';
 import { arteDoTema } from './temas-do-dia';
 import styles from './CelestialDashboard.module.css';
@@ -505,27 +505,25 @@ export function CelestialDashboard() {
                       className={styles.summary}
                     >
                       <p className={styles.readingLabel}>
-                        {item.nome} · sua leitura
+                        {item.nome} · em resumo
                       </p>
                       {data.leitura ? (
-                        paragrafosDoMapa(data.leitura, item.id).map(
-                          (paragrafo) => <p key={paragrafo}>{paragrafo}</p>
-                        )
+                        resumoDoMapa(data.leitura, item.id).map((paragrafo) => (
+                          <p key={paragrafo}>{paragrafo}</p>
+                        ))
                       ) : (
                         <p>Complete seu perfil para calcular esta leitura.</p>
                       )}
                     </TabsContent>
                   ))}
                   <TabsContent value="ocidental" className={styles.summary}>
-                    <p className={styles.readingLabel}>
-                      Ocidental · zodíaco tropical
-                    </p>
+                    <p className={styles.readingLabel}>Ocidental · em resumo</p>
                     {ocidental.loading ? (
                       <p role="status">Calculando sua leitura ocidental…</p>
                     ) : ocidental.error instanceof Error ? (
                       <p role="alert">{ocidental.error.message}</p>
                     ) : ocidental.data?.leitura ? (
-                      paragrafosDoOcidental(ocidental.data.leitura).map(
+                      resumoDoOcidental(ocidental.data.leitura).map(
                         (paragrafo) => <p key={paragrafo}>{paragrafo}</p>
                       )
                     ) : (
@@ -540,7 +538,8 @@ export function CelestialDashboard() {
                         setModal(tipo === 'ocidental' ? 'ocidental' : 'mapa')
                       }
                     >
-                      <Orbit aria-hidden="true" /> Explorar meu mapa{' '}
+                      <Orbit aria-hidden="true" /> Saber mais
+                      <span className="sr-only"> sobre este mapa</span>
                       <ChevronRight aria-hidden="true" />
                     </button>
                   ) : tipo === 'ocidental' && ocidental.error ? (

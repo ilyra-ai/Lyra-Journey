@@ -88,6 +88,8 @@ Cada comparação fica em `almas_gemeas_do_titular` (migration 096), cifrada com
 - **Quântico:** astros do nascimento em volta e três respostas do momento (energia, pressão e tempo). O número do centro é o **teto** do Score de Ação, o de uma ação totalmente alinhada (`tetoDoMomento`, em `lib/lyra/score-de-acao.ts`). As respostas ficam só na tela: não são gravadas nem enviadas. Desenho Humano e Arkático aparecem como não calculados.
 - **Ocidental:** a roda tropical em miniatura; só com a data, o signo do Sol.
 
+Ao lado do desenho fica um resumo de duas ou três frases, as primeiras da própria leitura (`leitura-do-cartao.ts`, tarefa 252). "Saber mais" abre o mapa completo da aba, o mesmo destino do menu Mapas.
+
 A legenda diz quando a hora é estimada ou falta. Sem data de nascimento, continua a ilustração com o convite para completar o perfil. O formato do Samādhi mudou o painel guardado para a versão 5, que refaz as leituras antigas sozinha.
 
 ## Lua da semana e Linha temporal (tarefas 260 e 304)

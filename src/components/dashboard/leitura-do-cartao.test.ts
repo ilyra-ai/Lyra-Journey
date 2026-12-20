@@ -3,17 +3,17 @@ import { describe, expect, it } from 'vitest';
 import type { LeituraDaLyra } from '@/lib/lyra/leitura-do-mapa';
 import type { LeituraTropical } from '@/lib/lyra/leitura-tropical';
 
-import { paragrafosDoMapa, paragrafosDoOcidental } from './leitura-do-cartao';
+import { resumoDoMapa, resumoDoOcidental } from './leitura-do-cartao';
 
 const leitura = {
   avisoDaHora: null,
   tipos: [],
   vedico: {
-    lagna: 'Ascendente em Leão.',
-    lua: 'Lua em Touro.',
+    lagna: 'Ascendente em Leão. O regente está na casa 4.',
+    lua: 'Lua em Touro. Rohini tem como símbolo a carroça.',
     sol: 'Sol em Gêmeos.',
     planetas: [],
-    dasha: 'Período de Vênus.',
+    dasha: 'Período de Vênus. Dentro dele, o subperíodo do Sol.',
     dosha: { predominante: 'vata', texto: 'Vata predomina.' },
   },
   samadhi: {
@@ -30,55 +30,51 @@ const leitura = {
   vinculos: null,
 } as unknown as LeituraDaLyra;
 
-describe('textos do cartão dos mapas (tarefa 240)', () => {
-  it('o védico mostra período, Lua, Sol, ascendente e dosha', () => {
-    expect(paragrafosDoMapa(leitura, 'vedico')).toEqual([
+describe('resumo do cartão dos mapas (tarefa 252)', () => {
+  it('o védico fica em três frases: período, Lua e ascendente', () => {
+    expect(resumoDoMapa(leitura, 'vedico')).toEqual([
       'Período de Vênus.',
       'Lua em Touro.',
-      'Sol em Gêmeos.',
       'Ascendente em Leão.',
-      'Vata predomina.',
     ]);
   });
 
-  it('sem período, começa pela Lua e não repete o texto', () => {
+  it('sem período, começa pela Lua', () => {
     const semDasha = {
       ...leitura,
       vedico: { ...leitura.vedico, dasha: null },
     } as LeituraDaLyra;
-    const paragrafos = paragrafosDoMapa(semDasha, 'vedico');
-    expect(paragrafos[0]).toBe('Lua em Touro.');
-    expect(paragrafos.filter((p) => p === 'Lua em Touro.')).toHaveLength(1);
-  });
-
-  it('o Samādhi traz a síntese e os três planos; o Quântico, só a leitura', () => {
-    expect(paragrafosDoMapa(leitura, 'samadhi')).toEqual([
-      'Síntese.',
-      'Plano terrestre.',
-      'Plano sutil.',
-      'Plano celestial.',
+    expect(resumoDoMapa(semDasha, 'vedico')).toEqual([
+      'Lua em Touro.',
+      'Ascendente em Leão.',
     ]);
-    expect(paragrafosDoMapa(leitura, 'quantum')).toEqual(['Score de Ação.']);
   });
 
-  it('o ocidental traz resumo, ascendente e até três planetas além do Sol', () => {
+  it('o Samādhi traz só a síntese; o Quântico, só a leitura', () => {
+    expect(resumoDoMapa(leitura, 'samadhi')).toEqual(['Síntese.']);
+    expect(resumoDoMapa(leitura, 'quantum')).toEqual(['Score de Ação.']);
+  });
+
+  it('o ocidental traz Sol, ascendente e Lua, sem os outros planetas', () => {
     const tropical = {
-      resumo: 'Resumo.',
-      ascendente: null,
-      planetas: ['sol', 'lua', 'mercurio', 'venus', 'marte'].map((planeta) => ({
+      resumo: 'Sol em Leão. Na casa 2, valores.',
+      ascendente: 'Ascendente em Câncer.',
+      planetas: ['sol', 'lua', 'mercurio'].map((planeta) => ({
         planeta,
         nome: planeta,
         casa: null,
-        texto: planeta,
+        texto: `${planeta} em Touro. Na casa 4, raízes.`,
       })),
       aspectos: [],
       limites: [],
     } as unknown as LeituraTropical;
-    expect(paragrafosDoOcidental(tropical)).toEqual([
-      'Resumo.',
-      'lua',
-      'mercurio',
-      'venus',
+    expect(resumoDoOcidental(tropical)).toEqual([
+      'Sol em Leão.',
+      'Ascendente em Câncer.',
+      'lua em Touro.',
     ]);
+    expect(
+      resumoDoOcidental({ ...tropical, ascendente: null, planetas: [] })
+    ).toEqual(['Sol em Leão.']);
   });
 });

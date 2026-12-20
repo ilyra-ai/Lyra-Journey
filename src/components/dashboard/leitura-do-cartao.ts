@@ -2,53 +2,40 @@ import type { LeituraDaLyra } from '@/lib/lyra/leitura-do-mapa';
 import type { LeituraTropical } from '@/lib/lyra/leitura-tropical';
 
 /**
- * Parágrafos do cartão "Meus mapas" (tarefa 240): antes só uma frase de
- * cada mapa, cortada em 5 linhas; agora a leitura de cada perspectiva com
- * os trechos já calculados pelo motor, na ordem em que fazem sentido. O
- * cartão rola por dentro e "Explorar meu mapa" continua abrindo o mapa
- * completo. Nada aqui é inventado: só textos da leitura.
+ * Resumo do cartão "Meus mapas" (tarefa 252): duas ou três frases de cada
+ * mapa, ao lado do desenho. São as primeiras frases da própria leitura do
+ * motor, sem texto novo; a leitura inteira fica em "Saber mais".
  */
 export type TipoDoCartao = 'vedico' | 'samadhi' | 'quantum';
 
-const semVazios = (itens: ReadonlyArray<string | null | undefined>) =>
-  itens
-    .map((item) => item?.trim())
-    .filter((item): item is string => Boolean(item))
-    // O mesmo texto pode vir em dois campos (ex.: período e Lua sem hora).
-    .filter((item, indice, todos) => todos.indexOf(item) === indice);
+/** Até o primeiro ponto seguido de espaço: "12.5" e "§3.4" não cortam. */
+const primeiraFrase = (texto: string) => texto.trim().split(/(?<=[.!?])\s+/)[0];
 
-export function paragrafosDoMapa(
+const frases = (textos: ReadonlyArray<string | null | undefined>) => [
+  ...new Set(
+    textos
+      .filter((texto): texto is string => Boolean(texto?.trim()))
+      .map(primeiraFrase)
+  ),
+];
+
+export function resumoDoMapa(
   leitura: LeituraDaLyra,
   tipo: TipoDoCartao
 ): string[] {
   if (tipo === 'vedico') {
-    return semVazios([
-      leitura.vedico.dasha ?? leitura.vedico.lua,
-      leitura.vedico.lua,
-      leitura.vedico.sol,
-      leitura.vedico.lagna,
-      leitura.vedico.dosha.texto,
-    ]);
+    const { dasha, lua, lagna } = leitura.vedico;
+    return frases([dasha, lua, lagna]);
   }
-  if (tipo === 'samadhi') {
-    return semVazios([
-      leitura.samadhi.sintese,
-      leitura.samadhi.terrestre,
-      leitura.samadhi.sutil,
-      leitura.samadhi.celestial,
-    ]);
-  }
-  return semVazios([leitura.quantum.texto]);
+  // A síntese do Samādhi e o texto do Quântico já são curtos.
+  return [tipo === 'samadhi' ? leitura.samadhi.sintese : leitura.quantum.texto];
 }
 
-/** Leitura ocidental: resumo, ascendente e os três primeiros planetas. */
-export function paragrafosDoOcidental(leitura: LeituraTropical): string[] {
-  return semVazios([
+/** Ocidental: Sol, ascendente e Lua. */
+export function resumoDoOcidental(leitura: LeituraTropical): string[] {
+  return frases([
     leitura.resumo,
     leitura.ascendente,
-    ...leitura.planetas
-      .filter(({ planeta }) => planeta !== 'sol')
-      .slice(0, 3)
-      .map(({ texto }) => texto),
+    leitura.planetas.find(({ planeta }) => planeta === 'lua')?.texto,
   ]);
 }
