@@ -456,8 +456,9 @@
 }
 .bottomGrid {
   display: grid;
-  /* Seu signo à esquerda, Lua da semana à direita (tarefas 240 e 260). */
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  /* Lua da semana sozinha: Seu signo subiu para o lado da Carta do dia
+     (tarefa 323). */
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   margin-top: 16px;
 }
@@ -783,9 +784,10 @@
     flex: 1;
     min-height: 0;
     display: grid;
-    /* Título, destaques, leitura de hoje (tarefa 258), mapa e linha do
-       tempo: a leitura empurra os cartões, que mantêm a própria altura. */
-    grid-template-rows: auto auto auto 440px 240px max-content auto;
+    /* Título, destaques, Seu signo com a Carta do dia (tarefa 323),
+       leitura de hoje (tarefa 258), mapa e linha do tempo: a leitura
+       empurra os cartões, que mantêm a própria altura. */
+    grid-template-rows: auto auto auto auto 440px 240px max-content auto;
     /* O botão flutuante da Lyra fica sobre a linha do rodapé "iLyra";
        esta folga só garante que ele não encoste nos cartões. */
     padding-bottom: 14px;
@@ -946,7 +948,7 @@
     font-size: var(--texto-apoio);
   }
   .bottomGrid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    grid-template-columns: minmax(0, 1fr);
     min-height: 0;
     gap: 14px;
   }
@@ -1238,5 +1240,33 @@
 @media (min-width: 1024px) and (min-height: 820px) {
   .signCard {
     padding: 30px 36px 24px;
+  }
+}
+
+/* Seu signo e Carta do dia lado a lado, cada um no seu cartão, acima de
+   "Hoje é dia de…" (tarefa 323). */
+.signoECarta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.signoSozinho {
+  grid-template-columns: minmax(0, 1fr);
+}
+.signoECarta > .cartaAoLado {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+@media (max-width: 1023px) {
+  .signoECarta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 1024px) and (min-height: 820px) {
+  .signoECarta {
+    margin-bottom: 0;
   }
 }

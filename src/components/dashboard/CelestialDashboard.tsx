@@ -18,7 +18,6 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { PlanUpgradeNotice } from '@/components/subscription/PlanUpgradeNotice';
-import { useTelaMenor } from '@/hooks/use-recursos-do-navegador';
 import { useAuth } from '@/context/AuthContext';
 import { useProfile } from '@/hooks/use-profile';
 import { useKeyedResource } from '@/hooks/use-keyed-resource';
@@ -43,6 +42,7 @@ import type {
   LuaDaSemana as SemanaDaLua,
 } from '@/lib/painel/lua-da-semana';
 import { BotaoDaLyra } from './BotaoDaLyra';
+import { CartaDoDia } from './CartaDoDia';
 import { AvisoDeAmanha, LeituraDeHoje } from './LeituraDeHoje';
 import { LinhaTemporal } from './LinhaTemporal';
 import { LuaDaSemana } from './LuaDaSemana';
@@ -174,7 +174,6 @@ const lerPontoDoLink = () => {
 };
 
 export function CelestialDashboard() {
-  const telaMenor = useTelaMenor();
   const { session } = useAuth();
   const { profile } = useProfile();
   const acesso = usePlanFeatureAccess('vedic_insights');
@@ -296,7 +295,7 @@ export function CelestialDashboard() {
   // no documento, e não só no CSS, para a leitura em voz alta seguir a tela.
   const cartaoDoSigno = (
     <section
-      className={cn(styles.card, styles.signCard, telaMenor && 'mb-4')}
+      className={cn(styles.card, styles.signCard)}
       aria-labelledby="titulo-signo"
     >
       {/* Desenho do anexo da tarefa 318: moldura dourada, título com estrela,
@@ -453,10 +452,26 @@ export function CelestialDashboard() {
               </button>
             </div>
           ) : null}
+          {/* Seu signo e Carta do dia lado a lado, cada um no seu cartão,
+              acima de "Hoje é dia de…" (tarefa 323). No celular e no
+              tablet um fica embaixo do outro. */}
+          <div
+            className={cn(
+              styles.signoECarta,
+              !data.leituraDeHoje && styles.signoSozinho
+            )}
+          >
+            {cartaoDoSigno}
+            {data.leituraDeHoje ? (
+              <CartaDoDia
+                data={data.leituraDeHoje.data}
+                className={styles.cartaAoLado}
+              />
+            ) : null}
+          </div>
           {data.leituraDeHoje ? (
             <LeituraDeHoje leitura={data.leituraDeHoje} />
           ) : null}
-          {telaMenor ? cartaoDoSigno : null}
           <div className={styles.mainGrid}>
             <section
               className={cn(styles.card, styles.mapCard)}
@@ -597,7 +612,6 @@ export function CelestialDashboard() {
             </div>
           </div>
           <div className={styles.bottomGrid}>
-            {telaMenor ? null : cartaoDoSigno}
             <section
               className={cn(styles.card, styles.timelineCard)}
               aria-labelledby="titulo-lua-da-semana"

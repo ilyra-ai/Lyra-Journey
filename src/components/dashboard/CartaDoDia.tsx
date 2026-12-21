@@ -54,7 +54,13 @@ function Conteudo({ carta }: { carta: CartaGuardada }) {
 }
 
 /** Carta do dia e coleção das cartas guardadas (tarefa 261). */
-export function CartaDoDia({ data }: { data: string }) {
+export function CartaDoDia({
+  data,
+  className,
+}: {
+  data: string;
+  className?: string;
+}) {
   const [aberta, setAberta] = useState<string | null>(null);
   const [colecaoAberta, setColecaoAberta] = useState(false);
   const [ocupada, setOcupada] = useState(false);
@@ -96,7 +102,10 @@ export function CartaDoDia({ data }: { data: string }) {
   const retirar = ({ id }: CartaGuardada) => mudar(`${ROTA}/${id}`, 'DELETE');
 
   return (
-    <section className={styles.faixa} aria-labelledby="titulo-carta-do-dia">
+    <section
+      className={cn(styles.faixa, className)}
+      aria-labelledby="titulo-carta-do-dia"
+    >
       <div
         className={cn(styles.carta, revelada && styles.revelada)}
         aria-hidden="true"
