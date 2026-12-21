@@ -103,6 +103,55 @@ function SeloDoTom({ tom }: { tom: LeituraDoVinculo['tom'] }) {
   );
 }
 
+/** Órbitas tracejadas (a dos parentes é a de 175 x 86). */
+const ORBITAS = [
+  { rx: 175, ry: 86 },
+  { rx: 112, ry: 56 },
+  { rx: 64, ry: 46 },
+] as const;
+
+/** Estrelinhas e grãos de poeira nas órbitas, em % da área do desenho. */
+const ENFEITES = [
+  { esquerda: 31, topo: 10, estrela: true },
+  { esquerda: 77, topo: 13, estrela: true },
+  { esquerda: 7.5, topo: 47, estrela: true },
+  { esquerda: 92.5, topo: 47, estrela: true },
+  { esquerda: 22, topo: 86, estrela: true },
+  { esquerda: 59, topo: 25, estrela: true },
+  { esquerda: 38, topo: 14, estrela: false },
+  { esquerda: 82, topo: 27, estrela: false },
+  { esquerda: 27, topo: 69, estrela: false },
+  { esquerda: 65, topo: 72, estrela: false },
+  { esquerda: 28, topo: 47, estrela: false },
+  { esquerda: 72, topo: 47, estrela: false },
+] as const;
+
+/** "Você" dentro de uma bússola dourada, como no anexo da tarefa 321. */
+function Bussola() {
+  return (
+    <svg viewBox="0 0 100 100" className={estilo.bussola}>
+      <path
+        d="M50 2L55 45L98 50L55 55L50 98L45 55L2 50L45 45Z"
+        className={estilo.rosa}
+      />
+      <circle cx="50" cy="50" r="40" className={estilo.anel} />
+      <circle cx="50" cy="50" r="35" className={estilo.anelFino} />
+      {Array.from({ length: 24 }, (_, indice) => (
+        <line
+          key={indice}
+          x1="50"
+          y1="16"
+          x2="50"
+          y2={indice % 6 === 0 ? 22 : 19}
+          transform={`rotate(${indice * 15} 50 50)`}
+          className={estilo.tique}
+        />
+      ))}
+      <circle cx="50" cy="50" r="26" className={estilo.miolo} />
+    </svg>
+  );
+}
+
 const ROTULO_DO_FILTRO = {
   apoio: () => 'com mais apoio',
   equilibrio: () => 'em equilíbrio',
@@ -543,6 +592,9 @@ export function VinculosFamiliares({
       <div className={estilo.topo}>
         <div className="min-w-0">
           <h2 id="titulo-vinculos" className={estilo.titulo}>
+            <span className={estilo.brilho} aria-hidden="true">
+              ✦
+            </span>
             Seus vínculos
           </h2>
           <p className={cn(estilo.dica, estilo.dicaTopo)}>
@@ -581,12 +633,39 @@ export function VinculosFamiliares({
           preserveAspectRatio="none"
           className={estilo.desenho}
         >
+          {/* Órbitas do anexo da tarefa 321: a de fora contínua, as de
+              dentro tracejadas; os parentes ficam na do meio. */}
           <ellipse
             cx={CENTRO.x}
             cy={CENTRO.y}
-            rx={175}
-            ry={86}
-            className={estilo.orbita}
+            rx={214}
+            ry={110}
+            className={estilo.orbitaExterna}
+          />
+          {ORBITAS.map((orbita) => (
+            <ellipse
+              key={orbita.rx}
+              cx={CENTRO.x}
+              cy={CENTRO.y}
+              rx={orbita.rx}
+              ry={orbita.ry}
+              className={estilo.orbita}
+            />
+          ))}
+          {/* Raios da bússola, fracos, saindo de "Você". */}
+          <line
+            x1={CENTRO.x - 120}
+            y1={CENTRO.y}
+            x2={CENTRO.x + 120}
+            y2={CENTRO.y}
+            className={estilo.raio}
+          />
+          <line
+            x1={CENTRO.x}
+            y1={CENTRO.y - 70}
+            x2={CENTRO.x}
+            y2={CENTRO.y + 92}
+            className={estilo.raio}
           />
           {daFamilia.map((vinculo, indice) => (
             <line
@@ -603,8 +682,19 @@ export function VinculosFamiliares({
             />
           ))}
         </svg>
+        {ENFEITES.map((enfeite) => (
+          <span
+            key={`${enfeite.esquerda}-${enfeite.topo}`}
+            className={enfeite.estrela ? estilo.estrela : estilo.poeira}
+            style={{ left: `${enfeite.esquerda}%`, top: `${enfeite.topo}%` }}
+            aria-hidden="true"
+          >
+            {enfeite.estrela ? '✦' : null}
+          </span>
+        ))}
         <span className={estilo.voce} aria-hidden="true">
-          Você
+          <Bussola />
+          <span>Você</span>
         </span>
         {daFamilia.map((vinculo, indice) => (
           <button
@@ -651,8 +741,8 @@ export function VinculosFamiliares({
           className={estilo.verTodos}
           onClick={() => setTodosAbertos(true)}
         >
-          <Users aria-hidden="true" />
           Ver todos
+          <ChevronRight aria-hidden="true" />
         </button>
       </div>
 

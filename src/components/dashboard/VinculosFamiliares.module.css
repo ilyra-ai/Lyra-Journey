@@ -5,6 +5,13 @@
   --equilibrio: #f1df94;
   --atrito: #f0a08c;
   --fundo-no: #14120e;
+  /* Esferas da constelação (tarefa 321): cores cheias nos dois temas. */
+  --esfera-apoio: #23a27a;
+  --esfera-equilibrio: #b8892c;
+  --esfera-atrito: #de4a36;
+  --ouro-do-cartao: #d9b45a;
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -16,6 +23,26 @@
   --equilibrio: #8a6a1c;
   --atrito: #b5452a;
   --fundo-no: #f7f1e3;
+  --esfera-apoio: #1f8f69;
+  --esfera-equilibrio: #9c7420;
+  --esfera-atrito: #cf3f2c;
+  --ouro-do-cartao: #c49a2c;
+}
+/* Segundo filete dourado por dentro da borda, como no anexo. */
+.cartao::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 6px;
+  border: 1px solid color-mix(in srgb, var(--ouro-do-cartao) 55%, transparent);
+  border-radius: calc(var(--radius, 20px) - 4px);
+  pointer-events: none;
+}
+.brilho {
+  margin-right: 10px;
+  color: var(--ouro-do-cartao);
+  text-shadow: 0 0 12px
+    color-mix(in srgb, var(--ouro-do-cartao) 70%, transparent);
 }
 
 .topo {
@@ -24,8 +51,11 @@
   justify-content: space-between;
   gap: 12px;
 }
-.titulo {
+.cartao .titulo {
+  white-space: nowrap;
+  font-family: var(--font-imprima), sans-serif;
   font-size: var(--texto-secao);
+  font-weight: 600;
   line-height: 1.05;
 }
 .dica {
@@ -52,8 +82,9 @@
   cursor: pointer;
 }
 .familias button[aria-pressed='true'] {
-  background: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
+  background: linear-gradient(180deg, #c18f3a, #8a5f1c);
+  color: #fff8ea;
+  box-shadow: 0 4px 12px -6px rgb(138 95 28 / 0.8);
 }
 .familias button:focus-visible,
 .no:focus-visible,
@@ -83,15 +114,54 @@
 .orbita {
   vector-effect: non-scaling-stroke;
   fill: none;
-  stroke: hsl(var(--primary) / 0.28);
+  stroke: color-mix(in srgb, var(--ouro-do-cartao) 45%, transparent);
   stroke-width: 1;
-  stroke-dasharray: 3 6;
+  stroke-dasharray: 4 6;
+}
+.orbitaExterna {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+  stroke: color-mix(in srgb, var(--ouro-do-cartao) 35%, transparent);
+  stroke-width: 1;
+}
+.raio {
+  vector-effect: non-scaling-stroke;
+  stroke: color-mix(in srgb, var(--ouro-do-cartao) 30%, transparent);
+  stroke-width: 1;
 }
 .linha {
   vector-effect: non-scaling-stroke;
   stroke: currentColor;
-  stroke-width: 1.2;
-  opacity: 0.5;
+  stroke-width: 1.6;
+  opacity: 0.8;
+}
+.linha.apoio {
+  color: var(--esfera-apoio);
+}
+.linha.equilibrio {
+  color: var(--esfera-equilibrio);
+}
+.linha.atrito {
+  color: var(--esfera-atrito);
+}
+/* Estrelinhas e poeira dourada sobre as órbitas. */
+.estrela,
+.poeira {
+  position: absolute;
+  translate: -50% -50%;
+  color: var(--ouro-do-cartao);
+  pointer-events: none;
+}
+.estrela {
+  font-size: var(--texto-legenda);
+  line-height: 1;
+  opacity: 0.85;
+}
+.poeira {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ouro-do-cartao) 55%, transparent);
 }
 .linhaAtiva {
   stroke-width: 2.4;
@@ -104,14 +174,45 @@
   translate: -50% -50%;
   display: grid;
   place-items: center;
-  width: clamp(52px, 17%, 84px);
+  width: clamp(64px, 20%, 104px);
   aspect-ratio: 1;
-  border: 1.5px solid hsl(var(--primary));
   border-radius: 50%;
-  background: var(--fundo-no);
-  color: hsl(var(--primary));
-  font-family: var(--font-celestial-editorial), Georgia, serif;
-  font-size: var(--texto-cartao);
+  color: hsl(var(--foreground));
+  font-family: var(--font-imprima), sans-serif;
+  font-size: var(--texto-apoio);
+  font-weight: 600;
+  filter: drop-shadow(
+    0 0 14px color-mix(in srgb, var(--ouro-do-cartao) 45%, transparent)
+  );
+}
+.voce > span {
+  position: relative;
+}
+.bussola {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.rosa {
+  fill: color-mix(in srgb, var(--ouro-do-cartao) 40%, transparent);
+}
+.anel {
+  fill: var(--fundo-no);
+  stroke: var(--ouro-do-cartao);
+  stroke-width: 3;
+}
+.anelFino,
+.tique {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ouro-do-cartao) 70%, transparent);
+  stroke-width: 0.8;
+}
+.miolo {
+  fill: var(--fundo-no);
+  stroke: color-mix(in srgb, var(--ouro-do-cartao) 80%, transparent);
+  stroke-width: 1.2;
 }
 
 .no {
@@ -127,9 +228,15 @@
   cursor: pointer;
 }
 .no .ponto {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   transition: box-shadow 160ms ease;
+}
+/* Quem pede atenção ganha um halo, como a Mãe no anexo. */
+.no.atrito .ponto {
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--esfera-atrito) 22%, transparent),
+    0 0 0 11px color-mix(in srgb, var(--esfera-atrito) 10%, transparent);
 }
 .no .nome {
   font-size: var(--texto-apoio);
@@ -146,16 +253,51 @@
 }
 .no:hover .ponto,
 .no[aria-pressed='true'] .ponto {
-  box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 28%, transparent);
+  box-shadow:
+    0 0 0 4px var(--fundo-no),
+    0 0 0 6px var(--esfera);
 }
 
+/* Esfera com brilho de cima, sombra embaixo e um leve halo. */
 .ponto {
+  --esfera: currentColor;
   display: inline-block;
   flex-shrink: 0;
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: currentColor;
+  background:
+    radial-gradient(
+      circle at 34% 28%,
+      rgb(255 255 255 / 0.75) 0 8%,
+      transparent 34%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      var(--esfera) 45%,
+      color-mix(in srgb, var(--esfera) 62%, black) 100%
+    );
+  filter: drop-shadow(
+    0 0 4px color-mix(in srgb, var(--esfera) 55%, transparent)
+  );
+}
+.ponto.apoio {
+  --esfera: var(--esfera-apoio);
+}
+.ponto.equilibrio {
+  --esfera: var(--esfera-equilibrio);
+}
+.ponto.atrito {
+  --esfera: var(--esfera-atrito);
+}
+.no.apoio .ponto {
+  --esfera: var(--esfera-apoio);
+}
+.no.equilibrio .ponto {
+  --esfera: var(--esfera-equilibrio);
+}
+.no.atrito .ponto {
+  --esfera: var(--esfera-atrito);
 }
 .apoio {
   color: var(--apoio);
@@ -171,6 +313,7 @@
 .no.equilibrio .nome,
 .no.atrito .nome {
   color: hsl(var(--foreground));
+  font-weight: 500;
 }
 
 .rodape {
@@ -180,6 +323,13 @@
   justify-content: space-between;
   gap: 6px 16px;
   margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid
+    color-mix(in srgb, var(--ouro-do-cartao) 30%, transparent);
+}
+.legenda .ponto {
+  width: 12px;
+  height: 12px;
 }
 .legenda {
   display: flex;
@@ -343,16 +493,16 @@
   margin-left: auto;
   padding: 4px 16px;
   border-radius: 999px;
-  background: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
+  background: linear-gradient(180deg, #c18f3a, #8a5f1c);
+  color: #fff8ea;
   font-size: var(--texto-apoio);
   font-weight: 600;
-  box-shadow: 0 6px 16px -8px hsl(var(--primary) / 0.7);
+  box-shadow: 0 6px 16px -8px rgb(138 95 28 / 0.8);
   cursor: pointer;
   transition: background-color 160ms ease;
 }
 .verTodos:hover {
-  background: hsl(var(--primary-hover));
+  filter: brightness(1.08);
 }
 /* Cartão do parente compacto (tarefa 302). */
 .detalhe .leituraCompleta {
@@ -422,8 +572,15 @@
     color: var(--atrito);
     font-size: var(--texto-apoio);
   }
+  /* Legenda e "Ver todos" na mesma linha, como no anexo da tarefa 321. */
+  .rodape {
+    flex-wrap: nowrap;
+  }
   .legenda {
-    display: none;
+    flex-wrap: nowrap;
+    gap: 10px;
+    font-size: var(--texto-legenda);
+    white-space: nowrap;
   }
   .peso {
     gap: 6px;
