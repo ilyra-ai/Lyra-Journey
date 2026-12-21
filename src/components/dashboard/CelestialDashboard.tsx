@@ -628,8 +628,8 @@ export function CelestialDashboard() {
               )}
               aria-labelledby="titulo-linha-temporal"
             >
-              <h2 id="titulo-linha-temporal">Linha temporal</h2>
               <LinhaTemporal
+                tituloId="titulo-linha-temporal"
                 dias={data.dias}
                 temaDeHoje={temaDeHoje}
                 onAbrir={abrirDia}
