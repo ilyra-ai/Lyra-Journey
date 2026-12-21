@@ -551,10 +551,6 @@ export function VinculosFamiliares({
   const selecionado = daFamilia.find((item) => item.id === emDestaque[0]?.id);
   const pedemAtencao = dados.vinculos.filter((v) => v.tom === 'atrito').length;
   const pontos = pontosDaConstelacao(daFamilia.length);
-  const respostaDe = (id: IdDoVinculo) =>
-    plano && plano !== 'indisponivel'
-      ? (plano.vinculosRespondidos[id] as Peso | undefined)
-      : undefined;
 
   async function responder(id: IdDoVinculo, peso: Peso) {
     setSalvando(true);
@@ -762,40 +758,17 @@ export function VinculosFamiliares({
                 </span>
                 <SeloDoTom tom={vinculo.tom} />
               </div>
+              {/* Só o ícone (tarefa 341); o nome do parente fica no rótulo. */}
               <button
                 type="button"
                 className={estilo.leituraCompleta}
+                aria-label={`Ver leitura completa de ${vinculo.nome}`}
+                title="Ver leitura completa"
                 onClick={() => abrirVinculo(vinculo)}
               >
-                Ver leitura completa
-                <span className="sr-only"> de {vinculo.nome}</span>
                 <ArrowRight aria-hidden="true" />
               </button>
             </div>
-            <p className={cn(estilo.resumo, 'line-clamp-2')}>
-              Fala de {vinculo.tema}.
-            </p>
-            <Contagem vinculo={vinculo} />
-            {plano === 'indisponivel' ? null : (
-              <div
-                className={estilo.peso}
-                role="group"
-                aria-label={`${vinculo.nome}: este vínculo pesa para você hoje?`}
-              >
-                <span aria-hidden="true">Pesa para você hoje?</span>
-                {PESO.map((opcao) => (
-                  <button
-                    key={opcao.valor}
-                    type="button"
-                    aria-pressed={respostaDe(vinculo.id) === opcao.valor}
-                    disabled={salvando || !plano}
-                    onClick={() => void responder(vinculo.id, opcao.valor)}
-                  >
-                    {opcao.rotulo}
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
         ))
       ) : (
