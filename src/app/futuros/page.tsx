@@ -1,7 +1,10 @@
 'use client';
 
 import { type FormEvent, useEffect, useId, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import Image from 'next/image';
+import { Bell, Loader2, Sparkles } from 'lucide-react';
+
+import esfera from '@/assets/celestial/esfera-quantum-transparente.png';
 
 import { SplashScreen } from '@/components/SplashScreen';
 import { AppShell } from '@/components/layout/AppShell';
@@ -45,6 +48,36 @@ const DATA = new Intl.DateTimeFormat('pt-BR', {
   year: 'numeric',
   timeZone: 'America/Sao_Paulo',
 });
+
+/**
+ * Cada caminho ganha um símbolo e um exemplo de preenchimento (tarefa 346),
+ * todos para a mesma dúvida de exemplo: "Vale a pena mudar de emprego?".
+ */
+const CAMINHOS = [
+  {
+    emoji: '🌱',
+    titulo: 'Pedir demissão',
+    passo: 'Conversar com meu chefe sexta-feira',
+  },
+  {
+    emoji: '🧭',
+    titulo: 'Ficar mais seis meses',
+    passo: 'Pedir uma nova função no time',
+  },
+  {
+    emoji: '✨',
+    titulo: 'Fazer uma transição',
+    passo: 'Começar um curso à noite',
+  },
+] as const;
+
+const EMOJI_DO_HORIZONTE: Record<Horizonte, string> = {
+  '1m': '🌙',
+  '3m': '🌱',
+  '6m': '🌻',
+  '1a': '☀️',
+  '3a': '🌌',
+};
 
 type Historia = HistoriaDoFuturo & { rotulo: string };
 type Estado = Omit<HistoriasDaPessoa, 'historias'> & { historias: Historia[] };
@@ -224,14 +257,38 @@ function Teatro() {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <Card>
-        <CardHeader>
-          <CardTitle>Suas premissas</CardTitle>
-          <CardDescription>
-            Você escreve a dúvida e três caminhos. A Lyra conta uma história
-            possível para cada um, sem prever nada. Cada horizonte guarda uma
-            história por período: a mensal renova todo mês, a trimestral a cada
-            trimestre, e assim por diante. Quando o período vira, o sino avisa.
-          </CardDescription>
+        <CardHeader className="relative overflow-hidden bg-[radial-gradient(70%_120%_at_100%_0%,hsl(var(--primary)/0.16),transparent_70%)]">
+          <div className="flex items-center gap-4">
+            <Image
+              src={esfera}
+              alt=""
+              sizes="72px"
+              className="size-16 shrink-0 drop-shadow-[0_0_18px_hsl(var(--primary)/0.55)] sm:size-[72px]"
+            />
+            <div className="grid min-w-0 gap-1.5">
+              <CardTitle>
+                <span aria-hidden="true">🔮 </span>Suas premissas
+              </CardTitle>
+              <CardDescription>
+                Escreva uma dúvida e três caminhos. A Lyra conta uma história
+                possível para cada um, sem prever nada. ✨
+              </CardDescription>
+            </div>
+          </div>
+          <ul className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground">
+            <li className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1">
+              <span aria-hidden="true">🗓️</span>
+              Uma história por período em cada horizonte
+            </li>
+            <li className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1">
+              <Bell aria-hidden="true" className="size-3.5 text-primary" />O
+              sino avisa quando o período vira
+            </li>
+            <li className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1">
+              <span aria-hidden="true">🔒</span>
+              Só você vê as suas histórias
+            </li>
+          </ul>
         </CardHeader>
         <CardContent>
           <form
@@ -241,14 +298,16 @@ function Teatro() {
             onSubmit={montar}
           >
             <fieldset className="grid min-w-0 gap-2">
-              <legend className="text-sm font-medium">Horizonte</legend>
+              <legend className="text-sm font-medium">
+                <span aria-hidden="true">🧭 </span>Horizonte
+              </legend>
               <div className="flex flex-wrap gap-2">
                 {LISTA_DE_HORIZONTES.map((h) => {
                   const doH = estado?.periodos[h];
                   return (
                     <label
                       key={h}
-                      className="inline-flex min-h-11 cursor-pointer flex-col justify-center rounded-md border border-border px-3 py-1.5 text-sm has-[:checked]:border-primary"
+                      className="inline-flex min-h-11 cursor-pointer flex-col justify-center rounded-xl border border-border px-3 py-1.5 text-sm transition-colors hover:border-primary/60 has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:checked]:shadow-[0_0_18px_-6px_hsl(var(--primary)/0.7)]"
                     >
                       <span className="inline-flex items-center gap-2">
                         <input
@@ -260,6 +319,7 @@ function Teatro() {
                           }
                           className="accent-primary"
                         />
+                        <span aria-hidden="true">{EMOJI_DO_HORIZONTE[h]}</span>
                         {HORIZONTES[h].nome}
                       </span>
                       {doH ? (
@@ -283,9 +343,12 @@ function Teatro() {
               </p>
             ) : null}
             <div className="grid gap-1.5">
-              <Label htmlFor={`${id}-duvida`}>Sua dúvida</Label>
+              <Label htmlFor={`${id}-duvida`}>
+                <span aria-hidden="true">💭 </span>Sua dúvida
+              </Label>
               <Input
                 id={`${id}-duvida`}
+                aria-describedby={`${id}-duvida-ex`}
                 maxLength={200}
                 required
                 disabled={bloqueado}
@@ -294,6 +357,13 @@ function Teatro() {
                   setPremissas((p) => ({ ...p, duvida: e.target.value }))
                 }
               />
+              <p
+                id={`${id}-duvida-ex`}
+                className="text-xs text-muted-foreground"
+              >
+                <span aria-hidden="true">💡 </span>
+                Exemplo: Vale a pena mudar de emprego?
+              </p>
             </div>
             <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-3">
               {premissas.caminhos.map((c, i) => (
@@ -303,11 +373,13 @@ function Teatro() {
                   className="grid min-w-0 gap-2 rounded-lg border border-border p-3"
                 >
                   <legend className="px-1 text-sm font-medium">
-                    Caminho {i + 1}
+                    <span aria-hidden="true">{CAMINHOS[i].emoji}</span> Caminho{' '}
+                    {i + 1}
                   </legend>
                   <Label htmlFor={`${id}-t${i}`}>Nome do caminho</Label>
                   <Input
                     id={`${id}-t${i}`}
+                    aria-describedby={`${id}-ex${i}`}
                     maxLength={60}
                     required
                     value={c.titulo}
@@ -316,11 +388,28 @@ function Teatro() {
                   <Label htmlFor={`${id}-p${i}`}>Primeiro passo</Label>
                   <Input
                     id={`${id}-p${i}`}
+                    aria-describedby={`${id}-ex${i}`}
                     maxLength={200}
                     required
                     value={c.passo}
                     onChange={(e) => mudarCaminho(i, 'passo', e.target.value)}
                   />
+                  <p
+                    id={`${id}-ex${i}`}
+                    className="rounded-md border border-dashed border-primary/35 bg-primary/5 px-3 py-2 text-xs leading-relaxed text-muted-foreground"
+                  >
+                    <span aria-hidden="true">💡 </span>
+                    Exemplo para a dúvida &quot;Vale a pena mudar de
+                    emprego?&quot;: nome{' '}
+                    <span className="font-medium text-foreground">
+                      {CAMINHOS[i].titulo}
+                    </span>
+                    , primeiro passo{' '}
+                    <span className="font-medium text-foreground">
+                      {CAMINHOS[i].passo}
+                    </span>
+                    .
+                  </p>
                 </fieldset>
               ))}
             </div>
@@ -333,11 +422,13 @@ function Teatro() {
               <Button
                 type="submit"
                 disabled={enviando || bloqueado || !estado}
-                className="h-auto min-h-10 max-w-full whitespace-normal"
+                className="h-auto min-h-11 max-w-full gap-2 whitespace-normal px-5 shadow-[0_10px_28px_-12px_hsl(var(--primary)/0.7)]"
               >
                 {enviando ? (
                   <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-                ) : null}
+                ) : (
+                  <Sparkles aria-hidden="true" className="size-4" />
+                )}
                 Montar e guardar as três histórias
               </Button>
             </div>
