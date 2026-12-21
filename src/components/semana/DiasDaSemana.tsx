@@ -94,7 +94,7 @@ function LeituraDoDia({
   const tom = tomDoDia(dia);
   const arte = arteDoTema(dia.paraVoce?.tema);
   return (
-    <div className={styles.leitura}>
+    <section aria-labelledby="titulo-leitura-do-dia" className={styles.leitura}>
       {arte ? (
         <Image
           src={arte}
@@ -115,7 +115,7 @@ function LeituraDoDia({
               <span className={cn(styles.tom, tom.classe)}>{tom.rotulo}</span>
             ) : null}
           </p>
-          <h4>{tituloDoDia(dia)}</h4>
+          <h3 id="titulo-leitura-do-dia">{tituloDoDia(dia)}</h3>
           <p className={styles.conselho}>
             {dia.paraVoce?.pontoSensivel
               ? 'A Lua passa pelo ponto mais sensível do seu mapa. Evite confrontos, riscos e decisões por impulso.'
@@ -175,28 +175,28 @@ function LeituraDoDia({
           </Button>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 
 function Dias({
   dias,
-  inicial,
+  escolhido,
   hoje,
-  registros,
   rotulo,
+  onEscolher,
 }: {
   dias: CeuDoDia[];
-  inicial: string;
+  escolhido: string;
   hoje: string;
-  registros: DiaDaSemana[];
   rotulo: string;
+  onEscolher: (data: string) => void;
 }) {
-  const [escolhido, setEscolhido] = React.useState(inicial);
   const lista = React.useRef<HTMLUListElement>(null);
-  const achado = dias.findIndex((dia) => dia.data === escolhido);
-  const indice = achado < 0 ? 0 : achado;
-  const atual = dias[indice];
+  const indice = Math.max(
+    0,
+    dias.findIndex((dia) => dia.data === escolhido)
+  );
 
   // No celular a fileira desliza: o dia escolhido fica à vista, sem mexer
   // na rolagem da página.
@@ -210,60 +210,45 @@ function Dias({
       (fileira.clientWidth - item.offsetWidth) / 2;
   }, [indice]);
 
-  if (!atual) return null;
-  const ir = (passo: number) => {
-    const destino = dias[indice + passo];
-    return destino ? () => setEscolhido(destino.data) : null;
-  };
   return (
-    <>
-      <ul ref={lista} className={styles.dias} aria-label={rotulo}>
-        {dias.map((dia) => {
-          const tom = tomDoDia(dia);
-          const arte = arteDoTema(dia.paraVoce?.tema);
-          return (
-            <li key={dia.data}>
-              <button
-                type="button"
-                className={styles.dia}
-                aria-pressed={dia.data === atual.data}
-                onClick={() => setEscolhido(dia.data)}
-              >
-                <strong>
-                  {dia.data === hoje ? 'Hoje' : formatar(DIA_CURTO, dia.data)}
-                </strong>
-                <small>{dataCurta(dia.data)}</small>
-                {arte ? (
-                  <Image
-                    src={arte}
-                    alt=""
-                    sizes="60px"
-                    className={styles.artePequena}
-                  />
-                ) : null}
-                <span className={styles.tema}>
-                  {dia.paraVoce?.pontoSensivel
-                    ? 'Ir com calma'
-                    : comMaiuscula(dia.paraVoce?.tema ?? dia.clima)}
-                </span>
-                {tom ? (
-                  <span className={cn(styles.tom, tom.classe)}>
-                    {tom.rotulo}
-                  </span>
-                ) : null}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      <LeituraDoDia
-        dia={atual}
-        hoje={hoje}
-        registro={registros.find((dia) => dia.data === atual.data)}
-        anterior={ir(-1)}
-        proximo={ir(1)}
-      />
-    </>
+    <ul ref={lista} className={styles.dias} aria-label={rotulo}>
+      {dias.map((dia, i) => {
+        const tom = tomDoDia(dia);
+        const arte = arteDoTema(dia.paraVoce?.tema);
+        return (
+          <li key={dia.data}>
+            <button
+              type="button"
+              className={styles.dia}
+              aria-pressed={i === indice}
+              aria-controls="titulo-leitura-do-dia"
+              onClick={() => onEscolher(dia.data)}
+            >
+              <strong>
+                {dia.data === hoje ? 'Hoje' : formatar(DIA_CURTO, dia.data)}
+              </strong>
+              <small>{dataCurta(dia.data)}</small>
+              {arte ? (
+                <Image
+                  src={arte}
+                  alt=""
+                  sizes="60px"
+                  className={styles.artePequena}
+                />
+              ) : null}
+              <span className={styles.tema}>
+                {dia.paraVoce?.pontoSensivel
+                  ? 'Ir com calma'
+                  : comMaiuscula(dia.paraVoce?.tema ?? dia.clima)}
+              </span>
+              {tom ? (
+                <span className={cn(styles.tom, tom.classe)}>{tom.rotulo}</span>
+              ) : null}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -287,46 +272,117 @@ function ConviteDiario({ amanha }: { amanha: CeuDoDia | undefined }) {
   );
 }
 
+type Aba = 'proximos' | 'passados';
+
 /**
  * Os dias da semana pelo mapa da pessoa (tarefa 271): cada dia é um botão e
  * abre a própria leitura. Uma aba vai de hoje aos próximos 7 dias; a outra
  * volta aos 7 dias que passaram, com o que foi registrado em cada um.
+ * Desde a tarefa 328 a leitura do dia escolhido vem num cartão próprio,
+ * acima do cartão "Seu mapa védico na semana".
  */
-export function DiasDaSemana({ semana }: { semana: SemanaDaPessoa }) {
+export function DiasDaSemana({
+  semana,
+  children,
+}: {
+  semana: SemanaDaPessoa;
+  /** Aviso extra no fim do cartão dos dias (ex.: o que falta no perfil). */
+  children?: React.ReactNode;
+}) {
   const { leitura, fim: hoje, dias: registros } = semana;
-  const ceuDeHoje = leitura.passados.filter((dia) => dia.data === hoje);
+  const listas: Record<Aba, CeuDoDia[]> = {
+    proximos: [
+      ...leitura.passados.filter((dia) => dia.data === hoje),
+      ...leitura.proxima.dias,
+    ],
+    passados: leitura.passados,
+  };
+  const [aba, setAba] = React.useState<Aba>('proximos');
+  const [escolhidos, setEscolhidos] = React.useState<Record<Aba, string>>({
+    proximos: hoje,
+    passados: hoje,
+  });
+  const cartaoDaLeitura = React.useRef<HTMLDivElement>(null);
+
+  const dias = listas[aba];
+  const indice = Math.max(
+    0,
+    dias.findIndex((dia) => dia.data === escolhidos[aba])
+  );
+  const atual = dias[indice];
+
+  const escolher = (data: string) =>
+    setEscolhidos((antes) => ({ ...antes, [aba]: data }));
+  const ir = (passo: number) => {
+    const destino = dias[indice + passo];
+    return destino ? () => escolher(destino.data) : null;
+  };
+  // A leitura fica acima dos dias: ao tocar num dia com ela fora da tela,
+  // a página sobe até ela.
+  const escolherETrazer = (data: string) => {
+    escolher(data);
+    const alvo = cartaoDaLeitura.current;
+    if (alvo && alvo.getBoundingClientRect().top < 0) {
+      const suave = !window.matchMedia('(prefers-reduced-motion: reduce)')
+        .matches;
+      alvo.scrollIntoView({
+        block: 'start',
+        behavior: suave ? 'smooth' : 'auto',
+      });
+    }
+  };
+
   return (
-    <Tabs defaultValue="proximos">
-      <div className={styles.cabecalho}>
-        <h3 id="titulo-leitura-da-semana" className={styles.titulo}>
-          Seu mapa védico na semana
-        </h3>
-        <TabsList className={styles.abas} aria-label="Qual semana ver">
-          <TabsTrigger value="proximos">Próximos dias</TabsTrigger>
-          <TabsTrigger value="passados">Semana que passou</TabsTrigger>
-        </TabsList>
-      </div>
-      <ConviteDiario amanha={leitura.proxima.dias[0]} />
-      <TabsContent value="proximos" className="mt-0">
-        <p className={styles.resumo}>{leitura.proxima.resumo}</p>
-        <Dias
-          rotulo="Hoje e os próximos dias"
-          dias={[...ceuDeHoje, ...leitura.proxima.dias]}
-          inicial={hoje}
-          hoje={hoje}
-          registros={registros}
-        />
-      </TabsContent>
-      <TabsContent value="passados" className="mt-0">
-        <p className={styles.resumo}>{leitura.resumo}</p>
-        <Dias
-          rotulo="Dias da semana que passou"
-          dias={leitura.passados}
-          inicial={hoje}
-          hoje={hoje}
-          registros={registros}
-        />
-      </TabsContent>
-    </Tabs>
+    <>
+      {atual ? (
+        <div ref={cartaoDaLeitura} className={styles.ancoraDaLeitura}>
+          <LeituraDoDia
+            dia={atual}
+            hoje={hoje}
+            registro={registros.find((dia) => dia.data === atual.data)}
+            anterior={ir(-1)}
+            proximo={ir(1)}
+          />
+        </div>
+      ) : null}
+      <section
+        aria-labelledby="titulo-leitura-da-semana"
+        className={styles.cartao}
+      >
+        <Tabs value={aba} onValueChange={(valor) => setAba(valor as Aba)}>
+          <div className={styles.cabecalho}>
+            <h3 id="titulo-leitura-da-semana" className={styles.titulo}>
+              Seu mapa védico na semana
+            </h3>
+            <TabsList className={styles.abas} aria-label="Qual semana ver">
+              <TabsTrigger value="proximos">Próximos dias</TabsTrigger>
+              <TabsTrigger value="passados">Semana que passou</TabsTrigger>
+            </TabsList>
+          </div>
+          <ConviteDiario amanha={leitura.proxima.dias[0]} />
+          <TabsContent value="proximos" className="mt-0">
+            <p className={styles.resumo}>{leitura.proxima.resumo}</p>
+            <Dias
+              rotulo="Hoje e os próximos dias"
+              dias={listas.proximos}
+              escolhido={escolhidos.proximos}
+              hoje={hoje}
+              onEscolher={escolherETrazer}
+            />
+          </TabsContent>
+          <TabsContent value="passados" className="mt-0">
+            <p className={styles.resumo}>{leitura.resumo}</p>
+            <Dias
+              rotulo="Dias da semana que passou"
+              dias={listas.passados}
+              escolhido={escolhidos.passados}
+              hoje={hoje}
+              onEscolher={escolherETrazer}
+            />
+          </TabsContent>
+        </Tabs>
+        {children}
+      </section>
+    </>
   );
 }

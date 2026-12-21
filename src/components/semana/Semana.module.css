@@ -160,17 +160,26 @@
   background: hsl(var(--warning));
 }
 
-/* A leitura do dia escolhido. */
+/* A leitura do dia escolhido: cartão próprio acima dos dias (tarefa 328). */
+.ancoraDaLeitura {
+  scroll-margin-top: 96px;
+}
 .leitura {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
   align-items: center;
   gap: 16px clamp(18px, 3vw, 40px);
-  margin-top: 16px;
-  padding: clamp(16px, 2vw, 24px);
-  border: 1px solid hsl(var(--border) / 0.5);
-  border-radius: 18px;
-  background: hsl(var(--background) / 0.55);
+  padding: clamp(18px, 2.4vw, 28px);
+  border: 1px solid hsl(var(--primary) / 0.35);
+  border-radius: 20px;
+  background:
+    radial-gradient(
+      120% 90% at 0% 0%,
+      hsl(var(--primary) / 0.1),
+      transparent 60%
+    ),
+    hsl(var(--card));
+  color: hsl(var(--card-foreground));
 }
 .arteGrande {
   width: 100%;
@@ -178,7 +187,7 @@
   height: auto;
   margin-inline: auto;
 }
-.leitura h4 {
+.leitura h3 {
   margin: 4px 0 8px;
   font-family: var(--font-celestial-editorial), cursive;
   font-size: var(--texto-secao);
@@ -226,26 +235,43 @@
   gap: 10px;
   margin-top: 18px;
 }
+/* Fase de vida e planetas lentos: cartões menores, no topo (tarefa 328). */
 .fase {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: 16px;
+}
+.faseCartao {
+  min-width: 0;
+  padding: 16px 20px;
+  border: 1px solid hsl(var(--border) / 0.5);
+  border-radius: 18px;
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+}
+.faseTitulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--texto-cartao);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.faseIcone {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: hsl(var(--primary) / 0.14);
 }
 .fase p {
-  margin: 10px 0 0;
-  line-height: 1.6;
+  margin: 8px 0 0;
+  font-size: var(--texto-apoio);
+  line-height: 1.55;
   color: hsl(var(--muted-foreground));
-}
-.tabela summary {
-  cursor: pointer;
-}
-.tabela summary:focus-visible {
-  border-radius: 8px;
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 4px;
-}
-.tabela summary .titulo {
-  display: inline;
 }
 
 @media (max-width: 899px) {
