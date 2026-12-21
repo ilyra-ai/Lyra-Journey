@@ -1257,3 +1257,27 @@
     margin-bottom: 0;
   }
 }
+
+/* Arte do signo maior no computador (tarefa 383); o celular não muda. Com o
+   signo na linha inteira (até 1199px) a arte chega a 260px; com Alma Gêmea
+   e Carta do dia ao lado, a 220px, para o texto continuar com espaço. */
+@media (min-width: 1024px) {
+  .signBody {
+    grid-template-columns: minmax(200px, 260px) 22px minmax(0, 1fr);
+  }
+  .signArt {
+    width: 100%;
+    max-width: 260px;
+    height: auto;
+    min-height: 0;
+    align-self: center;
+    aspect-ratio: 1;
+    object-fit: contain;
+  }
+}
+@media (min-width: 1200px) {
+  .signBody {
+    grid-template-columns: minmax(170px, 220px) 18px minmax(0, 1fr);
+    gap: 14px;
+  }
+}
