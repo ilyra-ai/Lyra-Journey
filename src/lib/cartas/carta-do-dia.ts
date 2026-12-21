@@ -21,3 +21,18 @@ export function cartaDoDia(
   if (natal < 0 || doDia < 0) return null;
   return { dia: hoje.data, carta: BARALHO[(doDia - natal + 27) % 27] };
 }
+
+/**
+ * Pergunta que a carta leva para a Lyra (tarefa 343): o tema vem do nome e
+ * da pergunta da própria carta, sem dados de nascimento nem de saúde.
+ */
+export function perguntaParaLyra(carta: Pick<Carta, 'nome' | 'pergunta'>) {
+  return `Tirei a carta ${carta.nome} hoje e ela me perguntou: "${carta.pergunta}" Como posso viver isso no meu dia, olhando o meu mapa?`;
+}
+
+/** Abre a Lyra já enviando a pergunta da carta. */
+export function linkDaPerguntaDaCarta(carta: Pick<Carta, 'nome' | 'pergunta'>) {
+  return `/chat?origem=carta&pergunta=${encodeURIComponent(
+    perguntaParaLyra(carta)
+  )}`;
+}

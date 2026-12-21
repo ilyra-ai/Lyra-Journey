@@ -41,6 +41,11 @@ function ConversaSelecionada() {
   const rascunho = ponto
     ? perguntaDaBusca(busca.get('pergunta'))
     : rascunhoDoPainel;
+  // Pergunta da Carta do dia (tarefa 343): vai direto para a Lyra.
+  const perguntaDaCarta =
+    !ponto && busca.get('origem') === 'carta'
+      ? perguntaDaBusca(busca.get('pergunta'))
+      : null;
   // A conversa aberta aqui é a mesma que o painel retoma.
   const lembrar = (conversa: string | null) => {
     if (usuario && salvarHistorico) guardarConversaAtiva(usuario, conversa);
@@ -70,6 +75,7 @@ function ConversaSelecionada() {
       mensagemId={mensagem}
       rascunho={rascunho}
       pontoDoMapa={ponto}
+      perguntaAutomatica={perguntaDaCarta}
       conversas={
         salvarHistorico
           ? ({ acoes, rodape }) => (

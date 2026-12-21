@@ -11,6 +11,7 @@ import type { ImagemDoTurno } from '@/lib/chat/tipos';
 
 import React, {
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -262,7 +263,10 @@ export function ChatAssistantContent({
   aoMudarGaveta,
   rascunho = null,
   pontoDoMapa = null,
+  perguntaAutomatica = null,
 }: {
+  /** Pergunta enviada sozinha ao abrir, como a da Carta do dia (tarefa 343). */
+  perguntaAutomatica?: string | null;
   /** Pergunta pronta para revisar antes de enviar (tarefa 187). */
   rascunho?: string | null;
   /** Ponto do mapa de onde veio a pergunta, para voltar a ele. */
@@ -423,6 +427,41 @@ export function ChatAssistantContent({
     setConsentimentoAnexos(false);
     if (concluido) setAnexos([]);
   };
+
+  // Envia a pergunta pronta uma vez só e tira-a da URL, para recarregar a
+  // página não perguntar de novo.
+  const perguntaEnviada = useRef(false);
+  // Conversa nova, sem anexos: a pergunta vai direto ao histórico da Lyra.
+  const enviarPerguntaPronta = useEffectEvent((texto: string) => {
+    void historico.enviar(
+      texto,
+      privacyMode ? '' : userApiKey,
+      undefined,
+      false,
+      [],
+      false
+    );
+  });
+  useEffect(() => {
+    if (!perguntaAutomatica || perguntaEnviada.current) return;
+    if (historico.carregando) return;
+    // Agendado com limpeza: se o componente for desmontado antes (como no
+    // ensaio de montagem do Strict Mode), o envio não sai nem é cancelado
+    // no meio pela limpeza da conversa.
+    const envio = window.setTimeout(() => {
+      perguntaEnviada.current = true;
+      const url = new URL(window.location.href);
+      url.searchParams.delete('origem');
+      url.searchParams.delete('pergunta');
+      window.history.replaceState(
+        window.history.state,
+        '',
+        url.pathname + url.search + url.hash
+      );
+      enviarPerguntaPronta(perguntaAutomatica);
+    }, 0);
+    return () => window.clearTimeout(envio);
+  }, [perguntaAutomatica, historico.carregando]);
 
   const handleRegenerate = async (turnoId?: string) => {
     const turno = historico.turnos.find((item) => item.id === turnoId);

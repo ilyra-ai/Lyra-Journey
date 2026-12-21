@@ -5,7 +5,13 @@ import { montarPainelCelestial } from '@/lib/astrology/painel-celestial';
 import type { PerfilAstrologico } from '@/lib/astrology/perfil-astrologico';
 
 import { BARALHO, cartaPorId } from './baralho';
-import { cartaDoDia } from './carta-do-dia';
+import { LIMITE_DA_PERGUNTA_DO_PONTO } from '@/lib/astrology/ponto-do-mapa';
+
+import {
+  cartaDoDia,
+  linkDaPerguntaDaCarta,
+  perguntaParaLyra,
+} from './carta-do-dia';
 
 const LOCAL = {
   rotulo: 'São Paulo, SP, Brasil',
@@ -66,5 +72,20 @@ describe('carta do dia (tarefa 261)', () => {
       null
     );
     expect(cartaDoDia(semMapa)).toBeNull();
+  });
+});
+
+describe('pergunta da carta para a Lyra (tarefa 343)', () => {
+  it('leva o nome e a pergunta da carta, dentro do limite do chat', () => {
+    for (const carta of BARALHO) {
+      const pergunta = perguntaParaLyra(carta);
+      expect(pergunta).toContain(carta.nome);
+      expect(pergunta).toContain(carta.pergunta);
+      expect(pergunta.length).toBeLessThanOrEqual(LIMITE_DA_PERGUNTA_DO_PONTO);
+      const link = new URL(linkDaPerguntaDaCarta(carta), 'http://x');
+      expect(link.pathname).toBe('/chat');
+      expect(link.searchParams.get('origem')).toBe('carta');
+      expect(link.searchParams.get('pergunta')).toBe(pergunta);
+    }
   });
 });

@@ -2,6 +2,8 @@
 
 import { useCallback, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 
 import lua from '@/assets/celestial/lua-transparente.png';
@@ -13,6 +15,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useKeyedResource } from '@/hooks/use-keyed-resource';
+import { linkDaPerguntaDaCarta } from '@/lib/cartas/carta-do-dia';
 import type { CartaGuardada, CartasDaPessoa } from '@/lib/cartas/servico';
 import { buscarJson } from '@/lib/http/transporte';
 import { cn } from '@/lib/utils';
@@ -39,16 +42,42 @@ async function pedir<T>(rota: string, metodo: 'GET' | 'POST' | 'DELETE') {
   return resposta.corpo as T;
 }
 
-function Conteudo({ carta }: { carta: CartaGuardada }) {
+function Conteudo({
+  carta,
+  perguntar = false,
+}: {
+  carta: CartaGuardada;
+  /** Só a carta de hoje leva a pergunta para a Lyra (tarefa 343). */
+  perguntar?: boolean;
+}) {
   return (
     <>
       <p className={styles.frase}>{carta.frase}</p>
       <p>
         <span aria-hidden="true">🌱</span> {carta.convite}
       </p>
-      <p>
-        <span aria-hidden="true">💭</span> {carta.pergunta}
-      </p>
+      {perguntar ? (
+        <Link
+          href={linkDaPerguntaDaCarta(carta)}
+          className={styles.perguntar}
+          aria-label={`Perguntar à Lyra: ${carta.pergunta}`}
+        >
+          <span className={styles.perguntarIcone} aria-hidden="true">
+            💭
+          </span>
+          <span className={styles.perguntarTexto}>
+            {carta.pergunta}
+            <span className={styles.perguntarDica}>
+              <Sparkles aria-hidden="true" /> Conversar com a Lyra
+            </span>
+          </span>
+          <ArrowRight className={styles.perguntarSeta} aria-hidden="true" />
+        </Link>
+      ) : (
+        <p>
+          <span aria-hidden="true">💭</span> {carta.pergunta}
+        </p>
+      )}
     </>
   );
 }
@@ -125,7 +154,7 @@ export function CartaDoDia({
           Carta do dia{revelada ? `: ${carta.nome}` : ''}
         </h3>
         {revelada ? (
-          <Conteudo carta={carta} />
+          <Conteudo carta={carta} perguntar />
         ) : (
           <p>O céu de hoje escolheu uma carta para você. Vire quando quiser.</p>
         )}
