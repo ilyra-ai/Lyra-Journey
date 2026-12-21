@@ -250,14 +250,26 @@
 }
 .lua {
   flex: none;
-  width: 16px;
-  height: 16px;
-  filter: drop-shadow(0 0 4px hsl(43 74% 62% / 0.45));
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 0 5px hsl(43 74% 62% / 0.4));
 }
+/* O lado escuro bem escuro, para o formato da parte iluminada aparecer
+   (tarefa 334: perto da cheia as Luas pareciam todas iguais). */
 .sombra {
-  fill: hsl(var(--primary) / 0.16);
-  stroke: hsl(var(--primary) / 0.55);
-  stroke-width: 0.7;
+  fill: #1b1a2b;
+  stroke: hsl(43 74% 62% / 0.7);
+  stroke-width: 0.8;
+}
+.nomeDaFase {
+  display: grid;
+  justify-items: start;
+  line-height: 1.15;
+}
+.nomeDaFase small {
+  color: hsl(var(--muted-foreground) / 0.85);
+  font-size: var(--texto-legenda);
+  white-space: nowrap;
 }
 .luz {
   fill: hsl(43 74% 62%);

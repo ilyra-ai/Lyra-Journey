@@ -28,6 +28,15 @@ function parteIluminada(diaLunar: number) {
   return `M0 ${-RAIO}A${RAIO} ${RAIO} 0 0 1 0 ${RAIO}A${largura} ${RAIO} 0 0 ${cosseno > 0 ? 0 : 1} 0 ${-RAIO}Z`;
 }
 
+/**
+ * Quanto da Lua aparece iluminado no dia lunar (0 a 100). Perto da cheia as
+ * fases ficam parecidas no desenho pequeno; o número deixa cada dia distinto.
+ */
+export function iluminacao(diaLunar: number) {
+  const angulo = ((diaLunar + 0.5) * 12 * Math.PI) / 180;
+  return Math.round(((1 - Math.cos(angulo)) / 2) * 100);
+}
+
 /** A Lua do dia (vinda da antiga Lua da semana, tarefa 260). */
 function DesenhoDaLua({ diaLunar, sul }: { diaLunar: number; sul: boolean }) {
   // À direita na crescente; a minguante e o hemisfério sul invertem o lado.
@@ -95,7 +104,7 @@ export function LinhaTemporal({
                 type="button"
                 className={styles.dia}
                 aria-current={indice === 0 ? 'date' : undefined}
-                aria-label={`Abrir a leitura de ${COMPLETA.format(data)}: ${[titulo, fase ? `Lua ${fase.toLocaleLowerCase('pt-BR')}` : null].filter(Boolean).join(', ')}`}
+                aria-label={`Abrir a leitura de ${COMPLETA.format(data)}: ${[titulo, fase ? `Lua ${fase.toLocaleLowerCase('pt-BR')}${diaLunar === null ? '' : `, ${iluminacao(diaLunar)}% iluminada`}` : null].filter(Boolean).join(', ')}`}
                 onClick={() => onAbrir(item)}
               >
                 <span className={styles.arte}>
@@ -133,7 +142,12 @@ export function LinhaTemporal({
                     {diaLunar === null ? null : (
                       <DesenhoDaLua diaLunar={diaLunar} sul={sul} />
                     )}
-                    {fase}
+                    <span className={styles.nomeDaFase}>
+                      {fase}
+                      {diaLunar === null ? null : (
+                        <small>{iluminacao(diaLunar)}% iluminada</small>
+                      )}
+                    </span>
                   </span>
                 ) : null}
               </button>
