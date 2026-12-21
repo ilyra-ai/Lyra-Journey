@@ -16,6 +16,7 @@ import { useKeyedResource } from '@/hooks/use-keyed-resource';
 import type { PainelVedicoJson } from '@/lib/astrology/painel-vedico';
 import type { MapaNatalJson } from '@/lib/astrology/serializacao';
 import { ouvirMapaAtualizado } from '@/lib/astrology/evento-do-mapa';
+import { cn } from '@/lib/utils';
 import { Astrolabio } from './Astrolabio';
 import { PainelVedico } from './PainelVedico';
 import type { LeituraDaLyra } from '@/lib/lyra/leitura-do-mapa';
@@ -30,9 +31,12 @@ type TipoDaLeitura = 'vedico' | 'samadhi' | 'quantum';
 function LeituraDaLyraPainel({
   leitura,
   abaInicial = 'vedico',
+  so,
 }: {
   leitura: LeituraDaLyra;
   abaInicial?: TipoDaLeitura;
+  /** Na página própria de um mapa (tarefa 309), só a leitura dele. */
+  so?: TipoDaLeitura;
 }) {
   const ref = React.useRef<HTMLElement>(null);
   // Aberto pelo menu "Mapas" no Samādhi ou no Quântico: leva a pessoa direto
@@ -66,8 +70,10 @@ function LeituraDaLyraPainel({
           </li>
         ))}
       </ul>
-      <Tabs defaultValue={abaInicial}>
-        <TabsList className="grid h-auto w-full grid-cols-3">
+      <Tabs defaultValue={so ?? abaInicial}>
+        <TabsList
+          className={cn('grid h-auto w-full grid-cols-3', so && 'hidden')}
+        >
           <TabsTrigger value="vedico" className="whitespace-normal">
             Védico
           </TabsTrigger>
@@ -181,11 +187,23 @@ function avisarFalha(falha: unknown) {
  * roda e o painel védico completo (tarefa 243), calculados no servidor a
  * partir da data, hora e cidade de nascimento.
  */
+const TITULO_DA_LEITURA: Record<TipoDaLeitura, string> = {
+  vedico: 'Meu mapa védico',
+  samadhi: 'Meu mapa Lyra DM Samādhi',
+  quantum: 'Meu mapa Quântico',
+};
+
 export function MapaVedicoCard({
   pontoInicial = null,
   sincronizarUrl = false,
   leituraInicial = 'vedico',
+  so,
 }: {
+  /**
+   * Página própria do mapa (tarefa 309): só esta leitura, sem as outras
+   * abas. No Samādhi e no Quântico, sem o astrolábio védico.
+   */
+  so?: TipoDaLeitura;
   /** Leitura aberta primeiro (menu "Mapas": Samādhi ou Quântico). */
   leituraInicial?: TipoDaLeitura;
   /** No Painel, o planeta escolhido vai para `?ponto=` (tarefa 181). */
@@ -214,11 +232,12 @@ export function MapaVedicoCard({
       <CardHeader className="max-sm:px-1 max-sm:pt-2">
         <CardTitle className="flex items-center gap-2">
           <Orbit className="h-5 w-5 text-cosmic" aria-hidden="true" />
-          Meu mapa védico
+          {TITULO_DA_LEITURA[so ?? 'vedico']}
         </CardTitle>
         <CardDescription>
-          Zodíaco sideral (ayanamsha Lahiri), casas por signo inteiro e
-          Vimshottari Dasha.
+          {so && so !== 'vedico'
+            ? 'A leitura completa, calculada com o seu mapa natal.'
+            : 'Zodíaco sideral (ayanamsha Lahiri), casas por signo inteiro e Vimshottari Dasha.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5 max-sm:px-1 max-sm:pb-2">
@@ -240,6 +259,10 @@ export function MapaVedicoCard({
               .join(' e ')}
             .
           </p>
+        ) : so && so !== 'vedico' ? (
+          data.leitura ? (
+            <LeituraDaLyraPainel leitura={data.leitura} so={so} />
+          ) : null
         ) : (
           <>
             <dl className="grid gap-3 sm:grid-cols-3">
@@ -326,6 +349,7 @@ export function MapaVedicoCard({
               <LeituraDaLyraPainel
                 leitura={data.leitura}
                 abaInicial={leituraInicial}
+                so={so}
               />
             ) : null}
           </>

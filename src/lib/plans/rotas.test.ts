@@ -154,6 +154,15 @@ describe('rotas do app conforme o plano', () => {
     expect(rotaLiberadaNoPlano('/?visao=linha', completo, false)).toBe(true);
   });
 
+  it('as páginas de cada mapa seguem o recurso do mapa natal (tarefa 309)', () => {
+    expect(recursosDaRota('/mapas/vedico')).toEqual(['vedic_insights']);
+    expect(recursosDaRota('/mapas/ocidental?x=1')).toEqual(['vedic_insights']);
+    const semMapa = assinaturaCom(
+      FREE.filter((recurso) => recurso !== 'vedic_insights')
+    );
+    expect(rotaLiberadaNoPlano('/mapas/samadhi', semMapa, false)).toBe(false);
+  });
+
   it('agenda exige consultas e profissionais ao mesmo tempo', () => {
     const semProfissionais = assinaturaCom(
       FREE.filter((recurso) => recurso !== 'professionals_total')

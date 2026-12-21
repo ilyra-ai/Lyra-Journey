@@ -92,6 +92,8 @@ Ao lado do desenho fica um resumo de duas ou três frases, as primeiras da próp
 
 A legenda diz quando a hora é estimada ou falta. Sem data de nascimento, continua a ilustração com o convite para completar o perfil. O formato do Samādhi mudou o painel guardado para a versão 5, e os planetas externos, para a 6, que refaz as leituras antigas sozinha.
 
+**Página de cada mapa (tarefa 309).** O menu "Mapas" (no alto e no menu do celular) e o "Saber mais" do cartão abrem a página própria do mapa: `/mapas/vedico`, `/mapas/samadhi`, `/mapas/quantico` e `/mapas/ocidental` (`app/mapas/[tipo]`, `components/mapas/PaginaDoMapa.tsx`). Cada página mostra só aquele mapa: o desenho da pessoa, o resumo e o mapa completo para explorar (no Samādhi e no Quântico, só a leitura deles, sem o astrolábio védico). Os outros mapas ficam a um toque, no alto. A página segue o recurso `vedic_insights` do plano; um endereço desconhecido dá 404. O atalho antigo `/?mapa=…` continua abrindo o painel.
+
 **Dicas ao passar o mouse (tarefa 310).** Nas quatro rodas, passar o mouse ou tocar num planeta, signo ou casa mostra o nome e uma frase curta. No védico, o signo traz também a casa inteira contada do ascendente; no ocidental, as casas ficam entre as cúspides. Os textos saem do conhecimento curado (`lib/astrology/dicas-da-roda.ts`) e o balão é `components/dashboard/DicaDaRoda.tsx`. O rótulo acessível de cada roda continua listando todas as posições.
 
 ## Lua da semana e Linha temporal (tarefas 260 e 304)

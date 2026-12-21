@@ -6,6 +6,7 @@ import {
   ABAS_DO_MAPA,
   HREF_DO_PARENTESCO,
   MAPAS_DO_MENU,
+  abaDoSlug,
   hrefDoMapa,
   hrefDoParente,
   lerAbaDoMapa,
@@ -26,12 +27,23 @@ describe('atalhos do menu para o painel (tarefa 239)', () => {
     );
   });
 
-  it('cada mapa leva ao painel com a própria aba, que o painel reconhece', () => {
+  it('cada mapa tem a própria página, que reconhece o endereço (tarefa 309)', () => {
+    const caminhos = MAPAS_DO_MENU.map((mapa) => hrefDoMapa(mapa.aba));
+    expect(caminhos).toEqual([
+      '/mapas/ocidental',
+      '/mapas/vedico',
+      '/mapas/samadhi',
+      '/mapas/quantico',
+    ]);
     for (const mapa of MAPAS_DO_MENU) {
-      const url = new URL(hrefDoMapa(mapa.aba), 'https://ilyra.test');
-      expect(url.pathname).toBe('/');
-      expect(lerAbaDoMapa(url.searchParams.get('mapa'))).toBe(mapa.aba);
+      const slug = hrefDoMapa(mapa.aba).split('/').at(-1);
+      expect(abaDoSlug(slug)).toBe(mapa.aba);
     }
+    expect(abaDoSlug('quantum')).toBeNull();
+    expect(abaDoSlug('../admin')).toBeNull();
+    expect(abaDoSlug(undefined)).toBeNull();
+    // O atalho antigo do painel continua reconhecido.
+    expect(lerAbaDoMapa('ocidental')).toBe('ocidental');
   });
 
   it('valores desconhecidos na URL são ignorados', () => {

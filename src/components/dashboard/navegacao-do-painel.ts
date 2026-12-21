@@ -9,9 +9,9 @@ import {
 } from '@/lib/lyra/vinculos-familiares';
 
 /**
- * Atalhos do menu principal para dentro do painel (tarefa 239). "Mapas"
- * abre o painel com a aba do mapa escolhida (`/?mapa=ocidental`) e
- * "Parentesco" abre a tela completa dos vínculos familiares
+ * Atalhos do menu principal (tarefa 239). "Mapas" abre a página própria de
+ * cada mapa (`/mapas/ocidental`, tarefa 309); o painel ainda entende o
+ * atalho antigo `/?mapa=ocidental`. "Parentesco" abre a tela completa dos vínculos familiares
  * (`/?parentesco=todos`) ou a leitura de um parente (`/?parentesco=pai`,
  * tarefa 275). O painel lê os parâmetros e os tira da URL quando
  * a pessoa troca de aba ou fecha a tela.
@@ -28,8 +28,22 @@ export const PARAMETRO_DO_MAPA = 'mapa';
 export const PARAMETRO_DO_PARENTESCO = 'parentesco';
 export const HREF_DO_PARENTESCO = `/?${PARAMETRO_DO_PARENTESCO}=todos`;
 
+/** Endereço de cada mapa, em português (tarefa 309). */
+export const ROTA_DOS_MAPAS = '/mapas';
+const SLUG_DO_MAPA: Record<AbaDoMapa, string> = {
+  vedico: 'vedico',
+  samadhi: 'samadhi',
+  quantum: 'quantico',
+  ocidental: 'ocidental',
+};
+
 export function hrefDoMapa(aba: AbaDoMapa): string {
-  return `/?${PARAMETRO_DO_MAPA}=${aba}`;
+  return `${ROTA_DOS_MAPAS}/${SLUG_DO_MAPA[aba]}`;
+}
+
+/** O mapa de um endereço `/mapas/<slug>`; qualquer outro valor é ignorado. */
+export function abaDoSlug(slug: string | null | undefined): AbaDoMapa | null {
+  return ABAS_DO_MAPA.find((aba) => SLUG_DO_MAPA[aba] === slug) ?? null;
 }
 
 /** Só as abas conhecidas; qualquer outro valor da URL é ignorado. */

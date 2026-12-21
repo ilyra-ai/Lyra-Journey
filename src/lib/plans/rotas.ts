@@ -71,8 +71,13 @@ function caminhoDe(href: string) {
   return href.split(/[?#]/, 1)[0] || '/';
 }
 
+/** As páginas de cada mapa (`/mapas/<tipo>`, tarefa 309) usam o mapa natal. */
+const RECURSOS_DOS_MAPAS: readonly PlanFeatureKey[] = ['vedic_insights'];
+
 export function recursosDaRota(href: string): readonly PlanFeatureKey[] {
-  return RECURSOS_DA_ROTA[caminhoDe(href)] ?? [];
+  const caminho = caminhoDe(href);
+  if (caminho.startsWith('/mapas/')) return RECURSOS_DOS_MAPAS;
+  return RECURSOS_DA_ROTA[caminho] ?? [];
 }
 
 /**

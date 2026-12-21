@@ -47,6 +47,7 @@ import { VinculosFamiliares } from './VinculosFamiliares';
 import {
   PARAMETRO_DO_MAPA,
   PARAMETRO_DO_PARENTESCO,
+  hrefDoMapa,
   lerAbaDoMapa,
   parentescoPedido,
 } from './navegacao-do-painel';
@@ -537,17 +538,15 @@ export function CelestialDashboard() {
                     )}
                   </TabsContent>
                   {(tipo === 'ocidental' ? ocidental.data?.mapa : data.mapa) ? (
-                    <button
-                      type="button"
+                    // Cada mapa tem a própria página (tarefa 309).
+                    <Link
                       className={styles.primaryButton}
-                      onClick={() =>
-                        setModal(tipo === 'ocidental' ? 'ocidental' : 'mapa')
-                      }
+                      href={hrefDoMapa(tipo)}
                     >
                       <Orbit aria-hidden="true" /> Saber mais
                       <span className="sr-only"> sobre este mapa</span>
                       <ChevronRight aria-hidden="true" />
-                    </button>
+                    </Link>
                   ) : tipo === 'ocidental' && ocidental.error ? (
                     <button
                       type="button"

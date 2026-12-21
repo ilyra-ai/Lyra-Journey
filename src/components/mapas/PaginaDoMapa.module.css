@@ -1,0 +1,114 @@
+/* Página própria de cada mapa (tarefa 309), com os cartões do app. */
+.pagina {
+  display: grid;
+  gap: 22px;
+  padding-bottom: 48px;
+  background: transparent;
+}
+.cabecalho {
+  display: grid;
+  gap: 6px;
+}
+.sobretitulo {
+  font-size: var(--texto-legenda);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: hsl(var(--primary));
+}
+.titulo {
+  margin: 0;
+  font-family: var(--font-celestial-editorial), cursive;
+  font-size: var(--texto-pagina);
+  font-weight: 400;
+  -webkit-text-stroke: 0.028em currentColor;
+  paint-order: stroke fill;
+  line-height: 1.15;
+}
+.descricao {
+  font-size: var(--texto-corpo);
+  color: hsl(var(--muted-foreground));
+}
+.outros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.outro {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 16px 6px 8px;
+  border: 1px solid hsl(var(--primary) / 0.45);
+  border-radius: 999px;
+  font-size: var(--texto-apoio);
+  color: inherit;
+  text-decoration: none;
+  transition: background var(--duracao-rapida, 0.15s) ease;
+}
+.outro:hover {
+  background: hsl(var(--primary) / 0.1);
+}
+.outro[aria-current='page'] {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-weight: 700;
+}
+.outro:focus-visible,
+.link:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+.outro img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.cartao {
+  min-width: 0;
+  padding: clamp(18px, 2.4vw, 28px);
+  border: 1px solid hsl(var(--border) / 0.6);
+  border-radius: 20px;
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+}
+section.cartao {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(18px, 3vw, 40px);
+}
+.desenho {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+.desenho > img {
+  width: min(100%, 320px);
+  height: auto;
+}
+.resumo {
+  display: grid;
+  gap: 10px;
+  font-size: var(--texto-corpo);
+  line-height: 1.55;
+}
+.rotulo {
+  font-family: var(--font-imprima), sans-serif;
+  font-size: var(--texto-cartao);
+  color: hsl(var(--primary));
+}
+.link {
+  color: hsl(var(--primary));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.completo {
+  min-width: 0;
+}
+@media (max-width: 767px) {
+  section.cartao {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
