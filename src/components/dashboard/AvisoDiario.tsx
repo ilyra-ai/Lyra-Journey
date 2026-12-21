@@ -79,8 +79,17 @@ async function inscrever(chavePublica: string) {
   }
 }
 
-/** Aviso diário opcional, desligado por padrão (tarefa 263). */
-export function AvisoDiario({ data }: { data: string }) {
+/**
+ * Aviso diário opcional, desligado por padrão (tarefa 263). Fica no painel
+ * do sino do cabeçalho (`embutido`, tarefa 315).
+ */
+export function AvisoDiario({
+  data,
+  embutido = false,
+}: {
+  data: string;
+  embutido?: boolean;
+}) {
   const carregar = useCallback(() => pedir(), []);
   const { data: lido } = useKeyedResource<EstadoDoAviso | null>(
     data,
@@ -110,7 +119,12 @@ export function AvisoDiario({ data }: { data: string }) {
   }, []);
 
   const estado = novo ?? lido;
-  if (!estado) return null;
+  if (!estado)
+    return embutido ? (
+      <p className={styles.esperando} role="status">
+        Abrindo o aviso diário…
+      </p>
+    ) : null;
   const hora = horaEscolhida ?? estado.hora;
 
   const salvar = async (
@@ -152,7 +166,10 @@ export function AvisoDiario({ data }: { data: string }) {
   };
 
   return (
-    <section className={styles.faixa} aria-labelledby={`${id}-titulo`}>
+    <section
+      className={embutido ? styles.embutido : styles.faixa}
+      aria-labelledby={`${id}-titulo`}
+    >
       <div className={styles.linha}>
         <div>
           <h3 id={`${id}-titulo`}>Aviso diário</h3>

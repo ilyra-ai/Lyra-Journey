@@ -1,0 +1,8 @@
+/* Painel do aviso diário aberto pelo sino do cabeçalho (tarefa 315). */
+.painel {
+  width: min(92vw, 360px);
+  padding: 16px 18px;
+  border: 1px solid hsl(var(--primary) / 0.5);
+  border-radius: 18px;
+  box-shadow: 0 22px 44px -24px hsl(var(--primary) / 0.7);
+}

@@ -7,7 +7,6 @@ import realizacao from '@/assets/celestial/temas/realizacao.png';
 import resistencias from '@/assets/celestial/temas/resistencias.png';
 import type { LeituraDeHoje as Leitura } from '@/lib/painel/leitura-de-hoje';
 
-import { AvisoDiario } from './AvisoDiario';
 import { CartaDoDia } from './CartaDoDia';
 import styles from './LeituraDeHoje.module.css';
 import { PerguntaDaNoite } from './PerguntaDaNoite';
@@ -74,7 +73,6 @@ export function LeituraDeHoje({ leitura }: { leitura: Leitura }) {
         ))}
       </div>
       <CartaDoDia data={leitura.data} />
-      <AvisoDiario data={leitura.data} />
     </section>
   );
 }

@@ -15,12 +15,21 @@
 .linha > div {
   min-width: 0;
 }
-.faixa h3 {
+.embutido .linha {
+  align-items: flex-start;
+}
+.esperando {
+  font-size: var(--texto-apoio);
+  color: hsl(var(--muted-foreground));
+}
+.faixa h3,
+.embutido h3 {
   font-family: var(--font-imprima);
   font-size: var(--texto-cartao);
   color: hsl(var(--primary));
 }
-.faixa p {
+.faixa p,
+.embutido p {
   font-size: var(--texto-apoio);
   color: hsl(var(--muted-foreground));
 }

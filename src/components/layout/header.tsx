@@ -49,6 +49,7 @@ import { MenuDosMapas } from './MenuDosMapas';
 import { MobileSidebar } from './MobileSidebar';
 import { NotificationsMenu } from './NotificationsMenu';
 import { ThemeToggleButton } from '@/components/theme/ThemeControls';
+import { BotaoDoAviso } from './BotaoDoAviso';
 import { ANCORA_PRIVACIDADE_E_DADOS } from '@/components/profile/PrivacyDataCard';
 import {
   getPageMeta,
@@ -278,6 +279,7 @@ export function Header() {
               hrefDoPainel="/"
             />
             <ThemeToggleButton className={styles.iconButton} />
+            <BotaoDoAviso className={styles.iconButton} />
             <PlanFeatureGate features={['personal_notifications']} ocultar>
               <NotificationsMenu iconScale={appConfig.sizing.iconScale} />
             </PlanFeatureGate>

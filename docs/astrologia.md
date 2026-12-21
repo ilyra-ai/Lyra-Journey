@@ -106,7 +106,7 @@ Das 18h às 4h, no fuso do perfil, o Painel faz uma pergunta curta; das 4h às 1
 
 ## Aviso diário opcional (`lib/aviso-diario`, tarefa 263)
 
-Desligado por padrão. No fim da leitura de hoje, a pessoa liga o aviso e escolhe a hora, no fuso do perfil. O servidor confere a cada minuto quem deve ser avisado (`rotina.ts`, iniciada em `src/instrumentation.ts`) e reserva o dia no banco antes de enviar: um aviso por dia, mesmo com várias instâncias, sem nova tentativa se falhar ou se a pessoa não abrir. Com mais de duas horas de atraso, o aviso do dia não sai.
+Desligado por padrão. No sino do cabeçalho, ao lado do botão do tema (tarefa 315), a pessoa liga o aviso e escolhe a hora, no fuso do perfil. O servidor confere a cada minuto quem deve ser avisado (`rotina.ts`, iniciada em `src/instrumentation.ts`) e reserva o dia no banco antes de enviar: um aviso por dia, mesmo com várias instâncias, sem nova tentativa se falhar ou se a pessoa não abrir. Com mais de duas horas de atraso, o aviso do dia não sai.
 
 O envio usa o push do navegador e chega com o app fechado. O pedido vai **sem conteúdo**, assinado com VAPID; o service worker `public/aviso-sw.js` busca o texto em `GET /api/aviso-diario/mensagem` com a sessão da própria pessoa. O texto fala só da Lua e do tema do dia. Sem sessão ou sem rede, aparece uma frase geral. O servidor só envia a endereços do Google, Mozilla, Microsoft e Apple.
 
