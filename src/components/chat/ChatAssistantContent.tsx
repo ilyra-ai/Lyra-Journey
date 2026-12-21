@@ -544,26 +544,39 @@ export function ChatAssistantContent({
     >
       {/* Topo mínimo (tarefa 237): só "Lyra" na fonte de título e o
           contexto discreto; no celular, menu e nova conversa nas pontas. */}
-      <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 pb-1 lg:flex lg:justify-between">
-        {conversas ? (
+      <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 pb-1 lg:flex lg:items-center lg:justify-between">
+        {/* Tarefa 331: no celular e no tablet, "Nova conversa" fica logo
+            abaixo do botão de abrir e recolher as conversas, à esquerda. */}
+        <div className="flex flex-col items-start gap-1 justify-self-start lg:hidden">
+          {conversas ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-11 rounded-full"
+              aria-label="Abrir conversas"
+              aria-expanded={gavetaAberta}
+              onClick={() => aoMudarGaveta?.(true)}
+            >
+              <PanelLeft className="size-5" aria-hidden="true" />
+            </Button>
+          ) : null}
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="size-11 justify-self-start rounded-full lg:hidden"
-            aria-label="Abrir conversas"
-            aria-expanded={gavetaAberta}
-            onClick={() => aoMudarGaveta?.(true)}
+            className="size-11 rounded-full"
+            onClick={novaConversa}
+            disabled={isTyping}
+            aria-label="Nova conversa"
           >
-            <PanelLeft className="size-5" aria-hidden="true" />
+            <SquarePen className="size-5" aria-hidden="true" />
           </Button>
-        ) : (
-          <span aria-hidden="true" className="lg:hidden" />
-        )}
+        </div>
         {/* h2: o h1 da página é o título do cabeçalho do app. */}
         <h2
           id="titulo-do-chat"
-          className="truncate text-center font-display text-3xl leading-tight text-foreground lg:text-left"
+          className="truncate pt-1 text-center font-display text-3xl leading-tight text-foreground lg:pt-0 lg:text-left"
         >
           {chatConfig.assistantTitle}
         </h2>
@@ -577,17 +590,6 @@ export function ChatAssistantContent({
             </div>
           )}
           {administrador ? <ControleDeTreinamento treino={treino} /> : null}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-11 rounded-full lg:hidden"
-            onClick={novaConversa}
-            disabled={isTyping}
-            aria-label="Nova conversa"
-          >
-            <SquarePen className="size-5" aria-hidden="true" />
-          </Button>
         </div>
       </header>
       {!salvarHistorico ? (
