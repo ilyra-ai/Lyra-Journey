@@ -104,7 +104,7 @@ export function LinhaTemporal({
                 type="button"
                 className={styles.dia}
                 aria-current={indice === 0 ? 'date' : undefined}
-                aria-label={`Abrir a leitura de ${COMPLETA.format(data)}: ${[titulo, fase ? `Lua ${fase.toLocaleLowerCase('pt-BR')}${diaLunar === null ? '' : `, ${iluminacao(diaLunar)}% iluminada`}` : null].filter(Boolean).join(', ')}`}
+                aria-label={`${indice === 0 ? 'Abrir a leitura de' : 'Ver a prévia de'} ${COMPLETA.format(data)}: ${[titulo, fase ? `Lua ${fase.toLocaleLowerCase('pt-BR')}${diaLunar === null ? '' : `, ${iluminacao(diaLunar)}% iluminada`}` : null].filter(Boolean).join(', ')}`}
                 onClick={() => onAbrir(item)}
               >
                 <span className={styles.arte}>

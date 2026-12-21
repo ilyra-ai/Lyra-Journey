@@ -159,6 +159,30 @@ function ResumosDoDia({ dia }: { dia: Dia }) {
   );
 }
 
+/**
+ * Dia futuro na Linha temporal (tarefa 340): só um super resumo, com o
+ * convite em destaque para voltar no dia. A leitura completa é a de hoje.
+ */
+function PreviaDoDia({ dia }: { dia: Dia }) {
+  return (
+    <>
+      <p className={styles.voltarNoDia}>
+        <span aria-hidden="true">🌙✨</span>
+        <span>
+          <strong>Volte em {formatarData(dia.data)}</strong> para ver a leitura
+          completa desse dia. A de hoje está sempre disponível por inteiro.
+        </span>
+      </p>
+      {dia.dia ? (
+        <p className={styles.superResumo}>
+          <strong>Lua em {dia.dia.signoDaLua}</strong>
+          {dia.dia.pessoal ? ` · ${dia.dia.pessoal.tara.sentido}.` : '.'}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 const semAssinatura = () => () => undefined;
 /** Tira um atalho do menu da URL sem recarregar (Next sincroniza a busca). */
 function tirarDaUrl(parametro: string) {
@@ -290,6 +314,7 @@ export function CelestialDashboard() {
   };
   const hoje = data?.dias[0];
   const dia = diaSelecionado ?? hoje;
+  const diaFuturo = Boolean(dia && data?.hoje && dia.data > data.hoje);
   // Alma Gêmea liberada no plano (tarefa 375) para o convite do topo; o
   // cartão ao lado de Seu signo aparece para todos (a página explica o plano).
   const almaGemea = rotaLiberada('/conexoes');
@@ -712,11 +737,15 @@ export function CelestialDashboard() {
                 ? 'Seus mapas pessoais'
                 : modalAberto === 'signo'
                   ? `${signoAtivo ?? 'Signo'} ${noOcidental ? 'ocidental' : 'védico'} · ${nome}`
-                  : `Leitura do dia · ${dia ? formatarData(dia.data) : ''}`}
+                  : diaFuturo
+                    ? `Prévia do dia · ${dia ? formatarData(dia.data) : ''}`
+                    : `Leitura do dia · ${dia ? formatarData(dia.data) : ''}`}
           </DialogTitle>
           <DialogDescription>
             {modalAberto === 'dia'
-              ? 'Três perspectivas do seu mapa e o contexto calculado para a data selecionada.'
+              ? diaFuturo
+                ? 'Um super resumo do dia. A leitura completa abre no próprio dia.'
+                : 'Três perspectivas do seu mapa e o contexto calculado para a data selecionada.'
               : modalAberto === 'ocidental'
                 ? `O céu do dia em que você nasceu.${
                     ocidental.data?.mapa && 'planetas' in ocidental.data.mapa
@@ -801,7 +830,11 @@ export function CelestialDashboard() {
               )}
             </section>
           ) : dia ? (
-            <ResumosDoDia dia={dia} />
+            diaFuturo ? (
+              <PreviaDoDia dia={dia} />
+            ) : (
+              <ResumosDoDia dia={dia} />
+            )
           ) : null}
         </DialogContent>
       </Dialog>

@@ -1344,3 +1344,32 @@
     margin-top: 14px;
   }
 }
+/* Prévia de dia futuro (tarefa 340): convite em destaque e super resumo. */
+.voltarNoDia {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid hsl(var(--primary) / 0.55);
+  border-left-width: 4px;
+  border-radius: 14px;
+  background: linear-gradient(
+    120deg,
+    hsl(var(--primary) / 0.2),
+    hsl(var(--primary) / 0.05)
+  );
+  font-size: var(--texto-corpo);
+  line-height: 1.45;
+}
+.voltarNoDia > span:first-child {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.voltarNoDia strong {
+  color: hsl(var(--primary));
+}
+.superResumo {
+  margin-top: 14px;
+  font-size: var(--texto-corpo);
+  line-height: 1.5;
+}
