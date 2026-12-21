@@ -236,10 +236,10 @@ export function BillingReturnExperience({
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => router.push('/profile')}
+                  onClick={() => router.push('/planos#sua-assinatura')}
                 >
                   <ArrowLeft className="h-4 w-4" />
-                  Voltar para minha conta
+                  Ver minha assinatura
                 </Button>
               </div>
             </CardContent>

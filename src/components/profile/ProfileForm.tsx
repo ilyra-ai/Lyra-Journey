@@ -53,7 +53,6 @@ import { TimeInput } from '@/components/ui/time-input';
 import { AvatarUploader } from './AvatarUploader';
 import { HabitList } from './HabitList';
 import { GradeDeCartoesDoPerfil } from './GradeDeCartoesDoPerfil';
-import { AccountSubscriptionCard } from '@/components/subscription/AccountSubscriptionCard';
 import { MenstrualCycleSettings } from './MenstrualCycleSettings';
 import { BotaoChavesDeAcesso } from './ChavesDeAcesso';
 import { BotaoEmailESenha } from './EmailESenha';
@@ -707,7 +706,6 @@ export function ProfileForm() {
           <HabitList />
         ) : null}
         {genderWatch === 'female' ? <MenstrualCycleSettings /> : null}
-        <AccountSubscriptionCard />
         <PurchaseHistoryCard />
         <PrivacyDataCard />
       </GradeDeCartoesDoPerfil>

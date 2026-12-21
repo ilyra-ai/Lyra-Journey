@@ -24,6 +24,23 @@ function formatDate(dateString: string) {
   }).format(new Date(dateString));
 }
 
+/** Status da assinatura em pt-BR (valores da Stripe e do app). */
+const STATUS_DA_ASSINATURA: Record<string, string> = {
+  active: 'Ativa',
+  trialing: 'Em período de teste',
+  past_due: 'Pagamento atrasado',
+  unpaid: 'Não paga',
+  incomplete: 'Pagamento incompleto',
+  incomplete_expired: 'Pagamento expirado',
+  paused: 'Pausada',
+  canceled: 'Cancelada',
+  replaced: 'Substituída',
+};
+
+export function statusDaAssinatura(status: string) {
+  return STATUS_DA_ASSINATURA[status] ?? 'Em atualização';
+}
+
 export function AccountSubscriptionCard() {
   const { data, loading } = useAccountSubscription();
 
@@ -96,7 +113,9 @@ export function AccountSubscriptionCard() {
               <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
               Status
             </div>
-            <p className="text-sm font-semibold capitalize">{data.status}</p>
+            <p className="text-sm font-semibold">
+              {statusDaAssinatura(data.status)}
+            </p>
             <p className="mt-1 text-xs text-muted-foreground">
               Início em {formatDate(data.startsAt)}
             </p>

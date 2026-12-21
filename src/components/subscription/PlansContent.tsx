@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Check, RefreshCw, Sparkle, Star } from 'lucide-react';
+import { AccountSubscriptionCard } from '@/components/subscription/AccountSubscriptionCard';
 import { BillingActionPanel } from '@/components/subscription/BillingActionPanel';
 import { SeuUsoDeIa } from './SeuUsoDeIa';
 import { PlanBadge } from '@/components/subscription/PlanBadge';
@@ -255,7 +256,7 @@ export function PlansContent({
                       <p className={estilo.miudo}>
                         {atual
                           ? 'Você já está neste plano.'
-                          : 'Seu plano atual já oferece um nível superior. Para alterar ou encerrar uma assinatura, consulte a gestão de cobrança no seu perfil.'}
+                          : 'Seu plano atual já oferece um nível superior. Para alterar ou encerrar a assinatura, use Sua assinatura, nesta página.'}
                       </p>
                     </>
                   ) : (
@@ -298,6 +299,17 @@ export function PlansContent({
             revisar as condições antes de concluir.
           </p>
         </div>
+      )}
+      {/* A assinatura (ciclo, status, consumo e ações) fica só aqui em
+          Planos (tarefa 351); o pop-up compacto não repete o quadro. */}
+      {compacto ? null : (
+        <section
+          id="sua-assinatura"
+          aria-label="Sua assinatura"
+          className="mt-8 scroll-mt-24"
+        >
+          <AccountSubscriptionCard />
+        </section>
       )}
       <SeuUsoDeIa />
     </div>
