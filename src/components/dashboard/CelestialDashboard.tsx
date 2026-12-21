@@ -45,7 +45,6 @@ import { BotaoDaLyra } from './BotaoDaLyra';
 import { CartaDoDia } from './CartaDoDia';
 import { AvisoDeAmanha, LeituraDeHoje } from './LeituraDeHoje';
 import { LinhaTemporal } from './LinhaTemporal';
-import { LuaDaSemana } from './LuaDaSemana';
 import { MolduraCelestial } from './MolduraCelestial';
 import { PrevencaoCard } from './PrevencaoCard';
 import { VinculosFamiliares } from './VinculosFamiliares';
@@ -613,29 +612,11 @@ export function CelestialDashboard() {
               />
             </div>
           </div>
-          {/* Tarefa 333: o aviso de amanhã vem logo acima da Lua da semana. */}
+          {/* Tarefa 333: o aviso de amanhã vem logo acima da Lua da semana,
+              que desde a tarefa 334 faz parte da Linha temporal. */}
           {data.leituraDeHoje?.amanha ? (
             <AvisoDeAmanha amanha={data.leituraDeHoje.amanha} />
           ) : null}
-          <div className={styles.bottomGrid}>
-            <section
-              className={cn(styles.card, styles.timelineCard)}
-              aria-labelledby="titulo-lua-da-semana"
-            >
-              <h2 id="titulo-lua-da-semana">Lua da semana</h2>
-              {data.luaDaSemana ? (
-                <LuaDaSemana
-                  semana={data.luaDaSemana}
-                  temaDeHoje={temaDeHoje}
-                  onAbrir={abrirDia}
-                />
-              ) : (
-                <p>
-                  Informe sua cidade no perfil para ver a Lua da sua semana.
-                </p>
-              )}
-            </section>
-          </div>
           {data.dias.length > 1 ? (
             <section
               className={cn(
@@ -649,6 +630,7 @@ export function CelestialDashboard() {
                 tituloId="titulo-linha-temporal"
                 dias={data.dias}
                 temaDeHoje={temaDeHoje}
+                sul={data.luaDaSemana?.sul}
                 onAbrir={abrirDia}
               />
             </section>

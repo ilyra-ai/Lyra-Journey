@@ -1,6 +1,7 @@
 import { MousePointerClick } from 'lucide-react';
 import Image from 'next/image';
 
+import { faseDaLua } from '@/lib/astrology/fase-da-lua';
 import type { DiaDoPainel } from '@/lib/painel/lua-da-semana';
 
 import { arteDoTema } from './temas-do-dia';
@@ -18,20 +19,49 @@ const COMPLETA = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'UTC',
 });
 
+const RAIO = 10;
+
+/** A parte iluminada da Lua no dia lunar (0 a 29), 12 graus por dia. */
+function parteIluminada(diaLunar: number) {
+  const cosseno = Math.cos(((diaLunar + 0.5) * 12 * Math.PI) / 180);
+  const largura = Math.abs(cosseno * RAIO).toFixed(2);
+  return `M0 ${-RAIO}A${RAIO} ${RAIO} 0 0 1 0 ${RAIO}A${largura} ${RAIO} 0 0 ${cosseno > 0 ? 0 : 1} 0 ${-RAIO}Z`;
+}
+
+/** A Lua do dia (vinda da antiga Lua da semana, tarefa 260). */
+function DesenhoDaLua({ diaLunar, sul }: { diaLunar: number; sul: boolean }) {
+  // À direita na crescente; a minguante e o hemisfério sul invertem o lado.
+  const espelhada = diaLunar >= 15 !== sul;
+  return (
+    <svg className={styles.lua} viewBox="-11 -11 22 22" aria-hidden="true">
+      <circle r={RAIO} className={styles.sombra} />
+      <path
+        d={parteIluminada(diaLunar)}
+        className={styles.luz}
+        transform={espelhada ? 'scale(-1 1)' : undefined}
+      />
+    </svg>
+  );
+}
+
 /**
  * Os próximos sete dias (tarefa 304), no desenho do anexo da tarefa 320:
  * cartões de vidro com a arte do tema por cima, um fio dourado em onda que
- * passa pelas datas e o dia de hoje em destaque.
+ * passa pelas datas e o dia de hoje em destaque. Desde a tarefa 334 cada
+ * dia traz também a fase da Lua: a Lua da semana virou parte deste cartão.
  */
 export function LinhaTemporal({
   tituloId,
   dias,
   temaDeHoje,
+  sul = true,
   onAbrir,
 }: {
   tituloId: string;
   dias: DiaDoPainel[];
   temaDeHoje?: string;
+  /** No hemisfério sul o lado iluminado da Lua aparece invertido. */
+  sul?: boolean;
   onAbrir: (dia: DiaDoPainel) => void;
 }) {
   return (
@@ -42,7 +72,7 @@ export function LinhaTemporal({
             ✦
           </span>
           Linha temporal
-          <small>· Seu mapa nos próximos 7 dias</small>
+          <small>· Seu mapa e a Lua nos próximos 7 dias</small>
         </h2>
         <span className={styles.dica}>
           <MousePointerClick aria-hidden="true" /> Clique na data
@@ -57,13 +87,15 @@ export function LinhaTemporal({
           const arte = arteDoTema(tema);
           const titulo = tema ?? item.dia?.yoga.nome ?? 'Leitura do dia';
           const quando = DIA_E_MES.format(data);
+          const fase = item.dia ? faseDaLua(item.dia.tithi) : null;
+          const diaLunar = item.dia ? item.dia.tithi.indice : null;
           return (
             <li key={item.data}>
               <button
                 type="button"
                 className={styles.dia}
                 aria-current={indice === 0 ? 'date' : undefined}
-                aria-label={`Abrir a leitura de ${COMPLETA.format(data)}: ${titulo}`}
+                aria-label={`Abrir a leitura de ${COMPLETA.format(data)}: ${[titulo, fase ? `Lua ${fase.toLocaleLowerCase('pt-BR')}` : null].filter(Boolean).join(', ')}`}
                 onClick={() => onAbrir(item)}
               >
                 <span className={styles.arte}>
@@ -96,6 +128,14 @@ export function LinhaTemporal({
                   {indice === 0 ? <strong>Hoje</strong> : null}
                   {quando}
                 </time>
+                {fase ? (
+                  <span className={styles.fase}>
+                    {diaLunar === null ? null : (
+                      <DesenhoDaLua diaLunar={diaLunar} sul={sul} />
+                    )}
+                    {fase}
+                  </span>
+                ) : null}
               </button>
             </li>
           );

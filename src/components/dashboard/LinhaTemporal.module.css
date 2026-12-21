@@ -235,3 +235,30 @@
     transition: none;
   }
 }
+
+/* Fase da Lua de cada dia (tarefa 334: a Lua da semana entrou aqui). */
+.fase {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 6px;
+  max-width: 100%;
+  color: hsl(var(--muted-foreground));
+  font-size: var(--texto-legenda);
+  line-height: 1.2;
+}
+.lua {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  filter: drop-shadow(0 0 4px hsl(43 74% 62% / 0.45));
+}
+.sombra {
+  fill: hsl(var(--primary) / 0.16);
+  stroke: hsl(var(--primary) / 0.55);
+  stroke-width: 0.7;
+}
+.luz {
+  fill: hsl(43 74% 62%);
+}
