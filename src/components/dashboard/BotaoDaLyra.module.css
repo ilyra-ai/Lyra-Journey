@@ -1,5 +1,6 @@
-/* Atalho flutuante para /chat (tarefa 251): pílula pequena e translúcida,
-   no dourado do app, que não disputa atenção com o conteúdo do painel. */
+/* Atalho flutuante para /chat (tarefa 251), no desenho da tarefa 317:
+   pílula compacta com borda dourada, o símbolo da Lyra num círculo, título,
+   linha de apoio e seta. Creme no tema claro, grafite no escuro. */
 .botao {
   position: fixed;
   z-index: 40;
@@ -7,28 +8,27 @@
   bottom: max(20px, env(safe-area-inset-bottom));
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 4px 16px 4px 4px;
-  border: 1px solid rgb(241 223 148 / 0.35);
+  gap: 10px;
+  min-height: 48px;
+  padding: 4px 12px 4px 4px;
+  border: 1.5px solid #d9b45a;
   border-radius: 999px;
-  background: rgb(24 25 31 / 0.72);
-  color: #f1df94;
-  font-family: var(--font-varela), sans-serif;
-  font-size: var(--texto-apoio);
-  letter-spacing: 0.01em;
+  background: rgb(36 37 44 / 0.94);
+  color: #f6efe2;
   text-decoration: none;
-  box-shadow: 0 8px 22px -10px rgb(0 0 0 / 0.55);
+  box-shadow:
+    0 10px 24px -12px rgb(0 0 0 / 0.6),
+    0 0 0 1px rgb(217 180 90 / 0.12) inset;
   backdrop-filter: blur(10px);
   transition:
     transform 0.2s ease,
-    box-shadow 0.2s ease,
-    border-color 0.2s ease;
+    box-shadow 0.2s ease;
 }
 .botao:hover {
   transform: translateY(-1px);
-  border-color: rgb(241 223 148 / 0.6);
-  box-shadow: 0 12px 26px -10px rgb(0 0 0 / 0.6);
+  box-shadow:
+    0 14px 28px -12px rgb(0 0 0 / 0.65),
+    0 0 18px -6px rgb(217 180 90 / 0.55);
 }
 .botao:focus-visible {
   outline: 2px solid hsl(var(--ring));
@@ -36,36 +36,87 @@
 }
 .icone {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid #d9b45a;
   border-radius: 50%;
-  background: rgb(241 223 148 / 0.14);
+  background: #16171c;
+  color: #e3bd5f;
 }
-.icone > * {
-  width: 22px;
-  height: 22px;
+.icone > svg {
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 0 3px rgb(227 189 95 / 0.45));
 }
+.brilho {
+  fill: currentColor;
+  opacity: 0;
+}
+:global(html.light) .brilho {
+  opacity: 0.18;
+}
+:global(html.light) .icone > svg {
+  filter: none;
+}
+.texto {
+  display: grid;
+  line-height: 1.15;
+}
+.titulo {
+  font-family: var(--font-imprima), sans-serif;
+  font-size: var(--texto-apoio);
+  font-weight: 600;
+}
+.apoio {
+  color: #c9b89c;
+  font-family: var(--font-imprima), sans-serif;
+  font-size: var(--texto-legenda);
+}
+.estrela {
+  color: #e3bd5f;
+}
+.seta {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-left: 4px;
+  color: #d9b45a;
+}
+
 :global(html.light) .botao {
-  border-color: rgb(122 85 18 / 0.25);
-  background: rgb(255 252 244 / 0.86);
-  color: #7a5512;
-  box-shadow: 0 8px 22px -12px rgb(84 58 22 / 0.45);
-}
-:global(html.light) .botao:hover {
-  border-color: rgb(122 85 18 / 0.45);
+  border-color: #c9a14a;
+  background: rgb(250 248 244 / 0.96);
+  color: #2e2219;
+  box-shadow:
+    0 10px 24px -14px rgb(84 58 22 / 0.5),
+    0 0 0 1px rgb(201 161 74 / 0.12) inset;
 }
 :global(html.light) .icone {
-  background: rgb(122 85 18 / 0.1);
+  border-color: #dcbf7f;
+  background: radial-gradient(
+    circle at 50% 35%,
+    rgb(227 189 95 / 0.22),
+    transparent 60%
+  );
+  color: #c49a2c;
+}
+:global(html.light) .apoio {
+  color: #6b5a48;
+}
+:global(html.light) .estrela,
+:global(html.light) .seta {
+  color: #c49a2c;
 }
 
 /* Celular: só o símbolo, num círculo de 48 px (alvo de toque confortável). */
 @media (max-width: 639px) {
   .botao {
-    min-height: 48px;
-    padding: 5px;
+    padding: 4px;
   }
-  .texto {
+  .texto,
+  .seta {
     display: none;
   }
 }

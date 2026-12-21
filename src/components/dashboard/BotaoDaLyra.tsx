@@ -1,6 +1,7 @@
+import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 
-import { SimboloILyra } from '@/components/marca/ilyra/SimboloILyra';
+import { DESENHO_DO_LOGO as LOGO } from '@/components/marca/ilyra/desenho';
 
 import estilo from './BotaoDaLyra.module.css';
 
@@ -19,11 +20,26 @@ export function BotaoDaLyra() {
       prefetch={false}
     >
       <span className={estilo.icone} aria-hidden="true">
-        <SimboloILyra detalhe="simples" />
+        {/* O "i" do logo com Vega no lugar do pingo, como no anexo. */}
+        <svg viewBox="-32 4 148 148">
+          <circle
+            cx={LOGO.brilho[0]}
+            cy={LOGO.brilho[1]}
+            r={LOGO.brilho[2] * 0.62}
+            className={estilo.brilho}
+          />
+          <path d={LOGO.vega} fill="currentColor" />
+          <path d={LOGO.i} fill="currentColor" />
+        </svg>
       </span>
+      {/* Pílula do anexo da tarefa 317: título, linha de apoio e seta. */}
       <span className={estilo.texto} aria-hidden="true">
-        Converse com a Lyra
+        <span className={estilo.titulo}>Converse com a Lyra</span>
+        <span className={estilo.apoio}>
+          <span className={estilo.estrela}>✦</span> Sua guia astrológica
+        </span>
       </span>
+      <ChevronRight className={estilo.seta} aria-hidden="true" />
     </Link>
   );
 }
