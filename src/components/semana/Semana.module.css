@@ -272,8 +272,19 @@
   .abas button {
     padding-inline: 8px;
   }
+  /* Uma coluna só (tarefa 327): imagem e textos do dia ficam centralizados,
+     como nos cartões pequenos dos dias. */
   .leitura {
     grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+  .leitura .quando,
+  .leitura .passos {
+    justify-content: center;
+  }
+  .leitura .conselho {
+    margin-inline: auto;
   }
   .arteGrande {
     max-width: 132px;
