@@ -45,6 +45,19 @@ export function LeituraDeHoje({ leitura }: { leitura: Leitura }) {
           <p>{leitura.resumo}</p>
         </div>
       </header>
+      {/* O porquê do dia, lido no mapa da pessoa (tarefa 311). */}
+      {leitura.paraVoce.length ? (
+        <section className={styles.paraVoce} aria-labelledby="titulo-para-voce">
+          <h3 id="titulo-para-voce">
+            <span aria-hidden="true">✨</span> Para você, hoje
+          </h3>
+          <ul>
+            {leitura.paraVoce.map((frase) => (
+              <li key={frase}>{frase}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <SequenciaDeDias data={leitura.data} />
       <PerguntaDaNoite data={leitura.data} />
       <h3 className={styles.comoSera}>

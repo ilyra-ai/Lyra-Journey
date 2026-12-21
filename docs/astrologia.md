@@ -79,6 +79,8 @@ Cada comparação fica em `almas_gemeas_do_titular` (migration 096), cifrada com
 
 `lib/painel/leitura-de-hoje.ts` monta Dicas, Possíveis conflitos, O que fazer e O que evitar a cada `GET /api/astrologia/painel`, com a hora de agora e fora do cálculo guardado em `astrological_daily_panels`; de amanhã sai só uma frase. Ao mostrar a leitura, o painel chama `POST /api/astrologia/painel/presenca`, que grava uma linha por pessoa e por dia em `dias_com_a_lyra` (migration 097), com a data do servidor no fuso do perfil. `lib/presenca/sequencia.ts` calcula a sequência: um dia sem abrir vira pausa e não quebra a conta, uma vez a cada 7 dias; dois dias seguidos sem abrir recomeçam. As datas entram na exportação da própria pessoa.
 
+**Para você, hoje (tarefa 311).** Acima dos quatro blocos, até três frases explicam o dia pelo mapa da própria pessoa: a área da vida por onde a Lua passa, contada do ascendente (casa inteira); os planetas de nascimento que estão no signo da Lua de hoje, ou a volta da Lua ao signo natal; e o tom do dia junto da Lua de nascimento. Sem mapa natal o bloco não aparece. O teste compara dois mapas no mesmo céu e exige textos diferentes em todos os dias, em linguagem simples.
+
 ## Os quatro mapas da pessoa no cartão do Painel (tarefa 306)
 
 `components/dashboard/MapasDaPessoa.tsx` desenha, em cada aba do cartão, o mapa calculado da própria pessoa no lugar da ilustração:

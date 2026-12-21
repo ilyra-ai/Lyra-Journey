@@ -1,8 +1,8 @@
 import { faseDaLua } from '@/lib/astrology/fase-da-lua';
 import type { PainelCelestial } from '@/lib/astrology/painel-celestial';
-import { NAKSHATRAS } from '@/lib/astrology/sideral';
+import { NAKSHATRAS, SIGNOS } from '@/lib/astrology/sideral';
 import { NAKSHATRA_INFO, NATUREZA } from '@/lib/coach/conhecimento';
-import { grahaPorNome } from '@/lib/coach/leitura-conhecimento';
+import { GRAHA_INFO, grahaPorNome } from '@/lib/coach/leitura-conhecimento';
 import {
   AREA_DO_MAPA,
   CLIMA_DA_NATUREZA,
@@ -22,6 +22,11 @@ export interface LeituraDeHoje {
   /** Tema do dia, para a ilustração; null sem mapa pessoal. */
   tema: string | null;
   resumo: string;
+  /**
+   * Por que o dia é assim para esta pessoa (tarefa 311): frases tiradas do
+   * mapa dela, nunca genéricas. Vazio sem mapa natal.
+   */
+  paraVoce: string[];
   dicas: string[];
   conflitos: string[];
   fazer: string[];
@@ -130,6 +135,57 @@ function proximoBomHorario(dia: DiaDoPainel, agora: Date) {
     : `Bom horário para ${uso}: das ${inicio} às ${fim}.`;
 }
 
+type MapaDoPainel = NonNullable<PainelCelestial['mapa']>;
+type TaraDoDia = NonNullable<DiaDoPainel['pessoal']>['tara'];
+
+/**
+ * O dia lido no mapa da pessoa (tarefa 311): a área da vida por onde a Lua
+ * passa, contada do ascendente; os planetas de nascimento que ela toca; e o
+ * tom que o dia ganha com a Lua natal. Só entra o que o mapa sustenta.
+ */
+function lerParaVoce(
+  mapa: MapaDoPainel | null,
+  dia: DiaDoPainel,
+  tara: TaraDoDia | null
+): string[] {
+  if (!mapa) return [];
+  const frases: string[] = [];
+  const signoDaLua = SIGNOS.indexOf(dia.signoDaLua as (typeof SIGNOS)[number]);
+  if (mapa.lagna && signoDaLua >= 0) {
+    const casa = ((signoDaLua - mapa.lagna.indiceDoSigno + 12) % 12) + 1;
+    frases.push(
+      `No seu mapa, a Lua de hoje passa pela área de ${AREA_DO_MAPA[casa - 1]} (casa ${casa}, contada do seu ascendente em ${mapa.lagna.signo}): é um dia que favorece ${TEMA_DA_AREA[casa - 1]}.`
+    );
+  }
+  const tocados = mapa.planetas.filter(
+    (p) =>
+      p.signo === dia.signoDaLua &&
+      p.graha !== 'rahu' &&
+      p.graha !== 'ketu' &&
+      p.graha !== 'lua'
+  );
+  if (mapa.lua.signo === dia.signoDaLua) {
+    frases.push(
+      `A Lua volta hoje a ${dia.signoDaLua}, o signo em que estava quando você nasceu: as emoções ficam mais à flor da pele, então reserve um tempo só seu.`
+    );
+  } else if (tocados.length) {
+    const nomes = tocados.map((p) => GRAHA_INFO[p.graha].nome);
+    const lista = new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(
+      nomes
+    );
+    const temas = tocados.map((p) => GRAHA_INFO[p.graha].tema).join('; ');
+    frases.push(
+      `Ela passa por ${dia.signoDaLua}, onde ${tocados.length > 1 ? 'estão' : 'está'} ${tocados.length > 1 ? 'os seus' : 'o seu'} ${lista} de nascimento: ${temas} ${tocados.length > 1 ? 'ficam' : 'fica'} em evidência hoje.`
+    );
+  }
+  if (tara) {
+    frases.push(
+      `Junto da sua Lua de nascimento em ${mapa.lua.signo}, o dia ganha o tom de ${tara.tema}: ${tara.conselho}.`
+    );
+  }
+  return frases;
+}
+
 function resumoDeAmanha(proximo: PainelCelestial['dias'][number] | undefined) {
   if (!proximo?.dia) return null;
   const { dia } = proximo;
@@ -203,6 +259,7 @@ export function lerHoje(
         ? `Hoje é dia de ${tara.tema}`
         : `Hoje o clima é ${clima}`,
     resumo: `Lua ${faseDaLua(dia.tithi).toLocaleLowerCase('pt-BR')} em ${dia.signoDaLua}, em um dia de clima ${clima}.`,
+    paraVoce: lerParaVoce(painel.mapa, dia, tara),
     dicas: limpar(dicas),
     conflitos: conflitos.some(Boolean)
       ? limpar(conflitos)

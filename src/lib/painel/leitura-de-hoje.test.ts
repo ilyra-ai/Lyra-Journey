@@ -52,6 +52,29 @@ describe('leitura de hoje no painel (tarefa 258)', () => {
     expect(titulos.size).toBeGreaterThan(5);
   });
 
+  it('explica o dia pelo mapa da pessoa, não com texto genérico (tarefa 311)', () => {
+    const outro: PerfilAstrologico = {
+      ...PERFIL,
+      nascimento: { ...PERFIL.nascimento, data: '1975-02-03', hora: '06:10' },
+    };
+    let diferentes = 0;
+    for (let dia = 1; dia <= 14; dia += 1) {
+      const instante = `2027-03-${String(dia).padStart(2, '0')}T15:00:00Z`;
+      const minha = ler(instante)!;
+      const dela = ler(instante, outro)!;
+      for (const leitura of [minha, dela]) {
+        expect(leitura.paraVoce.length).toBeGreaterThanOrEqual(2);
+        expect(leitura.paraVoce[0]).toMatch(
+          /^No seu mapa, a Lua de hoje passa pela área de .+ \(casa \d{1,2}, contada do seu ascendente em /
+        );
+        expect(termoTecnicoEm(leitura.paraVoce.join(' '))).toBeNull();
+      }
+      if (minha.paraVoce.join() !== dela.paraVoce.join()) diferentes += 1;
+    }
+    // O mesmo céu, lido em dois mapas, dá explicações diferentes.
+    expect(diferentes).toBe(14);
+  });
+
   it('vira o dia pelo fuso da pessoa, não pelo UTC', () => {
     expect(ler('2026-12-21T02:59:00Z')!.data).toBe('2026-12-20');
     const virou = ler('2026-12-21T03:00:00Z')!;
@@ -88,6 +111,7 @@ describe('leitura de hoje no painel (tarefa 258)', () => {
     expect(semNascimento.tema).toBeNull();
     expect(semNascimento.titulo).toMatch(/^Hoje o clima é /);
     expect(semNascimento.conflitos).toHaveLength(1);
+    expect(semNascimento.paraVoce).toEqual([]);
     expect(
       ler('2026-12-21T15:00:00Z', {
         ...PERFIL,
