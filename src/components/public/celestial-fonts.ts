@@ -7,12 +7,48 @@ const titulo = localFont({
   display: 'swap',
 });
 
+/**
+ * Fonte padrão do app (tarefa 322): a Imprima só tem o regular; negrito,
+ * seminegrito e itálicos vêm da Lyra Texto, derivada dela (mesma licença
+ * OFL). Tudo fica numa família só e é servido pelo próprio app, então o
+ * texto sai certo mesmo para quem não tem a fonte instalada.
+ */
 const texto = localFont({
-  src: '../../assets/fonts/imprima/Imprima-Regular.ttf',
+  src: [
+    {
+      path: '../../assets/fonts/imprima/Imprima-Regular.ttf',
+      weight: '400',
+      style: 'normal',
+    },
+    {
+      path: '../../assets/fonts/lyra-texto/LyraTexto-Italic.otf',
+      weight: '400',
+      style: 'italic',
+    },
+    {
+      path: '../../assets/fonts/lyra-texto/LyraTexto-SemiBold.otf',
+      weight: '500 600',
+      style: 'normal',
+    },
+    {
+      path: '../../assets/fonts/lyra-texto/LyraTexto-SemiBoldItalic.otf',
+      weight: '500 600',
+      style: 'italic',
+    },
+    {
+      path: '../../assets/fonts/lyra-texto/LyraTexto-Bold.otf',
+      weight: '700 900',
+      style: 'normal',
+    },
+    {
+      path: '../../assets/fonts/lyra-texto/LyraTexto-BoldItalic.otf',
+      weight: '700 900',
+      style: 'italic',
+    },
+  ],
   // Iguala a altura das minúsculas (0,52) à da fonte de reserva (tarefa 249).
   declarations: [{ prop: 'size-adjust', value: '104%' }],
   variable: '--font-imprima',
-  weight: '400',
   display: 'swap',
 });
 

@@ -88,7 +88,13 @@ Marca **iLyra** (tarefa 173), aprovada pelo titular em 24/11/2026. A companheira
 - Contorno de campo (`--input`) e de controle (`--control`) com 3:1 ou mais
   sobre cartão, fundo, muted, secondary e popover nos dois temas
   (`src/app/tema.test.ts`).
-- Títulos em Space Grotesk semibold (`font-display`), texto em Inter.
+- Títulos em Space Grotesk semibold (`font-display`). Texto padrão
+  (`font-sans`) em **Imprima + Lyra Texto** (tarefa 322): a Imprima dá o
+  regular e a Lyra Texto, derivada dela, dá seminegrito, negrito e itálicos,
+  numa família só (`--font-imprima`, em `celestial-fonts.ts`). Os arquivos
+  ficam em `src/assets/fonts/imprima` e `src/assets/fonts/lyra-texto`, com a
+  licença OFL, e são servidos pelo próprio app: quem não tem a fonte
+  instalada vê o texto igual.
   Rótulos pequenos em `text-sm font-medium text-muted-foreground`, sem caixa
   alta. Métricas em `font-display` (não `font-mono`).
 - Escala única de texto (tarefa 249), em `globals.css`, com seis tamanhos:

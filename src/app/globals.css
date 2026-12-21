@@ -15,7 +15,8 @@
   `.dark` e as variáveis do next/font continuam valendo onde forem aplicados.
 */
 @theme inline {
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  /* Fonte padrão: Imprima + Lyra Texto (tarefa 322). */
+  --font-sans: var(--font-imprima), system-ui, sans-serif;
   --font-display: var(--font-space-grotesk), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), monospace;
 
