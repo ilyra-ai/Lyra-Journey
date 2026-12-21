@@ -13,6 +13,13 @@ import {
   ponto,
   RAIOS,
 } from '@/lib/astrology/roda-ocidental';
+import {
+  atributosDaDica,
+  casaDoSigno,
+  dicaDaCasa,
+  dicaDoAstro,
+  dicaDoSigno,
+} from '@/lib/astrology/dicas-da-roda';
 import { acomodarNosSignos, esquerdaDaRoda } from '@/lib/astrology/roda-vedica';
 import type { MapaNatalJson } from '@/lib/astrology/serializacao';
 import type { MapaOcidentalDoTitular } from '@/lib/astrology/tropical-do-perfil';
@@ -24,6 +31,7 @@ import {
 } from '@/lib/lyra/score-de-acao';
 import { cn } from '@/lib/utils';
 
+import { DicaDaRoda } from './DicaDaRoda';
 import roda from './MapaOcidental.module.css';
 import styles from './MapasDaPessoa.module.css';
 import {
@@ -63,9 +71,10 @@ function Figura({
 }) {
   return (
     <figure className={cn(styles.figura, roda.paleta, className)}>
-      <div className={styles.desenho} role="img" aria-label={rotulo}>
+      {/* Passar o mouse, ou tocar, mostra o nome e uma frase (tarefa 310). */}
+      <DicaDaRoda className={styles.desenho} role="img" aria-label={rotulo}>
         {children}
-      </div>
+      </DicaDaRoda>
       <figcaption>{legenda}</figcaption>
     </figure>
   );
@@ -214,6 +223,19 @@ export function MapaVedicoDaPessoa({
           );
         })}
         <circle cx={CENTRO} cy={CENTRO} r="60" className={styles.miolo} />
+        {SIGNOS.map((signo, i) => (
+          <path
+            key={`alvo-${signo}`}
+            d={fatia(i * 30, 30, RAIOS.fora, 60, esquerda)}
+            className={styles.alvo}
+            {...atributosDaDica(
+              dicaDoSigno(
+                i,
+                lagna ? casaDoSigno(i, lagna.indiceDoSigno) : undefined
+              )
+            )}
+          />
+        ))}
         {astros.map((astro) => {
           const exato = ponto(astro.longitude, RAIOS.zodiaco, esquerda);
           const esfera = ponto(astro.posicaoNoDesenho, 322, esquerda);
@@ -223,7 +245,11 @@ export function MapaVedicoDaPessoa({
             esquerda
           );
           return (
-            <g key={astro.id}>
+            <g
+              key={astro.id}
+              className={styles.astro}
+              {...atributosDaDica(dicaDoAstro(astro.id, astro.grau))}
+            >
               <circle
                 cx={exato.x.toFixed(1)}
                 cy={exato.y.toFixed(1)}
@@ -260,14 +286,24 @@ export function MapaVedicoDaPessoa({
           );
         })}
       </svg>
-      <Signos ascendente={esquerda} />
+      <Signos
+        ascendente={esquerda}
+        casaDe={lagna ? (i) => casaDoSigno(i, lagna.indiceDoSigno) : undefined}
+      />
     </Figura>
   );
 }
 
 /* ------------------------------------------------- Samādhi e Quântico */
 
-function Signos({ ascendente }: { ascendente: number }) {
+function Signos({
+  ascendente,
+  casaDe,
+}: {
+  ascendente: number;
+  /** No védico, a casa inteira de cada signo entra na dica. */
+  casaDe?: (indice: number) => number;
+}) {
   return SIGNOS.map((signo, i) => {
     const arte = arteDoSigno(signo);
     return (
@@ -275,6 +311,7 @@ function Signos({ ascendente }: { ascendente: number }) {
         key={signo}
         className={cn(roda.ponto, roda.signo)}
         style={lugar(i * 30 + 15, RAIOS.signo, ascendente)}
+        {...atributosDaDica(dicaDoSigno(i, casaDe?.(i)))}
       >
         {arte ? <Image src={arte} alt="" sizes="40px" /> : null}
       </span>
@@ -299,6 +336,7 @@ function Planetas({
       key={p.id}
       className={cn(roda.ponto, roda.planeta, className)}
       style={lugar(p.posicaoNoDesenho, raios[p.faixa], ascendente)}
+      {...atributosDaDica(dicaDoAstro(p.id))}
     >
       <ArteDoPlaneta graha={p.id} className={roda.globo} />
     </span>
@@ -644,6 +682,24 @@ export function MapaOcidentalDaPessoa({
               y2={b.y.toFixed(2)}
               className={cn(roda.cuspide, numero === 1 && roda.eixo)}
               strokeDasharray={horaEstimada ? '10 8' : undefined}
+            />
+          );
+        })}
+        {mapa.casas?.map(({ numero, cuspide }, i, casas) => {
+          const fim = casas[(i + 1) % casas.length]!.cuspide.longitude;
+          const largura = (fim - cuspide.longitude + 360) % 360;
+          return (
+            <path
+              key={`alvo-${numero}`}
+              d={fatia(
+                cuspide.longitude,
+                largura,
+                RAIOS.zodiaco,
+                RAIOS.aspecto,
+                ascendente
+              )}
+              className={styles.alvo}
+              {...atributosDaDica(dicaDaCasa(numero))}
             />
           );
         })}

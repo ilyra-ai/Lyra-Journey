@@ -92,6 +92,8 @@ Ao lado do desenho fica um resumo de duas ou três frases, as primeiras da próp
 
 A legenda diz quando a hora é estimada ou falta. Sem data de nascimento, continua a ilustração com o convite para completar o perfil. O formato do Samādhi mudou o painel guardado para a versão 5, e os planetas externos, para a 6, que refaz as leituras antigas sozinha.
 
+**Dicas ao passar o mouse (tarefa 310).** Nas quatro rodas, passar o mouse ou tocar num planeta, signo ou casa mostra o nome e uma frase curta. No védico, o signo traz também a casa inteira contada do ascendente; no ocidental, as casas ficam entre as cúspides. Os textos saem do conhecimento curado (`lib/astrology/dicas-da-roda.ts`) e o balão é `components/dashboard/DicaDaRoda.tsx`. O rótulo acessível de cada roda continua listando todas as posições.
+
 ## Lua da semana e Linha temporal (tarefas 260 e 304)
 
 `lib/painel/lua-da-semana.ts` monta a semana de domingo a sábado no fuso do perfil, com os dias que já vêm em `astrological_daily_panels` (desde a versão 4 do painel: dias anteriores da semana, dia lunar e hemisfério). O passado e o dia de hoje abrem a leitura; do futuro, a Lua da semana leva só a data e a fase. O desenho da Lua segue o dia lunar e inverte o lado iluminado no hemisfério sul. A Linha temporal, no cartão de baixo, mostra hoje e os seis dias seguintes (`dias` em `GET /api/astrologia/painel`): cada data abre a leitura do dia.

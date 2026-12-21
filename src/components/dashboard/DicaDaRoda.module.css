@@ -1,0 +1,43 @@
+/* Balão das rodas (tarefa 310): nome e frase curta sob o ponteiro. */
+.area [data-dica] {
+  cursor: help;
+}
+.balao {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: 200px;
+  padding: 8px 12px;
+  border: 1px solid hsl(var(--primary) / 0.55);
+  border-radius: 12px;
+  background: hsl(var(--popover) / 0.96);
+  color: hsl(var(--popover-foreground));
+  box-shadow: 0 14px 30px -16px hsl(var(--primary) / 0.9);
+  font-size: var(--texto-legenda);
+  line-height: 1.35;
+  text-align: left;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 14px));
+  animation: surgir var(--duracao-rapida, 0.15s) ease-out;
+}
+.balao[data-embaixo] {
+  transform: translate(-50%, 18px);
+}
+.balao strong {
+  font-family: var(--font-imprima), sans-serif;
+  font-size: var(--texto-apoio);
+  font-weight: 400;
+  color: hsl(var(--primary));
+}
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .balao {
+    animation: none;
+  }
+}

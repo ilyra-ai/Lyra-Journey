@@ -166,3 +166,15 @@
     height: 44px;
   }
 }
+/* Áreas invisíveis que mostram a dica de signo e casa (tarefa 310). */
+.alvo {
+  fill: transparent;
+  pointer-events: all;
+  transition: fill var(--duracao-rapida, 0.15s) ease;
+}
+.alvo:hover {
+  fill: hsl(var(--primary) / 0.12);
+}
+.astro:hover .esfera {
+  filter: drop-shadow(0 0 10px hsl(var(--primary) / 0.9));
+}
