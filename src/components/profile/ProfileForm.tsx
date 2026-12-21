@@ -55,8 +55,8 @@ import { HabitList } from './HabitList';
 import { GradeDeCartoesDoPerfil } from './GradeDeCartoesDoPerfil';
 import { AccountSubscriptionCard } from '@/components/subscription/AccountSubscriptionCard';
 import { MenstrualCycleSettings } from './MenstrualCycleSettings';
-import { AccountEmailCard } from './AccountEmailCard';
 import { BotaoChavesDeAcesso } from './ChavesDeAcesso';
+import { BotaoEmailESenha } from './EmailESenha';
 import { PrivacyDataCard } from './PrivacyDataCard';
 import { PurchaseHistoryCard } from './PurchaseHistoryCard';
 import { LocaisDoPerfil } from './LocaisDoPerfil';
@@ -347,13 +347,14 @@ export function ProfileForm() {
                 firstName={firstName}
                 onUploadSuccess={setAvatarUrl}
               />
-              {/* Atalhos da conta (tarefa 349): só ícones, abrem pop-ups. */}
+              {/* Atalhos da conta (tarefas 349 e 350): só ícones, abrem pop-ups. */}
               <div
                 role="group"
                 aria-label="Segurança da conta"
                 className="flex flex-wrap justify-center gap-3"
               >
                 <BotaoChavesDeAcesso />
+                <BotaoEmailESenha />
               </div>
               <Button
                 variant="outline"
@@ -707,9 +708,6 @@ export function ProfileForm() {
         ) : null}
         {genderWatch === 'female' ? <MenstrualCycleSettings /> : null}
         <AccountSubscriptionCard />
-        <section aria-label="E-mail de login" className="min-w-0">
-          <AccountEmailCard />
-        </section>
         <PurchaseHistoryCard />
         <PrivacyDataCard />
       </GradeDeCartoesDoPerfil>
