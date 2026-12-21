@@ -254,3 +254,59 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Popup Planos (tarefa 344): mesma composição, em tamanho menor. */
+.compacto .abertura {
+  gap: 10px 16px;
+  margin-block: 2px 14px;
+}
+.compacto .abertura .titulo {
+  font-size: var(--texto-cartao);
+}
+.compacto .planoAtual {
+  padding: 8px 12px;
+}
+.compacto .plano {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border-radius: 16px;
+}
+.compacto .resumo,
+.compacto .recursos {
+  gap: 8px;
+  padding: 16px 18px;
+}
+.compacto .nome,
+.compacto .preco {
+  font-size: var(--texto-cartao);
+}
+.compacto .destaque {
+  padding: 10px 12px;
+}
+.compacto .emUso {
+  padding: 8px 12px;
+}
+.compacto .recursosTitulo {
+  font-size: var(--texto-corpo);
+}
+.compacto .lista {
+  gap: 8px 16px;
+  font-size: var(--texto-legenda);
+}
+.compacto .lista svg {
+  width: 16px;
+  height: 16px;
+}
+.compacto .constelacao {
+  width: min(150px, 40%);
+}
+@media (max-width: 767px) {
+  .compacto .plano {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 479px) {
+  .compacto .resumo,
+  .compacto .recursos {
+    padding: 14px;
+  }
+}

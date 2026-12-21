@@ -58,7 +58,12 @@ function catalogoValido(payload: unknown): payload is PlanMatrixResponse {
   );
 }
 
-export function PlansContent() {
+export function PlansContent({
+  compacto = false,
+}: {
+  /** Versão menor para o popup Planos do cabeçalho (tarefa 344). */
+  compacto?: boolean;
+} = {}) {
   const assinatura = useAccountSubscription();
   const catalogo = useAccountResource<PlanMatrixResponse>({
     endpoint: '/api/public/plans',
@@ -78,7 +83,7 @@ export function PlansContent() {
   const cicloEmUso = temCicloAnual ? ciclo : 'monthly';
   const planoEmUso = assinatura.data?.plan;
   return (
-    <>
+    <div className={cn(compacto && estilo.compacto)}>
       {/* Abertura do anexo da tarefa 319: título à esquerda e o plano atual
           num quadro à direita. */}
       <section className={estilo.abertura}>
@@ -130,7 +135,7 @@ export function PlansContent() {
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-6">
+        <div className={compacto ? 'space-y-4' : 'space-y-6'}>
           {temCicloAnual ? (
             <div
               role="group"
@@ -295,6 +300,6 @@ export function PlansContent() {
         </div>
       )}
       <SeuUsoDeIa />
-    </>
+    </div>
   );
 }

@@ -481,7 +481,7 @@ export function Header() {
               </DialogDescription>
             </div>
           </DialogHeader>
-          {planosAberto ? <PlansContent /> : null}
+          {planosAberto ? <PlansContent compacto /> : null}
         </DialogContent>
       </Dialog>
       <CommandDialog

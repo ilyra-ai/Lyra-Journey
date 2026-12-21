@@ -223,39 +223,40 @@
   color: hsl(var(--primary));
 }
 .plansDialog {
-  width: min(1120px, calc(100vw - 40px));
+  /* Menor (tarefa 344): antes 1120 px de largura e respiro de até 36 px. */
+  width: min(880px, calc(100vw - 40px));
   max-width: none;
   max-height: calc(100dvh - 40px);
   overflow-y: auto;
-  padding: clamp(20px, 3vw, 36px);
+  padding: clamp(16px, 2.2vw, 26px);
 }
 /* Cabeçalho dos Planos (tarefa 319). */
 .plansDialog .plansHeader {
   flex-direction: row;
   align-items: center;
-  gap: 20px;
+  gap: 14px;
 }
 .plansDiamond {
-  width: 88px;
-  height: 88px;
+  width: 60px;
+  height: 60px;
 }
 .plansDialog .plansTitle {
   padding-right: 0;
   font-family: var(--font-imprima), sans-serif;
-  font-size: var(--texto-pagina);
+  font-size: var(--texto-secao);
   font-weight: 600;
   -webkit-text-stroke: 0;
 }
 @media (max-width: 639px) {
   .plansDiamond {
-    width: 60px;
-    height: 60px;
+    width: 44px;
+    height: 44px;
   }
   .plansDialog .plansHeader {
-    gap: 14px;
+    gap: 10px;
   }
   .plansDialog .plansTitle {
-    font-size: var(--texto-secao);
+    font-size: var(--texto-cartao);
   }
 }
 /* No celular, folha inferior como os demais pop-ups (tarefa 247). */
