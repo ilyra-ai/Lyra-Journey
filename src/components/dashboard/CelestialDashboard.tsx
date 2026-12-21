@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
-import { ChevronRight, RefreshCw, Orbit } from 'lucide-react';
+import { BookOpenText, ChevronRight, RefreshCw, Orbit } from 'lucide-react';
 import ceu from '@/assets/celestial/ceu-vedico-transparente.png';
 import lotus from '@/assets/celestial/temas/sensibilidade.png';
 import esfera from '@/assets/celestial/esfera-quantum-transparente.png';
@@ -293,7 +293,11 @@ export function CelestialDashboard() {
       className={cn(styles.card, styles.signCard, telaMenor && 'mb-4')}
       aria-labelledby="titulo-signo"
     >
-      <h2 id="titulo-signo">Seu signo</h2>
+      {/* Título e signo na mesma linha (tarefa 316). */}
+      <div className={styles.signHead}>
+        <h2 id="titulo-signo">Seu signo</h2>
+        {sol && imagemSigno ? <h3>{sol.signo} · hoje</h3> : null}
+      </div>
       {sol && imagemSigno ? (
         <div className={styles.signBody}>
           <Image
@@ -303,7 +307,6 @@ export function CelestialDashboard() {
             sizes="(max-width: 699px) 38vw, 240px"
           />
           <div className={styles.signCopy}>
-            <h3>{sol.signo} · hoje</h3>
             <p className={styles.excerpt}>
               {data?.leitura?.vedico.sol}{' '}
               {hoje?.dia?.pessoal
@@ -312,10 +315,10 @@ export function CelestialDashboard() {
             </p>
             <button
               type="button"
-              className={styles.textLink}
+              className={cn(styles.primaryButton, styles.signButton)}
               onClick={() => setModal('signo')}
             >
-              Ver leitura do signo <ChevronRight aria-hidden="true" />
+              <BookOpenText aria-hidden="true" /> Ver leitura do signo
             </button>
           </div>
         </div>
