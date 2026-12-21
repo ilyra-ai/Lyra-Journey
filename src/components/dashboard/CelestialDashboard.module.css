@@ -5,6 +5,13 @@
   padding-block: 6px 12px;
   overflow-wrap: anywhere;
 }
+/* Mais respiro nas laterais a partir do tablet (tarefa 379): os cartões
+   não encostam nas bordas da tela nem na barra de rolagem. */
+@media (min-width: 768px) {
+  .panel {
+    padding-inline: clamp(8px, 2.2vw, 40px);
+  }
+}
 .intro {
   margin-bottom: 18px;
 }
@@ -1252,7 +1259,7 @@
   height: 100%;
   margin: 0;
 }
-@media (max-width: 1199px) {
+@media (max-width: 1279px) {
   .signoECarta {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
@@ -1277,7 +1284,7 @@
 }
 
 /* Arte do signo maior no computador (tarefa 383); o celular não muda. Com o
-   signo na linha inteira (até 1199px) a arte chega a 230px; com Alma Gêmea
+   signo na linha inteira (até 1279px) a arte chega a 230px; com Alma Gêmea
    e Carta do dia ao lado, a 220px, para o texto continuar com espaço. */
 @media (min-width: 1024px) {
   /* Conteúdo sempre dentro da moldura dourada (tarefa 384): respiro embaixo
@@ -1298,7 +1305,7 @@
     object-fit: contain;
   }
 }
-@media (min-width: 1200px) {
+@media (min-width: 1280px) {
   .signBody {
     grid-template-columns: minmax(170px, 220px) 18px minmax(0, 1fr);
     gap: 14px;
