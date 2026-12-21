@@ -1,0 +1,168 @@
+/* Convite da Alma Gêmea (tarefa 337): moldura dourada, arte e campos em
+   destaque, no mesmo padrão dos cartões premium do Início. */
+.convite {
+  position: relative;
+  display: grid;
+  gap: 22px;
+  overflow: hidden;
+  padding: 28px;
+  border: 1px solid hsl(var(--primary) / 0.55);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 12% 0%, hsl(330 70% 60% / 0.16), transparent 55%),
+    radial-gradient(
+      circle at 100% 100%,
+      hsl(var(--primary) / 0.14),
+      transparent 60%
+    ),
+    linear-gradient(160deg, hsl(var(--card)), hsl(var(--background)));
+  box-shadow:
+    inset 0 0 0 4px hsl(var(--background) / 0.6),
+    inset 0 0 0 5px hsl(var(--primary) / 0.25),
+    0 24px 48px -28px hsl(var(--primary) / 0.5);
+}
+.topo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+}
+.arte {
+  position: relative;
+  display: grid;
+  width: 150px;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px dashed hsl(var(--primary) / 0.4);
+  border-radius: 999px;
+  background: radial-gradient(circle, hsl(330 70% 60% / 0.18), transparent 70%);
+}
+.arte img {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgb(120 70 20 / 0.45));
+}
+.textos {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+.selo {
+  justify-self: start;
+  padding: 4px 12px;
+  border: 1px solid hsl(var(--primary) / 0.4);
+  border-radius: 999px;
+  background: hsl(var(--primary) / 0.12);
+  color: hsl(var(--primary));
+  font-size: var(--texto-legenda);
+  font-weight: 700;
+}
+.titulo {
+  font-family: var(--font-imprima), sans-serif;
+  font-size: var(--texto-secao);
+  font-weight: 600;
+  line-height: 1.15;
+}
+.chamada {
+  color: hsl(var(--muted-foreground));
+  font-size: var(--texto-apoio);
+  line-height: 1.5;
+}
+.niveis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 0;
+  list-style: none;
+}
+.niveis li {
+  padding: 6px 12px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+  background: hsl(var(--muted) / 0.45);
+  font-size: var(--texto-legenda);
+  font-weight: 600;
+}
+.grupo {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+  padding: 18px 20px 20px;
+  border: 1px solid hsl(var(--primary) / 0.3);
+  border-radius: 18px;
+  background: hsl(var(--background) / 0.45);
+}
+.legenda {
+  padding-inline: 8px;
+  color: hsl(var(--primary));
+  font-family: var(--font-imprima), sans-serif;
+  font-size: var(--texto-cartao);
+  font-weight: 600;
+}
+.enviar {
+  height: auto;
+  min-height: 46px;
+  max-width: 100%;
+  gap: 10px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3dc95, #e3bd5f);
+  color: #2a2118;
+  font-size: var(--texto-corpo);
+  font-weight: 700;
+  white-space: normal;
+  box-shadow: 0 10px 24px -12px rgb(227 189 95 / 0.8);
+}
+.enviar:hover {
+  filter: brightness(1.05);
+}
+.enviar svg {
+  width: 20px;
+  height: 20px;
+}
+:global(html.light) .convite {
+  background:
+    radial-gradient(circle at 12% 0%, hsl(330 70% 70% / 0.18), transparent 55%),
+    radial-gradient(
+      circle at 100% 100%,
+      hsl(var(--primary) / 0.12),
+      transparent 60%
+    ),
+    linear-gradient(160deg, hsl(var(--card)), hsl(var(--muted) / 0.5));
+}
+:global(html.light) .grupo {
+  background: hsl(var(--card) / 0.8);
+}
+@media (max-width: 699px) {
+  .convite {
+    gap: 18px;
+    padding: 20px 16px;
+  }
+  .topo {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 12px;
+    text-align: center;
+  }
+  .arte {
+    width: 112px;
+  }
+  .arte img {
+    width: 92px;
+    height: 92px;
+  }
+  .selo {
+    justify-self: center;
+  }
+  .niveis {
+    justify-content: center;
+  }
+  .grupo {
+    padding: 14px 14px 16px;
+  }
+  .enviar {
+    width: 100%;
+  }
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import { type FormEvent, useCallback, useEffect, useId, useState } from 'react';
+import Image from 'next/image';
 import { HeartHandshake, Loader2, PenLine, Plus, Trash2 } from 'lucide-react';
 
 import { SplashScreen } from '@/components/SplashScreen';
@@ -36,6 +37,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/context/AuthContext';
 import type { ComparacaoGuardada } from '@/lib/conexoes/guardadas';
 import type { ConexaoDaAlma } from '@/lib/conexoes/sinastria';
+import coracao from '@/assets/celestial/temas/amizade.png';
+
+import estilo from './conexoes.module.css';
 
 type Ocorrencia = 'anterior' | 'posterior';
 
@@ -389,23 +393,51 @@ function Conexoes() {
       ) : null}
 
       {mostrarFormulario ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Será que encontrei minha alma gêmea?</CardTitle>
-            <CardDescription>
-              Compare o seu mapa com o de alguém especial. Com as duas datas, a
-              leitura compara os signos do Sol; com data, hora e cidade das duas
-              pessoas, compara também Lua, Mercúrio, Vênus e Marte. Fica tudo
-              guardado na sua conta: você digita uma vez só.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        // Convite premium (tarefa 337): moldura dourada, arte e campos num
+        // grupo em destaque, com as mesmas funções de antes.
+        <section className={estilo.convite} aria-labelledby={`${id}-titulo`}>
+          <div className={estilo.topo}>
+            <div className={estilo.arte} aria-hidden="true">
+              <Image
+                src={coracao}
+                alt=""
+                sizes="(max-width: 699px) 96px, 140px"
+              />
+            </div>
+            <div className={estilo.textos}>
+              <p className={estilo.selo}>
+                <span aria-hidden="true">💞</span> Comparação de mapas
+              </p>
+              <h2 id={`${id}-titulo`} className={estilo.titulo}>
+                Será que encontrei minha alma gêmea?
+              </h2>
+              <p className={estilo.chamada}>
+                Compare o seu mapa com o de alguém especial. Fica tudo guardado
+                na sua conta: você digita uma vez só.
+              </p>
+              <ul className={estilo.niveis} aria-label="O que cada dado revela">
+                <li>
+                  <span aria-hidden="true">☀️</span> Só a data: os signos do Sol
+                </li>
+                <li>
+                  <span aria-hidden="true">🌙</span> Com hora e cidade: Lua,
+                  Mercúrio, Vênus e Marte
+                </li>
+                <li>
+                  <span aria-hidden="true">🔒</span> Guardado com criptografia
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div>
             <form
               className="grid grid-cols-[minmax(0,1fr)] gap-5"
               onSubmit={montar}
             >
-              <fieldset className="grid min-w-0 gap-3">
-                <legend className="text-sm font-medium">A outra pessoa</legend>
+              <fieldset className={estilo.grupo}>
+                <legend className={estilo.legenda}>
+                  <span aria-hidden="true">💌</span> A outra pessoa
+                </legend>
                 <div className="grid min-w-0 gap-1.5">
                   <Label htmlFor={`${id}-apelido`}>
                     Como chamar na leitura (opcional)
@@ -458,7 +490,7 @@ function Conexoes() {
                 <Button
                   type="submit"
                   disabled={enviando}
-                  className="h-auto min-h-10 max-w-full whitespace-normal"
+                  className={estilo.enviar}
                 >
                   {enviando ? (
                     <Loader2
@@ -472,8 +504,8 @@ function Conexoes() {
                 </Button>
               </div>
             </form>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
       ) : null}
 
       {leitura && !mostrarFormulario ? (
