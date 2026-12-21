@@ -1,5 +1,5 @@
 'use client';
-import broto from '@/assets/celestial/temas/prosperidade.png';
+import { DiamanteDosPlanos } from '@/components/subscription/DiamanteDosPlanos';
 import { PlanFeatureGate } from '@/components/subscription/PlanFeatureGate';
 
 import React from 'react';
@@ -10,13 +10,20 @@ import identidade from '@/components/public/CelestialIdentity.module.css';
 import styles from './CelestialNavigation.module.css';
 import { cn } from '@/lib/utils';
 import { usePathname, useRouter } from 'next/navigation';
-import { LogOut, Settings, ShieldCheck, UserRound } from 'lucide-react';
+import {
+  LogOut,
+  Settings,
+  ShieldCheck,
+  Sparkle,
+  UserRound,
+} from 'lucide-react';
 import {
   Dialog,
   DialogContent,
   DialogTitle,
   DialogDescription,
   DialogHeader,
+  DialogSelo,
 } from '@/components/ui/dialog';
 import { useAuth } from '@/context/AuthContext';
 import { MarcaLyra } from '@/components/marca/MarcaLyra';
@@ -455,11 +462,24 @@ export function Header() {
 
       <Dialog open={planosAberto} onOpenChange={setPlanosAberto}>
         <DialogContent className={cn(identidade.theme, styles.plansDialog)}>
-          <DialogHeader imagem={broto}>
-            <DialogTitle>Planos iLyra</DialogTitle>
-            <DialogDescription>
-              Compare os planos disponíveis e gerencie sua contratação.
-            </DialogDescription>
+          {/* Cabeçalho do anexo da tarefa 319: diamante dourado, título com o
+              selo "Comparação de planos" e a descrição embaixo. */}
+          <DialogHeader imagem={null} className={styles.plansHeader}>
+            <DiamanteDosPlanos className={styles.plansDiamond} />
+            <div className="flex min-w-0 flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pr-10">
+                <DialogTitle className={styles.plansTitle}>
+                  Planos iLyra
+                </DialogTitle>
+                <DialogSelo>
+                  <Sparkle className="size-3 fill-current" aria-hidden="true" />
+                  Comparação de planos
+                </DialogSelo>
+              </div>
+              <DialogDescription>
+                Compare os planos disponíveis e gerencie sua contratação.
+              </DialogDescription>
+            </div>
           </DialogHeader>
           {planosAberto ? <PlansContent /> : null}
         </DialogContent>

@@ -229,6 +229,35 @@
   overflow-y: auto;
   padding: clamp(20px, 3vw, 36px);
 }
+/* Cabeçalho dos Planos (tarefa 319). */
+.plansDialog .plansHeader {
+  flex-direction: row;
+  align-items: center;
+  gap: 20px;
+}
+.plansDiamond {
+  width: 88px;
+  height: 88px;
+}
+.plansDialog .plansTitle {
+  padding-right: 0;
+  font-family: var(--font-imprima), sans-serif;
+  font-size: var(--texto-pagina);
+  font-weight: 600;
+  -webkit-text-stroke: 0;
+}
+@media (max-width: 639px) {
+  .plansDiamond {
+    width: 60px;
+    height: 60px;
+  }
+  .plansDialog .plansHeader {
+    gap: 14px;
+  }
+  .plansDialog .plansTitle {
+    font-size: var(--texto-secao);
+  }
+}
 /* No celular, folha inferior como os demais pop-ups (tarefa 247). */
 @media (max-width: 639px) {
   .plansDialog {

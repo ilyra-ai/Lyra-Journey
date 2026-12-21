@@ -1,0 +1,65 @@
+/* Seu uso de IA no desenho do anexo da tarefa 319. */
+.cartao {
+  --ouro: #d9b45a;
+  margin-top: 24px;
+  border-color: hsl(var(--border) / 0.5);
+  border-radius: 20px;
+}
+:global(html.light) .cartao {
+  --ouro: #b88a2c;
+}
+.cartao .titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-imprima), sans-serif;
+  font-size: var(--texto-cartao);
+  font-weight: 500;
+  -webkit-text-stroke: 0;
+}
+.titulo svg {
+  width: 22px;
+  height: 22px;
+  color: var(--ouro);
+}
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.numeros > div {
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--ouro) 35%, transparent);
+  border-radius: 16px;
+  background:
+    radial-gradient(
+      ellipse 60% 60% at 80% 90%,
+      color-mix(in srgb, var(--ouro) 16%, transparent),
+      transparent 70%
+    ),
+    hsl(var(--card) / 0.6);
+}
+.numeros dd {
+  margin-top: 6px;
+  font-size: var(--texto-pagina);
+  line-height: 1.1;
+}
+.local {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  color: hsl(var(--muted-foreground));
+  font-size: var(--texto-legenda);
+}
+.local svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--ouro);
+}
+@media (max-width: 559px) {
+  .numeros {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,8 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, RefreshCw } from 'lucide-react';
-import { PageIntro } from '@/components/layout/PageIntro';
+import { Check, RefreshCw, Sparkle, Star } from 'lucide-react';
 import { BillingActionPanel } from '@/components/subscription/BillingActionPanel';
 import { SeuUsoDeIa } from './SeuUsoDeIa';
 import { PlanBadge } from '@/components/subscription/PlanBadge';
@@ -13,6 +12,42 @@ import { useAccountResource } from '@/hooks/use-account-resource';
 import { useAccountSubscription } from '@/hooks/use-account-subscription';
 import { cn } from '@/lib/utils';
 import type { PlanMatrixResponse } from '@/types/subscription';
+
+import estilo from './PlansContent.module.css';
+
+/** Constelação no canto do cartão do plano (anexo da tarefa 319). */
+function ConstelacaoDoPlano() {
+  const estrela = (x: number, y: number, r: number) =>
+    `M${x} ${y - r}Q${x + r * 0.16} ${y - r * 0.16} ${x + r} ${y}Q${x + r * 0.16} ${y + r * 0.16} ${x} ${y + r}Q${x - r * 0.16} ${y + r * 0.16} ${x - r} ${y}Q${x - r * 0.16} ${y - r * 0.16} ${x} ${y - r}Z`;
+  return (
+    <svg
+      viewBox="0 0 240 240"
+      aria-hidden="true"
+      className={estilo.constelacao}
+    >
+      <g fill="none" className={estilo.aneis}>
+        <circle cx="180" cy="70" r="60" />
+        <circle cx="180" cy="70" r="88" />
+        <circle cx="180" cy="70" r="116" />
+        <path d="M180 70L110 140M110 70H240M180 0V150" />
+      </g>
+      <path
+        d="M152 58L210 36L196 84L150 96Z"
+        fill="none"
+        className={estilo.linhas}
+      />
+      <g className={estilo.estrelas}>
+        <path d={estrela(152, 58, 7)} />
+        <path d={estrela(210, 36, 9)} />
+        <path d={estrela(196, 84, 6)} />
+        <path d={estrela(150, 96, 9)} />
+        <path d={estrela(118, 40, 3)} />
+        <path d={estrela(128, 128, 3)} />
+        <path d={estrela(170, 150, 3.5)} />
+      </g>
+    </svg>
+  );
+}
 
 function catalogoValido(payload: unknown): payload is PlanMatrixResponse {
   return (
@@ -41,21 +76,39 @@ export function PlansContent() {
     planos?.some((p) => p.contributionOptions.length === 0 && p.annualPrice > 0)
   );
   const cicloEmUso = temCicloAnual ? ciclo : 'monthly';
+  const planoEmUso = assinatura.data?.plan;
   return (
     <>
-      <PageIntro
-        eyebrow="Seu próximo passo"
-        title="Seu espaço, seu plano"
-        description="Compare os recursos e escolha como explorar a Lyra."
-      />
+      {/* Abertura do anexo da tarefa 319: título à esquerda e o plano atual
+          num quadro à direita. */}
+      <section className={estilo.abertura}>
+        <div className="min-w-0">
+          <p className={estilo.olho}>Seu próximo passo</p>
+          <h2 className={estilo.titulo}>Seu espaço, seu plano</h2>
+          <p className={estilo.descricao}>
+            Compare os recursos e escolha como explorar a Lyra.
+          </p>
+        </div>
+        {planoEmUso ? (
+          <div className={estilo.planoAtual}>
+            <p>
+              Seu plano atual: <strong>{planoEmUso.name}</strong>
+            </p>
+            <span className={estilo.ativo}>
+              <Star aria-hidden="true" />
+              Plano ativo
+            </span>
+          </div>
+        ) : null}
+      </section>
       {catalogo.loading || assinatura.loading ? (
         <div
           role="status"
           aria-label="Carregando planos"
-          className="grid gap-4 md:grid-cols-3"
+          className="grid gap-4"
         >
-          {[0, 1, 2].map((n) => (
-            <Skeleton key={n} className="h-96 rounded-xl" />
+          {[0, 1].map((n) => (
+            <Skeleton key={n} className="h-80 rounded-xl" />
           ))}
         </div>
       ) : !planos || !assinatura.data ? (
@@ -78,164 +131,164 @@ export function PlansContent() {
         </Card>
       ) : (
         <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
-            <p className="text-sm">
-              Seu plano atual: <strong>{assinatura.data.plan.name}</strong>
-            </p>
-            {temCicloAnual ? (
-              <div
-                role="group"
-                aria-label="Ciclo de pagamento"
-                className="flex gap-2"
+          {temCicloAnual ? (
+            <div
+              role="group"
+              aria-label="Ciclo de pagamento"
+              className="flex justify-end gap-2"
+            >
+              <Button
+                variant={ciclo === 'monthly' ? 'default' : 'outline'}
+                aria-pressed={ciclo === 'monthly'}
+                onClick={() => setCiclo('monthly')}
               >
-                <Button
-                  variant={ciclo === 'monthly' ? 'default' : 'outline'}
-                  aria-pressed={ciclo === 'monthly'}
-                  onClick={() => setCiclo('monthly')}
-                >
-                  Mensal
-                </Button>
-                <Button
-                  variant={ciclo === 'annual' ? 'default' : 'outline'}
-                  aria-pressed={ciclo === 'annual'}
-                  onClick={() => setCiclo('annual')}
-                >
-                  Anual
-                </Button>
-              </div>
-            ) : null}
-          </div>
+                Mensal
+              </Button>
+              <Button
+                variant={ciclo === 'annual' ? 'default' : 'outline'}
+                aria-pressed={ciclo === 'annual'}
+                onClick={() => setCiclo('annual')}
+              >
+                Anual
+              </Button>
+            </div>
+          ) : null}
           {planos.length === 0 ? (
             <p role="status">
               Nenhum plano está disponível para comparação agora.
             </p>
           ) : null}
-          <div className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {planos.map((plano) => {
-              const atual = plano.key === assinatura.data!.plan.key;
-              const formatar = (valor: number) =>
-                new Intl.NumberFormat('pt-BR', {
-                  style: 'currency',
-                  currency: plano.currencyCode,
-                }).format(valor);
-              const valores = plano.contributionOptions;
-              const comValores = valores.length > 0;
-              const preco = comValores
-                ? valores.map((v) => formatar(v.monthlyPrice)).join(' ou ')
-                : formatar(
+          {planos.map((plano) => {
+            const atual = plano.key === assinatura.data!.plan.key;
+            const formatar = (valor: number) =>
+              new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: plano.currencyCode,
+              }).format(valor);
+            const valores = plano.contributionOptions;
+            const comValores = valores.length > 0;
+            const precos = comValores
+              ? valores.map((v) => formatar(v.monthlyPrice))
+              : [
+                  formatar(
                     cicloEmUso === 'annual'
                       ? plano.annualPrice
                       : plano.monthlyPrice
-                  );
-              return (
-                <Card key={plano.id} className="flex min-w-0 flex-col">
-                  <CardHeader className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <PlanBadge planKey={plano.key} label={plano.name} />
-                      {atual ? (
-                        <span className="text-xs font-semibold text-primary">
-                          Seu plano atual
-                        </span>
-                      ) : null}
-                    </div>
-                    <CardTitle>{plano.name}</CardTitle>
-                    {comValores ? (
-                      // Abertura do plano: os valores dão o mesmo acesso e a
-                      // pessoa escolhe com quanto colabora.
-                      <div className="rounded-lg border border-primary/30 bg-primary/5 p-3">
-                        {plano.highlightText ? (
-                          <p className="text-sm font-semibold text-primary">
-                            {plano.highlightText}
-                          </p>
+                  ),
+                ];
+            const recursos = plano.features.filter(
+              (f) =>
+                f.enabled && (f.featureType !== 'quota' || f.quotaValue !== 0)
+            );
+            const abaixoDoAtual =
+              plano.key === 'free' ||
+              plano.displayOrder < assinatura.data!.plan.displayOrder;
+            return (
+              <article
+                key={plano.id}
+                className={cn(estilo.plano, atual && estilo.planoEmUso)}
+                aria-labelledby={`plano-${plano.id}`}
+              >
+                <div className={estilo.resumo}>
+                  <PlanBadge planKey={plano.key} label={plano.name} />
+                  <h3 id={`plano-${plano.id}`} className={estilo.nome}>
+                    {plano.name}
+                  </h3>
+                  <p className={estilo.apoio}>{plano.tagline}</p>
+                  {/* flex-wrap: com texto a 200%, o "/mês" desce de linha
+                      em vez de passar da borda. */}
+                  <p className={estilo.preco}>
+                    {precos.map((valor, indice) => (
+                      <span
+                        key={valor}
+                        className="inline-flex items-baseline gap-x-1.5"
+                      >
+                        {indice > 0 ? (
+                          <span className={estilo.ou}>ou</span>
                         ) : null}
-                        <p className="mt-1 text-sm leading-6">
-                          {plano.description}
-                        </p>
-                      </div>
-                    ) : null}
-                    <p className="text-sm text-muted-foreground">
-                      {plano.tagline}
-                    </p>
-                    {/* flex-wrap: com texto a 200%, o "/mês" desce de linha
-                        em vez de passar da borda. */}
-                    <p
-                      className={cn(
-                        'flex flex-wrap items-baseline gap-x-1 font-semibold tabular-nums',
-                        comValores ? 'text-2xl' : 'text-3xl'
-                      )}
-                    >
-                      <span>{preco}</span>
-                      <span className="text-sm font-normal text-muted-foreground">
-                        /{cicloEmUso === 'annual' ? 'ano' : 'mês'}
+                        <span>{valor}</span>
                       </span>
-                    </p>
-                    {comValores ? (
-                      <p className="text-xs text-muted-foreground">
+                    ))}
+                    <span className={estilo.periodo}>
+                      /{cicloEmUso === 'annual' ? 'ano' : 'mês'}
+                    </span>
+                  </p>
+                  {comValores ? (
+                    <>
+                      <p className={estilo.miudo}>
                         Assinatura mensal recorrente, cobrada automaticamente
                         todo mês.
                       </p>
-                    ) : (
-                      <>
-                        <p className="text-sm leading-6">{plano.description}</p>
+                      {/* Os valores dão o mesmo acesso e a pessoa escolhe
+                          com quanto colabora. */}
+                      <div className={estilo.destaque}>
                         {plano.highlightText ? (
-                          <p className="text-sm font-medium text-primary">
+                          <p className={estilo.destaqueTitulo}>
                             {plano.highlightText}
                           </p>
                         ) : null}
-                      </>
-                    )}
-                  </CardHeader>
-                  <CardContent className="flex flex-1 flex-col gap-5">
-                    <ul
-                      className="flex-1 space-y-3"
-                      aria-label={`Recursos do plano ${plano.name}`}
-                    >
-                      {plano.features
-                        .filter(
-                          (f) =>
-                            f.enabled &&
-                            (f.featureType !== 'quota' || f.quotaValue !== 0)
-                        )
-                        .map((f) => (
-                          <li
-                            key={f.key}
-                            className="flex items-start gap-2 text-sm"
-                          >
-                            <Check
-                              className="mt-0.5 size-4 shrink-0 text-primary"
-                              aria-hidden="true"
-                            />
-                            <span>
-                              {f.name}
-                              {f.featureType === 'quota' &&
-                              f.quotaValue !== null
-                                ? `: ${new Intl.NumberFormat('pt-BR').format(f.quotaValue)} ${f.unit ?? ''}`
-                                : ''}
-                            </span>
-                          </li>
-                        ))}
-                    </ul>
-                    {plano.key === 'free' ||
-                    plano.displayOrder < assinatura.data!.plan.displayOrder ? (
-                      <p className="text-sm text-muted-foreground">
+                        <p>{plano.description}</p>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <p className={estilo.apoio}>{plano.description}</p>
+                      {plano.highlightText ? (
+                        <p className={estilo.destaqueTitulo}>
+                          {plano.highlightText}
+                        </p>
+                      ) : null}
+                    </>
+                  )}
+                  {abaixoDoAtual ? (
+                    <>
+                      {atual ? null : (
+                        <p className={estilo.emUso}>
+                          Seu plano atual ({assinatura.data!.plan.name})
+                        </p>
+                      )}
+                      <p className={estilo.miudo}>
                         {atual
                           ? 'Você já está neste plano.'
                           : 'Seu plano atual já oferece um nível superior. Para alterar ou encerrar uma assinatura, consulte a gestão de cobrança no seu perfil.'}
                       </p>
-                    ) : (
-                      <BillingActionPanel
-                        currentPlanKey={assinatura.data!.plan.key}
-                        preferredPlanKey={plano.key}
-                        billingInterval={cicloEmUso}
-                        compact
-                      />
-                    )}
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-          <p className="text-sm leading-6 text-muted-foreground">
+                    </>
+                  ) : (
+                    <BillingActionPanel
+                      currentPlanKey={assinatura.data!.plan.key}
+                      preferredPlanKey={plano.key}
+                      billingInterval={cicloEmUso}
+                      compact
+                    />
+                  )}
+                </div>
+                <div className={estilo.recursos}>
+                  <ConstelacaoDoPlano />
+                  <h4 className={estilo.recursosTitulo}>
+                    <Sparkle aria-hidden="true" />
+                    Recursos incluídos no plano
+                  </h4>
+                  <ul
+                    className={estilo.lista}
+                    aria-label={`Recursos do plano ${plano.name}`}
+                  >
+                    {recursos.map((f) => (
+                      <li key={f.key}>
+                        <Check aria-hidden="true" />
+                        <span>
+                          {f.name}
+                          {f.featureType === 'quota' && f.quotaValue !== null
+                            ? `: ${new Intl.NumberFormat('pt-BR').format(f.quotaValue)} ${f.unit ?? ''}`
+                            : ''}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+            );
+          })}
+          <p className={estilo.aviso}>
             Seu plano só muda após a confirmação do pagamento. Você poderá
             revisar as condições antes de concluir.
           </p>

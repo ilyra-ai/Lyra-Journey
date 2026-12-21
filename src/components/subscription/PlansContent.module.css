@@ -1,0 +1,256 @@
+/* Planos no desenho dos anexos da tarefa 319 (claro e escuro). */
+.abertura {
+  --ouro: #d9b45a;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-block: 8px 24px;
+}
+:global(html.light) .abertura,
+:global(html.light) .plano,
+:global(html.light) .aviso {
+  --ouro: #b88a2c;
+}
+.olho {
+  color: hsl(var(--muted-foreground));
+  font-size: var(--texto-apoio);
+}
+.abertura .titulo {
+  margin-top: 4px;
+  color: hsl(var(--foreground));
+  font-family: var(--font-imprima), sans-serif;
+  font-size: var(--texto-secao);
+  font-weight: 600;
+  line-height: 1.2;
+  -webkit-text-stroke: 0;
+}
+.descricao {
+  margin-top: 6px;
+  color: hsl(var(--muted-foreground));
+  font-size: var(--texto-apoio);
+}
+.planoAtual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 18px;
+  border: 1px solid hsl(var(--border) / 0.6);
+  border-radius: 14px;
+  background: hsl(var(--card) / 0.7);
+  font-size: var(--texto-apoio);
+}
+.ativo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid color-mix(in srgb, var(--ouro) 60%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ouro) 14%, transparent);
+  color: var(--ouro);
+  font-size: var(--texto-legenda);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ativo svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+/* Cartão do plano: resumo à esquerda, recursos à direita. */
+.plano {
+  --ouro: #d9b45a;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ouro) 45%, transparent);
+  border-radius: 20px;
+  background: hsl(var(--card) / 0.85);
+  box-shadow: 0 18px 40px -30px rgb(0 0 0 / 0.6);
+}
+.planoEmUso {
+  border-color: var(--ouro);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ouro) 25%, transparent),
+    0 0 28px -10px color-mix(in srgb, var(--ouro) 70%, transparent);
+}
+.resumo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 26px 28px;
+  border-right: 1px solid color-mix(in srgb, var(--ouro) 35%, transparent);
+}
+.resumo > * {
+  max-width: 100%;
+}
+.nome {
+  font-size: var(--texto-secao);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.apoio {
+  color: hsl(var(--muted-foreground));
+  font-size: var(--texto-apoio);
+  line-height: 1.5;
+}
+.preco {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-size: var(--texto-secao);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ou,
+.periodo {
+  color: hsl(var(--muted-foreground));
+  font-size: var(--texto-apoio);
+  font-weight: 400;
+}
+.miudo {
+  color: hsl(var(--muted-foreground));
+  font-size: var(--texto-legenda);
+  line-height: 1.55;
+}
+.destaque {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--ouro) 40%, transparent);
+  border-radius: 14px;
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--ouro) 14%, transparent),
+    color-mix(in srgb, var(--ouro) 4%, transparent)
+  );
+  color: hsl(var(--muted-foreground));
+  font-size: var(--texto-legenda);
+  line-height: 1.6;
+}
+.destaqueTitulo {
+  margin-bottom: 4px;
+  color: hsl(var(--foreground));
+  font-size: var(--texto-apoio);
+  font-weight: 600;
+}
+.emUso {
+  width: 100%;
+  padding: 10px 16px;
+  border: 1px solid color-mix(in srgb, var(--ouro) 60%, transparent);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f3dfa6, #dcb767);
+  color: #3a2a0c;
+  font-size: var(--texto-apoio);
+  text-align: center;
+  box-shadow: 0 6px 16px -10px rgb(138 95 28 / 0.9);
+}
+
+.recursos {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding: 26px 28px;
+  background: radial-gradient(
+    ellipse 70% 80% at 100% 0%,
+    rgb(46 140 100 / 0.22),
+    transparent 70%
+  );
+}
+:global(html.light) .recursos {
+  background: radial-gradient(
+    ellipse 70% 80% at 100% 0%,
+    rgb(120 190 150 / 0.35),
+    transparent 70%
+  );
+}
+.constelacao {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: min(220px, 45%);
+  height: auto;
+  pointer-events: none;
+}
+.aneis {
+  stroke: color-mix(in srgb, var(--ouro) 22%, transparent);
+  stroke-width: 1;
+}
+.linhas {
+  stroke: color-mix(in srgb, var(--ouro) 80%, transparent);
+  stroke-width: 1.4;
+}
+.estrelas {
+  fill: var(--ouro);
+}
+:global(html.light) .estrelas {
+  fill: #fff8e4;
+  filter: drop-shadow(0 0 3px rgb(184 138 44 / 0.8));
+}
+.recursosTitulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--texto-cartao);
+  font-weight: 500;
+}
+.recursosTitulo svg {
+  width: 20px;
+  height: 20px;
+  color: var(--ouro);
+  fill: currentColor;
+}
+.lista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 24px;
+  font-size: var(--texto-apoio);
+}
+.lista li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.4;
+}
+.lista svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: var(--ouro);
+}
+.aviso {
+  --ouro: #d9b45a;
+  color: hsl(var(--muted-foreground));
+  font-size: var(--texto-legenda);
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  .plano {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .resumo {
+    border-right: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--ouro) 35%, transparent);
+  }
+}
+@media (max-width: 479px) {
+  .resumo,
+  .recursos {
+    padding: 20px 18px;
+  }
+  .lista {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

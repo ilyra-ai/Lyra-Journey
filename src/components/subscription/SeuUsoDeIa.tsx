@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback } from 'react';
-import { Sparkles } from 'lucide-react';
+import { ShieldCheck, Sparkles } from 'lucide-react';
 
 import {
   Card,
@@ -13,6 +13,8 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { useKeyedResource } from '@/hooks/use-keyed-resource';
 import { buscarJson } from '@/lib/http/transporte';
+
+import estilo from './SeuUsoDeIa.module.css';
 
 interface Uso {
   mes: string;
@@ -46,9 +48,9 @@ export function SeuUsoDeIa() {
   if (!data) return null;
   const [ano, mes] = data.mes.split('-');
   return (
-    <Card className="mt-6">
+    <Card className={estilo.cartao}>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
+        <CardTitle className={estilo.titulo}>
           <Sparkles aria-hidden="true" className="size-5" />
           Seu uso de IA em {mes}/{ano}
         </CardTitle>
@@ -58,30 +60,31 @@ export function SeuUsoDeIa() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <dl className="grid gap-3 sm:grid-cols-3">
+        <dl className={estilo.numeros}>
           <div>
             <dt className="text-sm text-muted-foreground">
               Respostas de modelos
             </dt>
-            <dd className="text-2xl font-semibold tabular-nums">
+            <dd className="font-semibold tabular-nums">
               {inteiro.format(data.chamadas)}
             </dd>
           </div>
           <div>
             <dt className="text-sm text-muted-foreground">Tokens lidos</dt>
-            <dd className="text-2xl font-semibold tabular-nums">
+            <dd className="font-semibold tabular-nums">
               {inteiro.format(data.tokensEntrada)}
             </dd>
           </div>
           <div>
             <dt className="text-sm text-muted-foreground">Tokens escritos</dt>
-            <dd className="text-2xl font-semibold tabular-nums">
+            <dd className="font-semibold tabular-nums">
               {inteiro.format(data.tokensSaida)}
             </dd>
           </div>
         </dl>
         {data.chamadasLocais ? (
-          <p className="mt-3 text-sm text-muted-foreground">
+          <p className={estilo.local}>
+            <ShieldCheck aria-hidden="true" />
             {inteiro.format(data.chamadasLocais)} dessas respostas vieram de
             modelos que rodam no servidor da Lyra, sem enviar seus dados para
             fora.
