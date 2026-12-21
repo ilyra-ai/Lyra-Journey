@@ -1,5 +1,9 @@
 'use client';
+import Image from 'next/image';
 import Link from 'next/link';
+import esfera from '@/assets/celestial/esfera-quantum-transparente.png';
+import gaveta from './GavetaDeConversas.module.css';
+import { cn } from '@/lib/utils';
 import { interromperLeituraDoChat } from '@/lib/voz/controlador';
 import { AnexosDaConversa, type ControleDosAnexos } from './AnexosDaConversa';
 import { PlanFeatureGate } from '@/components/subscription/PlanFeatureGate';
@@ -948,16 +952,29 @@ export function ChatAssistantContent({
         {conversas(pecasDaLateral())}
       </aside>
       <Sheet open={gavetaAberta} onOpenChange={aoMudarGaveta}>
-        <SheetContent side="left" className="flex w-80 max-w-[88vw] flex-col">
-          <SheetHeader>
-            <SheetTitle>Conversas</SheetTitle>
-            <SheetDescription>
-              Abra, renomeie ou exclua suas conversas com a Lyra.
-            </SheetDescription>
+        <SheetContent
+          side="left"
+          className={cn('flex w-80 max-w-[88vw] flex-col', gaveta.gaveta)}
+        >
+          {/* Tarefa 329: cabeçalho com a esfera da Lyra, como os diálogos do
+              chat, e um só recuo para título, ações e conversas. */}
+          <SheetHeader className={gaveta.cabecalho}>
+            <Image
+              src={esfera}
+              alt=""
+              sizes="44px"
+              className={gaveta.selo}
+              priority
+            />
+            <div className="min-w-0">
+              <SheetTitle className={gaveta.titulo}>Conversas</SheetTitle>
+              <SheetDescription className={gaveta.descricao}>
+                Suas conversas com a Lyra
+              </SheetDescription>
+            </div>
           </SheetHeader>
-          <div className="flex min-h-0 flex-1 flex-col px-3 pb-4">
-            {conversas(pecasDaLateral())}
-          </div>
+          <hr className={gaveta.divisa} />
+          <div className={gaveta.lista}>{conversas(pecasDaLateral())}</div>
         </SheetContent>
       </Sheet>
       {coluna}

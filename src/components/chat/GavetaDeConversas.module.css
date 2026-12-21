@@ -1,0 +1,58 @@
+/* Gaveta "Conversas" do chat no celular e no tablet (tarefa 329): mesma
+   identidade do chat (brilho dourado, cantos arredondados, um só recuo para
+   título, ações e lista). */
+.gaveta {
+  gap: 12px;
+  padding: 8px 12px 16px;
+  border-right-color: hsl(var(--primary) / 0.35);
+  border-radius: 0 26px 26px 0;
+  background:
+    radial-gradient(
+      130% 42% at 0% 0%,
+      hsl(var(--primary) / 0.14),
+      transparent 70%
+    ),
+    hsl(var(--card));
+}
+.cabecalho {
+  display: flex;
+  /* A base do SheetHeader empilha (flex-col): aqui a esfera fica ao lado. */
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 4px 48px 4px 8px;
+}
+.selo {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px hsl(var(--primary) / 0.45));
+}
+.titulo {
+  padding-right: 0;
+  font-size: var(--texto-secao);
+  line-height: 1.1;
+}
+.descricao {
+  margin-top: 2px;
+  font-size: var(--texto-apoio);
+  line-height: 1.35;
+}
+.divisa {
+  height: 1px;
+  margin: 0 8px;
+  border: 0;
+  background: linear-gradient(
+    90deg,
+    hsl(var(--primary) / 0.5),
+    hsl(var(--primary) / 0.05)
+  );
+}
+.lista {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}

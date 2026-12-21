@@ -219,7 +219,8 @@ export function ConversasDoChat({
       <Button
         type="button"
         variant="ghost"
-        className="w-full justify-start gap-2.5 px-2 font-normal"
+        // Tarefa 329: a ação principal da lateral ganha o dourado do chat.
+        className="w-full justify-start gap-2.5 rounded-full border border-primary/35 bg-primary/10 px-3 font-medium hover:bg-primary/15 [&_svg]:text-primary"
         onClick={aoNovaConversa}
       >
         <SquarePen aria-hidden="true" />
@@ -290,7 +291,7 @@ export function ConversasDoChat({
                     className={cn(
                       'group flex min-w-0 items-center rounded-xl',
                       atual
-                        ? 'bg-primary/12 text-foreground'
+                        ? 'bg-primary/12 text-foreground ring-1 ring-primary/30'
                         : 'hover:bg-foreground/5'
                     )}
                   >
@@ -386,7 +387,7 @@ export function ConversasDoChat({
       ) : null}
 
       {rodape ? (
-        <div className="mt-auto flex shrink-0 flex-col gap-0.5 pt-2">
+        <div className="mt-auto flex shrink-0 flex-col gap-0.5 border-t border-border/40 pt-2">
           {rodape}
         </div>
       ) : null}
