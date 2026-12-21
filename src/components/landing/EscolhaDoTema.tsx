@@ -67,20 +67,21 @@ export function EscolhaDoTema({ desligada = false }: { desligada?: boolean }) {
     const irParaPergunta = () => {
       temporizadores.current.forEach((t) => window.clearTimeout(t));
       temporizadores.current = [];
-      setTheme('light');
+      setTheme('dark');
       setFase('pergunta');
     };
 
     if (semMovimento) {
       agendar(800, () => setFase('pergunta'));
     } else {
+      // Mostra o claro e volta ao escuro, o padrão (tarefa 308).
       agendar(1200, () => {
-        setTheme('dark');
-        setFase('escuro');
-      });
-      agendar(4200, () => {
         setTheme('light');
         setFase('claro');
+      });
+      agendar(4200, () => {
+        setTheme('dark');
+        setFase('escuro');
       });
       agendar(7200, () => setFase('pergunta'));
     }
@@ -105,7 +106,7 @@ export function EscolhaDoTema({ desligada = false }: { desligada?: boolean }) {
       gravar(CHAVE_DA_ESCOLHA_PENDENTE, tema);
       document.cookie = `${COOKIE_DA_ESCOLHA}=${tema}; path=/; max-age=${UM_ANO}; SameSite=Lax`;
     } else {
-      setTheme('light');
+      setTheme('dark');
     }
     setFase('fim');
   }
@@ -115,13 +116,13 @@ export function EscolhaDoTema({ desligada = false }: { desligada?: boolean }) {
   if (fase === 'escuro' || fase === 'claro')
     return (
       <p className={styles.legenda} role="status">
-        {fase === 'escuro' ? (
+        {fase === 'claro' ? (
           <>
-            <Moon aria-hidden="true" /> Este é o tema escuro
+            <Sun aria-hidden="true" /> Este é o tema claro
           </>
         ) : (
           <>
-            <Sun aria-hidden="true" /> E este é o tema claro
+            <Moon aria-hidden="true" /> E este é o tema escuro
           </>
         )}
       </p>

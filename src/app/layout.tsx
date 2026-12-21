@@ -159,9 +159,9 @@ export const viewport: Viewport = {
   initialScale: 1,
   // Sem maximumScale: o zoom do navegador precisa continuar disponível
   // (WCAG 1.4.4, redimensionar texto).
-  // O tema inicial é claro em todas as rotas; o `ThemeColorSync` acompanha
+  // O tema inicial é escuro em todas as rotas; o `ThemeColorSync` acompanha
   // a preferência escolhida pela pessoa.
-  themeColor: COR_DA_BARRA_DO_NAVEGADOR.light,
+  themeColor: COR_DA_BARRA_DO_NAVEGADOR.dark,
   // A aplicação oferece os dois esquemas; o `next-themes` grava no <html> o
   // `color-scheme` do tema escolhido.
   colorScheme: 'light dark',
@@ -186,12 +186,12 @@ export default function RootLayout({
         <a href="#conteudo-principal" className="skip-nav">
           Pular para o conteúdo principal
         </a>
-        {/* O padrão é claro em todas as rotas. As preferências pública e
+        {/* O padrão é escuro em todas as rotas (tarefa 308). As preferências pública e
             interna continuam independentes para quem alternar o tema. */}
         <AuthProvider>
           <ThemeProvider
             attribute="class"
-            defaultTheme="light"
+            defaultTheme="dark"
             enableSystem
             disableTransitionOnChange
           >

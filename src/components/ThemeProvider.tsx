@@ -117,11 +117,11 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
   // A rota raiz é a landing para visitantes e o painel para quem entrou.
   const publico = pathname === '/login' || (pathname === '/' && !session);
   const chave = publico ? 'lyra-public-theme' : 'lyra-celestial-theme';
-  // Claro por padrão em todas as rotas (pedido do titular em 24/11/2026). Na
+  // Escuro por padrão em todas as rotas (pedido do titular em 21/12/2026). Na
   // área logada vale o tema salvo na conta (migração 086), em qualquer
   // aparelho; a troca feita neste aparelho continua salva por escopo.
   const temaDaConta = session?.user.tema_preferido ?? null;
-  const padrao: Tema = publico ? 'light' : (temaDaConta ?? 'light');
+  const padrao: Tema = publico ? 'dark' : (temaDaConta ?? 'dark');
   const logado = Boolean(session) && !publico;
 
   // Escolha feita na landing antes de ter conta: vai para a conta no

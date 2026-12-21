@@ -20,8 +20,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/',
     scope: '/',
     display: 'standalone',
-    background_color: COR_DA_BARRA_DO_NAVEGADOR.light,
-    theme_color: COR_DA_BARRA_DO_NAVEGADOR.light,
+    background_color: COR_DA_BARRA_DO_NAVEGADOR.dark,
+    theme_color: COR_DA_BARRA_DO_NAVEGADOR.dark,
     icons: [
       {
         src: '/icones/lyra-192.png',

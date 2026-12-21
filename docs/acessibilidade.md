@@ -90,8 +90,8 @@ exceção de espaçamento) e o seletor de zoom interno do Puck (abaixo).
 
 ## Tema escuro (tarefa 34)
 
-- **Alternância:** a orientação mais recente de 2026-10-20 define o tema
-  claro como padrão em todas as páginas, no mobile e no desktop. As
+- **Alternância:** desde 21/12/2026 (tarefa 308) o tema **escuro** é o
+  padrão em todas as páginas, no mobile e no desktop. As
   preferências de tema escolhidas pela pessoa continuam respeitadas.
   No app, o menu do
   perfil tem o grupo "Tema" (Claro, Escuro, Do sistema), que não fecha o menu
