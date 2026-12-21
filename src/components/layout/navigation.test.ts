@@ -92,6 +92,14 @@ describe('navegação com configuração salva', () => {
     expect(noMenu(false)).not.toContain('Alma Gêmea');
   });
 
+  it('"Alma Gêmea" vem antes da Lyra no menu superior (tarefa 335)', () => {
+    expect(ROTAS_DO_MENU_SUPERIOR.slice(0, 3)).toEqual([
+      '/',
+      '/conexoes',
+      '/chat',
+    ]);
+  });
+
   it('convidado vê as páginas da pessoa, sem administração nem perfil (tarefa 269)', () => {
     const itens = navegacaoDoConvidado(getDefaultPageConfig('app'));
     const hrefs = itens.map((item) => item.href);
