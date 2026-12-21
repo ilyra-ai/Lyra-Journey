@@ -89,7 +89,11 @@ export function AppShell({
           id="conteudo-principal"
           className={cn(
             'min-w-0 flex-1',
-            ajustarAoViewport && 'flex min-h-0 flex-col overflow-y-auto',
+            // `relative` faz a área que rola conter os elementos absolutos
+            // (textos só para leitor de tela); sem ele vazavam e esticavam a
+            // página, mostrando uma faixa vazia no fim (tarefa 387).
+            ajustarAoViewport &&
+              'relative flex min-h-0 flex-col overflow-y-auto',
             className
           )}
         >
