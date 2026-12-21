@@ -19,6 +19,8 @@ export const TIPOS_DE_NOTIFICACAO = [
   'coach_dia',
   'coach_alerta',
   'lembrete_pessoal',
+  // Período novo no Meu Futuro (tarefa 326).
+  'futuro_periodo',
 ] as const;
 export type TipoDeNotificacao = (typeof TIPOS_DE_NOTIFICACAO)[number];
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { type FormEvent, useId, useState } from 'react';
+import { type FormEvent, useEffect, useId, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 
 import { SplashScreen } from '@/components/SplashScreen';
@@ -18,22 +18,20 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/context/AuthContext';
+import type {
+  HistoriaDoFuturo,
+  HistoriasDaPessoa,
+} from '@/lib/futuros/servico';
 import {
   HORIZONTES,
   type Horizonte,
+  LISTA_DE_HORIZONTES,
   type PremissasDoTeatro,
-  type TeatroDosFuturos,
 } from '@/lib/futuros/teatro';
-
-interface Versao {
-  numero: number;
-  premissas: PremissasDoTeatro;
-  teatro: TeatroDosFuturos;
-}
 
 const VAZIO: PremissasDoTeatro = {
   duvida: '',
-  horizonte: '1a',
+  horizonte: '1m',
   caminhos: [
     { titulo: '', passo: '' },
     { titulo: '', passo: '' },
@@ -41,34 +39,154 @@ const VAZIO: PremissasDoTeatro = {
   ],
 };
 
-/** O que mudou entre duas versões das premissas, para a trilha de hipóteses. */
-function mudancas(antes: PremissasDoTeatro, depois: PremissasDoTeatro) {
-  const lista: string[] = [];
-  if (antes.duvida !== depois.duvida) lista.push('a dúvida');
-  if (antes.horizonte !== depois.horizonte)
-    lista.push(`o horizonte (agora ${HORIZONTES[depois.horizonte].rotulo})`);
-  depois.caminhos.forEach((c, i) => {
-    if (
-      c.titulo !== antes.caminhos[i].titulo ||
-      c.passo !== antes.caminhos[i].passo
-    )
-      lista.push(`o caminho ${i + 1}`);
+const DATA = new Intl.DateTimeFormat('pt-BR', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'America/Sao_Paulo',
+});
+
+type Historia = HistoriaDoFuturo & { rotulo: string };
+type Estado = Omit<HistoriasDaPessoa, 'historias'> & { historias: Historia[] };
+
+async function pedir(init?: RequestInit) {
+  const resposta = await fetch('/api/futuros', {
+    credentials: 'include',
+    cache: 'no-store',
+    ...init,
   });
-  return lista.length ? `Mudou ${lista.join(', ')}.` : 'Nada mudou.';
+  const corpo = (await resposta.json().catch(() => null)) as
+    (Estado & { criada?: string; error?: string }) | null;
+  if (!resposta.ok || !corpo || !('periodos' in corpo))
+    throw new Error(
+      corpo?.error ?? 'Não foi possível abrir o seu futuro agora.'
+    );
+  return corpo;
+}
+
+/** Primeiro horizonte que ainda aceita história no período de agora. */
+function livre(estado: Estado | null): Horizonte {
+  return (
+    LISTA_DE_HORIZONTES.find((h) => !estado?.periodos[h].historiaId) ?? '1m'
+  );
+}
+
+/** Uma história guardada: fatos, símbolos e os três ramos. */
+function Leitura({ historia }: { historia: Historia }) {
+  const { teatro } = historia;
+  return (
+    <section aria-live="polite" className="grid gap-4">
+      <p className="w-fit rounded-md border border-warning/40 bg-warning-light px-3 py-1 text-sm font-semibold text-warning">
+        {teatro.aviso} · {HORIZONTES[historia.horizonte].nome} ·{' '}
+        {historia.rotulo}
+      </p>
+      <p className="text-sm text-muted-foreground">
+        Sua dúvida: {historia.premissas.duvida}
+      </p>
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">
+              Fatos do seu mapa (calculados)
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-2 text-sm">
+            {teatro.fatos.map((f) => (
+              <p key={f.rotulo}>
+                <span className="font-medium">{f.rotulo}:</span> {f.texto}
+              </p>
+            ))}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Símbolos da tradição</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-2 text-sm">
+            {teatro.simbolos.length ? (
+              teatro.simbolos.map((s) => (
+                <p key={s.rotulo}>
+                  <span className="font-medium">{s.rotulo}:</span> {s.texto}
+                </p>
+              ))
+            ) : (
+              <p className="text-muted-foreground">
+                Sem período calculado, sem símbolo do período.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-3">
+        {teatro.ramos.map((r) => (
+          <Card key={r.id}>
+            <CardHeader>
+              <CardTitle className="text-base">{r.titulo}</CardTitle>
+              <CardDescription>
+                História hipotética (ficção), não previsão
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-3 text-sm">
+              {r.historia.map((cena) => (
+                <p key={cena} className="leading-relaxed">
+                  {cena}
+                </p>
+              ))}
+              <div>
+                <p className="font-medium">Para comparar</p>
+                <ul className="mt-1 list-disc space-y-1 pl-5">
+                  {r.perguntas.map((q) => (
+                    <li key={q}>{q}</li>
+                  ))}
+                </ul>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 /**
- * "Meu Futuro", antes Teatro dos Futuros (tarefa 189): três histórias hipotéticas a
- * partir de caminhos que a própria pessoa escreve. Sessão efêmera: as
- * versões ficam só nesta tela e somem ao sair dela.
+ * "Meu Futuro", antes Teatro dos Futuros (tarefas 189 e 326): três histórias
+ * hipotéticas a partir de caminhos que a própria pessoa escreve. Cada
+ * horizonte guarda uma história por período do calendário, para consultar
+ * depois; o sino avisa quando o período vira.
  */
 function Teatro() {
   const id = useId();
+  const [estado, setEstado] = useState<Estado | null>(null);
   const [premissas, setPremissas] = useState<PremissasDoTeatro>(VAZIO);
-  const [versoes, setVersoes] = useState<Versao[]>([]);
+  const [aberta, setAberta] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const atual = versoes.at(-1) ?? null;
+
+  useEffect(() => {
+    let ativo = true;
+    pedir()
+      .then((lido) => {
+        if (!ativo) return;
+        setEstado(lido);
+        setPremissas((p) => ({ ...p, horizonte: livre(lido) }));
+        setAberta(lido.historias[0]?.id ?? null);
+      })
+      .catch((falha: unknown) => {
+        if (ativo)
+          setErro(
+            falha instanceof Error
+              ? falha.message
+              : 'Não foi possível abrir o seu futuro agora.'
+          );
+      });
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
+  const periodo = estado?.periodos[premissas.horizonte] ?? null;
+  const bloqueado = Boolean(periodo?.historiaId);
+  const historia = estado?.historias.find((item) => item.id === aberta) ?? null;
 
   function mudarCaminho(i: number, campo: 'titulo' | 'passo', valor: string) {
     setPremissas((p) => ({
@@ -84,25 +202,20 @@ function Teatro() {
     setErro(null);
     setEnviando(true);
     try {
-      const resposta = await fetch('/api/futuros', {
+      const lido = await pedir({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        cache: 'no-store',
         body: JSON.stringify(premissas),
       });
-      const corpo = (await resposta.json().catch(() => null)) as
-        (TeatroDosFuturos & { error?: string }) | null;
-      if (!resposta.ok || !corpo || !('ramos' in corpo)) {
-        setErro(corpo?.error ?? 'Não foi possível montar o seu futuro agora.');
-        return;
-      }
-      setVersoes((v) => [
-        ...v,
-        { numero: v.length + 1, premissas, teatro: corpo },
-      ]);
-    } catch {
-      setErro('Sem conexão com a Lyra. Confira a internet e tente de novo.');
+      setEstado(lido);
+      setAberta(lido.criada ?? null);
+      setPremissas({ ...VAZIO, horizonte: livre(lido) });
+    } catch (falha) {
+      setErro(
+        falha instanceof Error
+          ? falha.message
+          : 'Sem conexão com a Lyra. Confira a internet e tente de novo.'
+      );
     } finally {
       setEnviando(false);
     }
@@ -115,8 +228,9 @@ function Teatro() {
           <CardTitle>Suas premissas</CardTitle>
           <CardDescription>
             Você escreve a dúvida e três caminhos. A Lyra conta uma história
-            possível para cada um, sem prever nada. Nada é gravado: as versões
-            ficam só nesta tela.
+            possível para cada um, sem prever nada. Cada horizonte guarda uma
+            história por período: a mensal renova todo mês, a trimestral a cada
+            trimestre, e assim por diante. Quando o período vira, o sino avisa.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -126,44 +240,66 @@ function Teatro() {
             className="grid grid-cols-[minmax(0,1fr)] gap-4"
             onSubmit={montar}
           >
+            <fieldset className="grid min-w-0 gap-2">
+              <legend className="text-sm font-medium">Horizonte</legend>
+              <div className="flex flex-wrap gap-2">
+                {LISTA_DE_HORIZONTES.map((h) => {
+                  const doH = estado?.periodos[h];
+                  return (
+                    <label
+                      key={h}
+                      className="inline-flex min-h-11 cursor-pointer flex-col justify-center rounded-md border border-border px-3 py-1.5 text-sm has-[:checked]:border-primary"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <input
+                          type="radio"
+                          name={`${id}-horizonte`}
+                          checked={premissas.horizonte === h}
+                          onChange={() =>
+                            setPremissas((p) => ({ ...p, horizonte: h }))
+                          }
+                          className="accent-primary"
+                        />
+                        {HORIZONTES[h].nome}
+                      </span>
+                      {doH ? (
+                        <span className="text-xs text-muted-foreground">
+                          {doH.historiaId
+                            ? `Criada · renova em ${DATA.format(new Date(doH.proximoEm))}`
+                            : doH.rotulo}
+                        </span>
+                      ) : null}
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+            {bloqueado && periodo ? (
+              <p role="status" className="text-sm text-muted-foreground">
+                A sua história{' '}
+                {HORIZONTES[premissas.horizonte].nome.toLowerCase()} de{' '}
+                {periodo.rotulo} já foi criada. A próxima libera em{' '}
+                {DATA.format(new Date(periodo.proximoEm))}.
+              </p>
+            ) : null}
             <div className="grid gap-1.5">
               <Label htmlFor={`${id}-duvida`}>Sua dúvida</Label>
               <Input
                 id={`${id}-duvida`}
                 maxLength={200}
                 required
+                disabled={bloqueado}
                 value={premissas.duvida}
                 onChange={(e) =>
                   setPremissas((p) => ({ ...p, duvida: e.target.value }))
                 }
               />
             </div>
-            <fieldset className="grid min-w-0 gap-2">
-              <legend className="text-sm font-medium">Horizonte</legend>
-              <div className="flex flex-wrap gap-2">
-                {(Object.keys(HORIZONTES) as Horizonte[]).map((h) => (
-                  <label
-                    key={h}
-                    className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-border px-3 text-sm has-[:checked]:border-primary"
-                  >
-                    <input
-                      type="radio"
-                      name={`${id}-horizonte`}
-                      checked={premissas.horizonte === h}
-                      onChange={() =>
-                        setPremissas((p) => ({ ...p, horizonte: h }))
-                      }
-                      className="accent-primary"
-                    />
-                    {HORIZONTES[h].rotulo}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
             <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-3">
               {premissas.caminhos.map((c, i) => (
                 <fieldset
                   key={i}
+                  disabled={bloqueado}
                   className="grid min-w-0 gap-2 rounded-lg border border-border p-3"
                 >
                   <legend className="px-1 text-sm font-medium">
@@ -196,108 +332,54 @@ function Teatro() {
             <div>
               <Button
                 type="submit"
-                disabled={enviando}
+                disabled={enviando || bloqueado || !estado}
                 className="h-auto min-h-10 max-w-full whitespace-normal"
               >
                 {enviando ? (
                   <Loader2 aria-hidden="true" className="size-4 animate-spin" />
                 ) : null}
-                {atual ? 'Montar nova versão' : 'Montar as três histórias'}
+                Montar e guardar as três histórias
               </Button>
             </div>
           </form>
         </CardContent>
       </Card>
 
-      {atual ? (
-        <section aria-live="polite" className="grid gap-4">
-          <p className="w-fit rounded-md border border-warning/40 bg-warning-light px-3 py-1 text-sm font-semibold text-warning">
-            {atual.teatro.aviso} · versão {atual.numero}
-          </p>
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">
-                  Fatos do seu mapa (calculados)
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="grid gap-2 text-sm">
-                {atual.teatro.fatos.map((f) => (
-                  <p key={f.rotulo}>
-                    <span className="font-medium">{f.rotulo}:</span> {f.texto}
-                  </p>
-                ))}
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">
-                  Símbolos da tradição
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="grid gap-2 text-sm">
-                {atual.teatro.simbolos.length ? (
-                  atual.teatro.simbolos.map((s) => (
-                    <p key={s.rotulo}>
-                      <span className="font-medium">{s.rotulo}:</span> {s.texto}
-                    </p>
-                  ))
-                ) : (
-                  <p className="text-muted-foreground">
-                    Sem período calculado, sem símbolo do período.
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-          <div className="grid gap-4 lg:grid-cols-3">
-            {atual.teatro.ramos.map((r) => (
-              <Card key={r.id}>
-                <CardHeader>
-                  <CardTitle className="text-base">{r.titulo}</CardTitle>
-                  <CardDescription>
-                    História hipotética (ficção), não previsão
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="grid gap-3 text-sm">
-                  {r.historia.map((cena) => (
-                    <p key={cena} className="leading-relaxed">
-                      {cena}
-                    </p>
-                  ))}
-                  <div>
-                    <p className="font-medium">Para comparar</p>
-                    <ul className="mt-1 list-disc space-y-1 pl-5">
-                      {r.perguntas.map((q) => (
-                        <li key={q}>{q}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-          {versoes.length > 1 ? (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Trilha de hipóteses</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ol className="grid gap-1 text-sm">
-                  {versoes.map((v, i) => (
-                    <li key={v.numero}>
-                      Versão {v.numero}:{' '}
-                      {i === 0
-                        ? 'primeiras premissas.'
-                        : mudancas(versoes[i - 1].premissas, v.premissas)}
-                    </li>
-                  ))}
-                </ol>
-              </CardContent>
-            </Card>
-          ) : null}
-        </section>
+      {estado?.historias.length ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">
+              Suas histórias guardadas
+            </CardTitle>
+            <CardDescription>
+              Só você vê. Escolha uma para ler de novo.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {estado.historias.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    aria-pressed={item.id === aberta}
+                    onClick={() => setAberta(item.id)}
+                    className="grid min-h-11 w-full gap-0.5 rounded-lg border border-border px-3 py-2 text-left text-sm transition-colors hover:border-primary/60 aria-pressed:border-primary aria-pressed:bg-primary/10"
+                  >
+                    <span className="font-medium">
+                      {HORIZONTES[item.horizonte].nome} · {item.rotulo}
+                    </span>
+                    <span className="line-clamp-1 text-muted-foreground">
+                      {item.premissas.duvida}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
       ) : null}
+
+      {historia ? <Leitura historia={historia} /> : null}
     </div>
   );
 }

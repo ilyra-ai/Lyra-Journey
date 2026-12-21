@@ -12,17 +12,28 @@ import type { Graha } from '@/lib/astrology/sideral';
  * - SÍMBOLOS da tradição (o tema do senhor do período);
  * - FICÇÃO: a história, que só reorganiza o que a pessoa escreveu, sem
  *   inventar acontecimentos, sem previsão e sem diagnóstico.
- * Tudo por regras, sem modelo de IA; nada é gravado. Mudar uma premissa muda
- * a história, porque o texto é montado a partir dela.
+ * Tudo por regras, sem modelo de IA. A história guardada fica cifrada, só
+ * para a própria pessoa (tarefa 326). Mudar uma premissa muda a história,
+ * porque o texto é montado a partir dela.
  */
 
+/**
+ * Horizontes da história (tarefas 189 e 326). Cada um acompanha um período do
+ * calendário: o mês, o trimestre, o semestre, o ano ou o bloco de três anos.
+ */
 export const HORIZONTES = {
-  '3m': { rotulo: 'três meses', meses: 3 },
-  '1a': { rotulo: 'um ano', meses: 12 },
-  '3a': { rotulo: 'três anos', meses: 36 },
+  '1m': { nome: 'Mensal', rotulo: 'um mês', meses: 1 },
+  '3m': { nome: 'Trimestral', rotulo: 'três meses', meses: 3 },
+  '6m': { nome: 'Semestral', rotulo: 'seis meses', meses: 6 },
+  '1a': { nome: 'Anual', rotulo: 'um ano', meses: 12 },
+  '3a': { nome: 'Três anos', rotulo: 'três anos', meses: 36 },
 } as const;
 
 export type Horizonte = keyof typeof HORIZONTES;
+export const LISTA_DE_HORIZONTES = Object.keys(HORIZONTES) as [
+  Horizonte,
+  ...Horizonte[],
+];
 
 const texto = (max: number) =>
   z
@@ -34,7 +45,7 @@ const texto = (max: number) =>
 export const esquemaDoTeatro = z
   .object({
     duvida: texto(200),
-    horizonte: z.enum(['3m', '1a', '3a']),
+    horizonte: z.enum(LISTA_DE_HORIZONTES),
     caminhos: z
       .array(z.object({ titulo: texto(60), passo: texto(200) }).strict())
       .length(3, 'Escreva três caminhos.'),

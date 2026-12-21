@@ -2,8 +2,10 @@ import { requireFeatureEnabled } from '@/lib/plans/service';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
+import { avisarPeriodosNovos } from '@/lib/futuros/servico';
 import { lerJson, respostaDeErro } from '@/lib/http/api';
 import { requireServerSession } from '@/lib/mysql/server-auth';
+import { registrarErroInterno } from '@/lib/observability/log-seguro';
 import {
   listarNotificacoes,
   marcarComoLidas,
@@ -17,6 +19,11 @@ export async function GET() {
     const session = await requireServerSession();
     await requireFeatureEnabled(session, 'personal_notifications');
 
+    // Período novo no Meu Futuro (tarefa 326): o aviso nasce quando a pessoa
+    // abre o sino. Uma falha aqui fica no log e não esconde as demais.
+    await avisarPeriodosNovos(session.user.id).catch((erro: unknown) =>
+      registrarErroInterno('notificacoes:futuro', erro)
+    );
     const resultado = await listarNotificacoes(session.user.id);
     return NextResponse.json(resultado, {
       headers: { 'Cache-Control': 'private, no-store' },

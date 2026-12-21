@@ -1,14 +1,8 @@
 import { NextResponse } from 'next/server';
 
-import { carregarNatalDoTitular } from '@/lib/astrology/persistencia-natal';
-import {
-  esquemaDoTeatro,
-  MENSAGEM_DO_TEMA,
-  montarTeatro,
-  temaSensivel,
-} from '@/lib/futuros/teatro';
+import { criarHistoria, lerHistorias } from '@/lib/futuros/servico';
+import { esquemaDoTeatro } from '@/lib/futuros/teatro';
 import { lerJson, respostaDeErro } from '@/lib/http/api';
-import { HttpError } from '@/lib/http-error';
 import { requireServerSession } from '@/lib/mysql/server-auth';
 import { requireFeatureEnabled } from '@/lib/plans/service';
 
@@ -17,30 +11,47 @@ export const runtime = 'nodejs';
 /** As premissas são da pessoa: nada desta resposta vai para cache. */
 const SEM_CACHE = { 'Cache-Control': 'no-store, private' } as const;
 
+async function titular() {
+  const session = await requireServerSession();
+  await requireFeatureEnabled(session, 'vedic_insights');
+  return session.user.id;
+}
+
+function semCache(resposta: NextResponse) {
+  for (const [chave, valor] of Object.entries(SEM_CACHE))
+    resposta.headers.set(chave, valor);
+  return resposta;
+}
+
 /**
- * Teatro dos Futuros Revisáveis (tarefa 189). Sessão efêmera: a dúvida e os
- * caminhos vivem só nesta requisição e na tela; não vão para banco, log nem
- * modelo de IA. O período do mapa vem do cálculo do próprio titular.
+ * Meu Futuro (tarefas 189 e 326): as histórias da própria pessoa e quando
+ * cada horizonte aceita uma nova. A dúvida e os caminhos não vão para log nem
+ * modelo de IA; ficam cifrados no banco, só para a própria pessoa.
  */
+export async function GET() {
+  try {
+    return NextResponse.json(await lerHistorias(await titular()), {
+      headers: SEM_CACHE,
+    });
+  } catch (error) {
+    return semCache(
+      respostaDeErro(error, 'Não foi possível abrir as suas histórias.')
+    );
+  }
+}
+
+/** Cria e guarda a história do horizonte escolhido, uma por horizonte. */
 export async function POST(request: Request) {
   try {
-    const session = await requireServerSession();
-    await requireFeatureEnabled(session, 'vedic_insights');
+    const userId = await titular();
     const premissas = await lerJson(request, esquemaDoTeatro);
-    const tema = temaSensivel(premissas);
-    if (tema) throw new HttpError(MENSAGEM_DO_TEMA[tema], 422);
-    const { mapa } = await carregarNatalDoTitular(session.user.id);
-    return NextResponse.json(
-      montarTeatro(premissas, { dasha: mapa?.dasha ?? null }),
-      { headers: SEM_CACHE }
-    );
+    return NextResponse.json(await criarHistoria(userId, premissas), {
+      status: 201,
+      headers: SEM_CACHE,
+    });
   } catch (error) {
-    const resposta = respostaDeErro(
-      error,
-      'Não foi possível montar o Teatro agora.'
+    return semCache(
+      respostaDeErro(error, 'Não foi possível montar o seu futuro agora.')
     );
-    for (const [chave, valor] of Object.entries(SEM_CACHE))
-      resposta.headers.set(chave, valor);
-    return resposta;
   }
 }

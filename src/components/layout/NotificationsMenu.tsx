@@ -6,6 +6,7 @@ import {
   Bell,
   CalendarClock,
   CreditCard,
+  Sparkles,
   Sunrise,
   TriangleAlert,
 } from 'lucide-react';
@@ -38,14 +39,15 @@ interface Notificacao {
     | 'assinatura'
     | 'coach_dia'
     | 'coach_alerta'
-    | 'lembrete_pessoal';
+    | 'lembrete_pessoal'
+    | 'futuro_periodo';
   /** Notificação do coach ainda não lida (consultas e avisos: sempre false). */
   nova: boolean;
 }
 
 interface NotificacaoDoServidor {
   id: string;
-  tipo: 'coach_dia' | 'coach_alerta' | 'lembrete_pessoal';
+  tipo: 'coach_dia' | 'coach_alerta' | 'lembrete_pessoal' | 'futuro_periodo';
   titulo: string;
   corpo: string;
   link: string | null;
@@ -83,6 +85,7 @@ const ICONE_DO_TIPO = {
   coach_dia: Sunrise,
   coach_alerta: TriangleAlert,
   lembrete_pessoal: Bell,
+  futuro_periodo: Sparkles,
 } as const;
 
 function quando(iso: string) {
