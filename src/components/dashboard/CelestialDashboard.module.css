@@ -1304,3 +1304,16 @@
     gap: 14px;
   }
 }
+
+/* Selos Ocidental/Védico (tarefa 385): mais perto do título no computador e
+   com mais respiro depois da arte no celular. */
+@media (min-width: 700px) {
+  .signCopy {
+    align-self: start;
+  }
+}
+@media (max-width: 699px) {
+  .signosDuplos {
+    margin-top: 14px;
+  }
+}
