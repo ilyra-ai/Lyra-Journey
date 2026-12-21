@@ -73,10 +73,13 @@ export function MobileSidebar({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
+        {/* Tarefa 330: o ☰ só aparece onde o menu principal some (abaixo de
+            700 px, ver .primary em CelestialNavigation.module.css); antes
+            sumia só em 1024 px e convivia com o menu em duas linhas. */}
         <Button
           variant="ghost"
           size="icon"
-          className="lg:hidden"
+          className="min-[700px]:hidden"
           aria-label="Abrir navegação"
         >
           <Menu aria-hidden="true" strokeWidth={1.8} />
