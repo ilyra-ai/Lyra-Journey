@@ -17,10 +17,10 @@ import {
  * a pessoa troca de aba ou fecha a tela.
  */
 export const ABAS_DO_MAPA = [
+  'ocidental',
   'vedico',
   'samadhi',
   'quantum',
-  'ocidental',
 ] as const;
 export type AbaDoMapa = (typeof ABAS_DO_MAPA)[number];
 

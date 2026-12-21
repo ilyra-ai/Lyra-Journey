@@ -100,9 +100,11 @@ const TIPOS = [
   { id: 'samadhi', nome: 'Lyra DM Samādhi', arte: lotus },
   { id: 'quantum', nome: 'Quântico', arte: esfera },
 ] as const;
+// Ocidental vem primeiro, na mesma ordem do menu Mapas (tarefa 324); o
+// painel continua abrindo no Védico.
 const ABAS = [
-  ...TIPOS,
   { id: 'ocidental', nome: 'Ocidental', arte: ceu },
+  ...TIPOS,
 ] as const;
 type Tipo = (typeof TIPOS)[number]['id'];
 type Aba = (typeof ABAS)[number]['id'];
