@@ -3,13 +3,14 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { create, type Font } from 'fontkit';
 import type { RelatorioPessoal } from './esquema';
+// Mesma fonte de texto do app (tarefa 339): Imprima + Lyra Texto.
 const regular = path.join(
   process.cwd(),
-  'src/assets/fonts/source-sans-3/SourceSans3-Regular.ttf'
+  'src/assets/fonts/imprima/Imprima-Regular.ttf'
 );
 const forte = path.join(
   process.cwd(),
-  'src/assets/fonts/source-sans-3/SourceSans3-Semibold.ttf'
+  'src/assets/fonts/lyra-texto/LyraTexto-SemiBold.otf'
 );
 const numero = (n: number | null | undefined) =>
   n === null || n === undefined

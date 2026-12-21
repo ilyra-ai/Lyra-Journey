@@ -19,7 +19,7 @@
   --j-container: 1260px;
   color: var(--j-escuro);
   background: var(--j-fundo);
-  font-family: var(--font-source-sans), 'Source Sans 3', sans-serif;
+  font-family: var(--font-imprima), system-ui, sans-serif;
   font-size: var(--texto-corpo);
   line-height: 1.6;
   min-height: 100vh;
@@ -88,7 +88,7 @@
 .lyra-jornada h3,
 .lyra-jornada .jornada-marca span,
 .lyra-jornada .jornada-rodape-marca strong {
-  font-family: var(--font-source-sans), 'Source Sans 3', sans-serif;
+  font-family: var(--font-imprima), system-ui, sans-serif;
   font-weight: 400;
 }
 
@@ -599,7 +599,7 @@
   gap: 14px;
 }
 .lyra-jornada .jornada-passo-numero {
-  font-family: var(--font-source-sans), 'Source Sans 3', sans-serif;
+  font-family: var(--font-imprima), system-ui, sans-serif;
   font-size: var(--texto-pagina);
   line-height: 1;
   letter-spacing: -0.04em;
@@ -638,7 +638,7 @@
   font-weight: 600;
 }
 .lyra-jornada .jornada-grid-indicadores .jornada-indicador-valor {
-  font-family: var(--font-source-sans), 'Source Sans 3', sans-serif;
+  font-family: var(--font-imprima), system-ui, sans-serif;
   font-size: var(--texto-secao);
   color: var(--j-turquesa);
   line-height: 1.25;
@@ -702,7 +702,7 @@
   color: var(--j-secundario);
 }
 .lyra-jornada .jornada-plano .jornada-preco {
-  font-family: var(--font-source-sans), 'Source Sans 3', sans-serif;
+  font-family: var(--font-imprima), system-ui, sans-serif;
   font-size: var(--texto-secao);
   margin-top: 10px;
   letter-spacing: -0.04em;
@@ -710,7 +710,7 @@
 }
 .lyra-jornada .jornada-plano .jornada-preco span {
   font:
-    var(--texto-apoio) var(--font-source-sans),
+    var(--texto-apoio) var(--font-imprima),
     sans-serif;
   color: var(--j-secundario);
 }
@@ -1460,7 +1460,7 @@
     margin-inline: auto;
   }
 }
-/* Source Sans 3 usa peso regular: conserva a família também nos controles e rótulos
+/* Imprima em peso regular (tarefa 339): conserva a família também nos controles e rótulos
  * que antes tinham pesos e fontes próprios da landing. */
 .lyra-jornada
   :is(

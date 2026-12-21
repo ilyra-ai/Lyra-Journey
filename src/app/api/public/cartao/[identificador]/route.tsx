@@ -61,12 +61,13 @@ let fontes: Promise<
 
 function carregarFontes() {
   fontes ??= Promise.all([
-    ARQUIVO('fonts', 'source-sans-3', 'SourceSans3-Regular.ttf'),
-    ARQUIVO('fonts', 'source-sans-3', 'SourceSans3-Semibold.ttf'),
+    // Mesma fonte de texto do app (tarefa 339): Imprima + Lyra Texto.
+    ARQUIVO('fonts', 'imprima', 'Imprima-Regular.ttf'),
+    ARQUIVO('fonts', 'lyra-texto', 'LyraTexto-SemiBold.otf'),
     ARQUIVO('fonts', 'clicker-script', 'ClickerScript-Regular.ttf'),
   ]).then(([regular, seminegrito, manuscrita]) => [
-    { name: 'Source Sans 3', data: regular, weight: 400, style: 'normal' },
-    { name: 'Source Sans 3', data: seminegrito, weight: 600, style: 'normal' },
+    { name: 'Imprima', data: regular, weight: 400, style: 'normal' },
+    { name: 'Imprima', data: seminegrito, weight: 600, style: 'normal' },
     { name: 'Clicker Script', data: manuscrita, weight: 400, style: 'normal' },
   ]);
   return fontes;
@@ -124,7 +125,7 @@ async function desenhar(
         background:
           'radial-gradient(circle at 50% 38%, #3a2c18 0%, #1c1610 55%, #0f0c08 100%)',
         color: CREME,
-        fontFamily: 'Source Sans 3',
+        fontFamily: 'Imprima',
       }}
     >
       <div

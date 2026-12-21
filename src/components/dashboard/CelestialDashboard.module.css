@@ -47,6 +47,25 @@
   font-size: var(--texto-corpo);
   white-space: nowrap;
 }
+/* Data em destaque (tarefa 339): pílula dourada com ícone. */
+.headingRow .dataDeHoje {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  align-self: center;
+  padding: 8px 18px;
+  border: 1px solid hsl(var(--primary) / 0.55);
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    hsl(var(--primary) / 0.22),
+    hsl(var(--primary) / 0.06)
+  );
+  color: hsl(var(--primary));
+  font-weight: 700;
+  box-shadow: 0 8px 20px -12px hsl(var(--primary) / 0.7);
+}
 .highlights {
   margin-bottom: 18px;
 }
@@ -719,9 +738,8 @@
     display: block;
   }
   .headingRow time {
-    display: block;
+    display: inline-flex;
     margin-top: 12px;
-    color: hsl(var(--muted-foreground));
   }
   .mapCard,
   .chatCard,

@@ -8,73 +8,8 @@ import { COR_DA_BARRA_DO_NAVEGADOR } from '@/components/theme/tema';
 import { Toaster } from '@/components/ui/sonner';
 import { fontesCelestiais } from '@/components/public/celestial-fonts';
 
-const inter = localFont({
-  variable: '--font-inter',
-  src: [
-    {
-      path: '../assets/fonts/inter/inter-latin-300-normal.woff2',
-      weight: '300',
-      style: 'normal',
-    },
-    {
-      path: '../assets/fonts/inter/inter-latin-400-normal.woff2',
-      weight: '400',
-      style: 'normal',
-    },
-    {
-      path: '../assets/fonts/inter/inter-latin-500-normal.woff2',
-      weight: '500',
-      style: 'normal',
-    },
-    {
-      path: '../assets/fonts/inter/inter-latin-600-normal.woff2',
-      weight: '600',
-      style: 'normal',
-    },
-    {
-      path: '../assets/fonts/inter/inter-latin-700-normal.woff2',
-      weight: '700',
-      style: 'normal',
-    },
-  ],
-  display: 'swap',
-});
-
-const sourceSans = localFont({
-  variable: '--font-source-sans',
-  src: [
-    {
-      path: '../assets/fonts/source-sans-3/source-sans-3-latin-400-normal.woff2',
-      weight: '400',
-      style: 'normal',
-    },
-  ],
-  display: 'swap',
-  preload: false,
-});
-
-const spaceGrotesk = localFont({
-  variable: '--font-space-grotesk',
-  src: [
-    {
-      path: '../assets/fonts/space-grotesk/space-grotesk-latin-500-normal.woff2',
-      weight: '500',
-      style: 'normal',
-    },
-    {
-      path: '../assets/fonts/space-grotesk/space-grotesk-latin-600-normal.woff2',
-      weight: '600',
-      style: 'normal',
-    },
-    {
-      path: '../assets/fonts/space-grotesk/space-grotesk-latin-700-normal.woff2',
-      weight: '700',
-      style: 'normal',
-    },
-  ],
-  display: 'swap',
-});
-
+// Inter, Source Sans 3 e Space Grotesk saíram (tarefa 339): todo o texto usa
+// as fontes aprovadas de `celestial-fonts.ts`; a JetBrains Mono fica para código.
 const jetbrainsMono = localFont({
   variable: '--font-jetbrains-mono',
   src: [
@@ -180,7 +115,7 @@ export default function RootLayout({
       // atributo o Next a desliga durante a troca de rota (o modo dev avisava
       // em todas as páginas).
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${sourceSans.variable} ${fontesCelestiais}`}
+      className={`${jetbrainsMono.variable} ${fontesCelestiais}`}
     >
       <body className="min-h-screen font-sans antialiased">
         <a href="#conteudo-principal" className="skip-nav">

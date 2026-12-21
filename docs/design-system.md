@@ -93,7 +93,8 @@ Marca **iLyra** (tarefa 173), aprovada pelo titular em 24/11/2026. A companheira
   astrológica apagada no fundo. Hoje só no cartão Seu signo; o cartão
   precisa de `position: relative`, `isolation: isolate` e respiro de pelo
   menos 26 px nas bordas.
-- Títulos em Space Grotesk semibold (`font-display`). Texto padrão
+- Títulos de interface (`font-display`) também em Imprima + Lyra Texto desde a
+  tarefa 339; a Space Grotesk saiu. Texto padrão
   (`font-sans`) em **Imprima + Lyra Texto** (tarefa 322): a Imprima dá o
   regular e a Lyra Texto, derivada dela, dá seminegrito, negrito e itálicos,
   numa família só (`--font-imprima`, em `celestial-fonts.ts`). Os arquivos
@@ -157,11 +158,12 @@ Marca **iLyra** (tarefa 173), aprovada pelo titular em 24/11/2026. A companheira
 
 ## Telas públicas: landing e login
 
-- Desde 2026-10-24, por solicitação do usuário, **Source Sans 3 Regular (400)**
-  substitui a Imprima nas telas públicas, incluindo títulos, textos e controles.
-  É uma alternativa humanista servida por `next/font/local`, com `display: swap`
-  e variável `--font-source-sans`. Inter, Space Grotesk e JetBrains Mono também
-  usam arquivos WOFF2 locais, preservando as famílias das telas internas.
+- Desde a tarefa 339 (2026-12-21), por solicitação do usuário, as telas
+  públicas, o cartão de compartilhamento e o PDF do relatório usam a mesma
+  fonte de texto do app, **Imprima + Lyra Texto** (`--font-imprima`), no lugar
+  da Source Sans 3 adotada em 2026-10-24. As fontes aprovadas são Clicker
+  Script (títulos manuscritos), Imprima e Varela; JetBrains Mono fica só para
+  código.
   As fontes e licenças estão em `src/assets/fonts`; nenhuma delas depende de
   acesso ao Google durante o build ou no navegador.
 - `src/components/public/PublicTheme.css` compartilha os fundos e superfícies

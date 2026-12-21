@@ -419,7 +419,10 @@ export function CelestialDashboard() {
         <div className={styles.headingRow}>
           <h2 id="titulo-painel-celestial">Um novo olhar para o seu dia.</h2>
           {data?.hoje ? (
-            <time dateTime={data.hoje}>{formatarData(data.hoje)}</time>
+            <time dateTime={data.hoje} className={styles.dataDeHoje}>
+              <span aria-hidden="true">🗓️</span>
+              {formatarData(data.hoje)}
+            </time>
           ) : null}
         </div>
       </section>
