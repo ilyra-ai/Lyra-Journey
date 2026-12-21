@@ -11,12 +11,13 @@ import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { ChaveDaConta } from '@/lib/auth/chaves/servico';
@@ -58,7 +59,7 @@ const data = (iso: string) =>
  * aparelho, sem senha. Opcional: e-mail e senha, Google e Apple continuam.
  * Revogar tira o acesso daquela chave na hora.
  */
-export function ChavesDeAcessoCard() {
+function ChavesDeAcessoConteudo() {
   const [suportado, setSuportado] = React.useState<boolean | null>(null);
   const [chaves, setChaves] = React.useState<ChaveDaConta[] | null>(null);
   const [erro, setErro] = React.useState<string | null>(null);
@@ -173,137 +174,158 @@ export function ChavesDeAcessoCard() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Fingerprint aria-hidden="true" className="size-5" />
-          Chaves de acesso
-        </CardTitle>
-        <CardDescription>
-          Entre com a biometria ou o PIN do seu aparelho, sem digitar senha. A
-          biometria não sai do aparelho e a Lyra guarda só uma chave pública. É
-          opcional: e-mail e senha continuam valendo.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-4">
-        {suportado === false ? (
-          <p className="text-sm text-muted-foreground">
-            Este navegador não oferece chaves de acesso. Use outro navegador
-            atualizado ou continue entrando com e-mail e senha.
-          </p>
-        ) : null}
+    <div className="grid gap-4">
+      {suportado === false ? (
+        <p className="text-sm text-muted-foreground">
+          Este navegador não oferece chaves de acesso. Use outro navegador
+          atualizado ou continue entrando com e-mail e senha.
+        </p>
+      ) : null}
 
-        {chaves === null && !erro ? (
-          <p className="text-sm text-muted-foreground">Carregando…</p>
-        ) : null}
-        {chaves?.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Nenhuma chave de acesso nesta conta.
-          </p>
-        ) : null}
-        {chaves?.length ? (
-          <ul className="grid gap-2">
-            {chaves.map((chave) => (
-              <li
-                key={chave.id}
-                className="grid gap-2 rounded-lg border border-border p-3"
-              >
-                {editando?.id === chave.id ? (
-                  <form
-                    className="flex flex-wrap items-end gap-2"
-                    onSubmit={renomear}
+      {chaves === null && !erro ? (
+        <p className="text-sm text-muted-foreground">Carregando…</p>
+      ) : null}
+      {chaves?.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          Nenhuma chave de acesso nesta conta.
+        </p>
+      ) : null}
+      {chaves?.length ? (
+        <ul className="grid gap-2">
+          {chaves.map((chave) => (
+            <li
+              key={chave.id}
+              className="grid gap-2 rounded-lg border border-border p-3"
+            >
+              {editando?.id === chave.id ? (
+                <form
+                  className="flex flex-wrap items-end gap-2"
+                  onSubmit={renomear}
+                >
+                  <div className="grid min-w-0 flex-1 gap-1">
+                    <Label htmlFor={`chave-${chave.id}`}>Nome da chave</Label>
+                    <Input
+                      id={`chave-${chave.id}`}
+                      maxLength={60}
+                      value={editando.nome}
+                      onChange={(e) =>
+                        setEditando({ id: chave.id, nome: e.target.value })
+                      }
+                    />
+                  </div>
+                  <Button type="submit" disabled={ocupado === chave.id}>
+                    Salvar
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => setEditando(null)}
                   >
-                    <div className="grid min-w-0 flex-1 gap-1">
-                      <Label htmlFor={`chave-${chave.id}`}>Nome da chave</Label>
-                      <Input
-                        id={`chave-${chave.id}`}
-                        maxLength={60}
-                        value={editando.nome}
-                        onChange={(e) =>
-                          setEditando({ id: chave.id, nome: e.target.value })
-                        }
-                      />
-                    </div>
-                    <Button type="submit" disabled={ocupado === chave.id}>
-                      Salvar
+                    Cancelar
+                  </Button>
+                </form>
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="font-medium">{chave.nome}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {chave.comBackup
+                        ? 'sincronizada entre aparelhos'
+                        : 'só neste aparelho'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Criada em {data(chave.criadaEm)}
+                    {chave.ultimoUsoEm
+                      ? ` · último uso em ${data(chave.ultimoUsoEm)}`
+                      : ' · ainda não usada'}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        setEditando({ id: chave.id, nome: chave.nome })
+                      }
+                    >
+                      Renomear
                     </Button>
                     <Button
                       type="button"
-                      variant="ghost"
-                      onClick={() => setEditando(null)}
+                      variant="outline"
+                      size="sm"
+                      disabled={ocupado === chave.id}
+                      onClick={() => void revogar(chave)}
                     >
-                      Cancelar
+                      Revogar
                     </Button>
-                  </form>
-                ) : (
-                  <>
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="font-medium">{chave.nome}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {chave.comBackup
-                          ? 'sincronizada entre aparelhos'
-                          : 'só neste aparelho'}
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      Criada em {data(chave.criadaEm)}
-                      {chave.ultimoUsoEm
-                        ? ` · último uso em ${data(chave.ultimoUsoEm)}`
-                        : ' · ainda não usada'}
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          setEditando({ id: chave.id, nome: chave.nome })
-                        }
-                      >
-                        Renomear
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={ocupado === chave.id}
-                        onClick={() => void revogar(chave)}
-                      >
-                        Revogar
-                      </Button>
-                    </div>
-                  </>
-                )}
-              </li>
-            ))}
-          </ul>
-        ) : null}
+                  </div>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
-        {erro ? (
-          <p role="alert" className="text-sm text-destructive">
-            {erro}
-          </p>
-        ) : null}
-
-        <div>
-          <Button
-            type="button"
-            disabled={suportado !== true || ocupado === 'criar'}
-            onClick={() => void criar()}
-          >
-            {ocupado === 'criar' ? (
-              <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-            ) : (
-              <Fingerprint aria-hidden="true" className="size-4" />
-            )}
-            Criar uma chave de acesso
-          </Button>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Perdeu o aparelho? Entre com e-mail e senha (ou Google/Apple) e
-          revogue a chave dele aqui. Uma chave revogada não entra mais.
+      {erro ? (
+        <p role="alert" className="text-sm text-destructive">
+          {erro}
         </p>
-      </CardContent>
-    </Card>
+      ) : null}
+
+      <div>
+        <Button
+          type="button"
+          disabled={suportado !== true || ocupado === 'criar'}
+          onClick={() => void criar()}
+        >
+          {ocupado === 'criar' ? (
+            <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+          ) : (
+            <Fingerprint aria-hidden="true" className="size-4" />
+          )}
+          Criar uma chave de acesso
+        </Button>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        Perdeu o aparelho? Entre com e-mail e senha (ou Google/Apple) e revogue
+        a chave dele aqui. Uma chave revogada não entra mais.
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Chaves de acesso no card Ações da Conta (tarefa 349): só o ícone da
+ * digital; o clique abre o pop-up para ativar e configurar as chaves.
+ */
+export function BotaoChavesDeAcesso() {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          className="size-11 rounded-full"
+          aria-label="Chaves de acesso"
+          title="Chaves de acesso"
+        >
+          <Fingerprint aria-hidden="true" className="size-5 text-primary" />
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>🔐 Chaves de acesso</DialogTitle>
+          <DialogDescription>
+            Entre com a biometria ou o PIN do seu aparelho, sem digitar senha. A
+            biometria não sai do aparelho e a Lyra guarda só uma chave pública.
+            É opcional: e-mail e senha continuam valendo.
+          </DialogDescription>
+        </DialogHeader>
+        <ChavesDeAcessoConteudo />
+      </DialogContent>
+    </Dialog>
   );
 }
