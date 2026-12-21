@@ -195,37 +195,27 @@ describe('profileSchema', () => {
       );
     });
 
-    it('grava nível de atividade e metas do onboarding (sem metas → nulo)', () => {
-      expect(
-        buildProfileUpdatePayload({
-          ...validData,
-          activity_level: 4,
-          goals: ['reduce_stress', 'optimize_hrv'],
-        })
-      ).toMatchObject({
-        activity_level: 4,
+    it('grava metas do onboarding (sem metas → nulo) e não envia o nível de atividade', () => {
+      const payload = buildProfileUpdatePayload({
+        ...validData,
         goals: ['reduce_stress', 'optimize_hrv'],
       });
+      expect(payload).toMatchObject({
+        goals: ['reduce_stress', 'optimize_hrv'],
+      });
+      // Calculado pelo app conforme o uso (tarefa 348).
+      expect(payload).not.toHaveProperty('activity_level');
       expect(
         buildProfileUpdatePayload({ ...validData, goals: [] })
-      ).toMatchObject({ activity_level: null, goals: null });
+      ).toMatchObject({ goals: null });
     });
   });
 
   describe('campos do onboarding no perfil', () => {
-    it('aceita nível de 1 a 5 e recusa fora da escala', () => {
-      for (const nivel of [1, 3, 5]) {
-        expect(
-          profileSchema.safeParse({ ...validData, activity_level: nivel })
-            .success
-        ).toBe(true);
-      }
-      for (const nivel of [0, 6, 2.5]) {
-        expect(
-          profileSchema.safeParse({ ...validData, activity_level: nivel })
-            .success
-        ).toBe(false);
-      }
+    it('descarta um nível de atividade enviado pelo formulário', () => {
+      const lido = profileSchema.safeParse({ ...validData, activity_level: 5 });
+      expect(lido.success).toBe(true);
+      expect(lido.data).not.toHaveProperty('activity_level');
     });
 
     it('aceita só metas da lista do onboarding', () => {

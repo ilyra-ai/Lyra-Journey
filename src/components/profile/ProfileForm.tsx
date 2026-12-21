@@ -47,6 +47,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { DatePicker } from '@/components/ui/date-picker';
 import { differenceInYears, parseISO, format } from 'date-fns';
+import { buscarJson } from '@/lib/http/transporte';
 import { cn } from '@/lib/utils';
 import { TimeInput } from '@/components/ui/time-input';
 import { AvatarUploader } from './AvatarUploader';
@@ -62,7 +63,6 @@ import { LocaisDoPerfil } from './LocaisDoPerfil';
 import { avisarMapaAtualizado } from '@/lib/astrology/evento-do-mapa';
 import { EscolhaDaHora } from '@/components/profile/EscolhaDaHora';
 import type { CidadeEscolhida } from '@/components/geo/SeletorDeCidade';
-import { Slider } from '@/components/ui/slider';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   IDS_DE_METAS,
@@ -96,14 +96,8 @@ export const profileSchema = z.object({
     error: (issue) =>
       issue.input === undefined ? 'Por favor, selecione um gênero.' : undefined,
   }),
-  // Campos do onboarding que antes não podiam ser revistos no perfil.
-  activity_level: z
-    .number()
-    .int()
-    .min(NIVEL_DE_ATIVIDADE.minimo)
-    .max(NIVEL_DE_ATIVIDADE.maximo)
-    .nullable()
-    .optional(),
+  // Campo do onboarding que antes não podia ser revisto no perfil. O nível
+  // de atividade não entra: o app calcula pelo uso (tarefa 348).
   goals: z
     .array(
       z
@@ -143,7 +137,6 @@ export function buildProfileUpdatePayload(data: ProfileValues) {
     nickname: data.nickname?.trim() || null,
     birth_date: formattedBirthDate,
     birth_time: formattedBirthTime,
-    activity_level: data.activity_level ?? null,
     // Mesma regra do onboarding: nenhuma meta escolhida é gravada como nulo.
     goals: data.goals && data.goals.length > 0 ? data.goals : null,
   };
@@ -156,6 +149,9 @@ export function ProfileForm() {
   const router = useRouter();
   const [isLoading, setIsLoading] = React.useState(true);
   const [avatarUrl, setAvatarUrl] = React.useState<string | null>(null);
+  const [nivelDeAtividade, setNivelDeAtividade] = React.useState<number | null>(
+    null
+  );
   const [locais, setLocais] = React.useState<{
     nascimento: CidadeEscolhida | null;
     moradia: CidadeEscolhida | null;
@@ -172,7 +168,6 @@ export function ProfileForm() {
       gender: 'prefer_not-to-say',
       birth_date: null,
       birth_time: '',
-      activity_level: NIVEL_DE_ATIVIDADE.padrao,
       goals: [],
     },
     mode: 'onChange',
@@ -204,7 +199,7 @@ export function ProfileForm() {
       const { data, error } = await db
         .from('profiles')
         .select(
-          'first_name, last_name, nickname, age, gender, birth_date, birth_time, birth_location, birth_city_id, residence_location, residence_city_id, avatar_url, activity_level, goals'
+          'first_name, last_name, nickname, age, gender, birth_date, birth_time, birth_location, birth_city_id, residence_location, residence_city_id, avatar_url, goals'
         )
         .eq('id', profileUserId)
         .maybeSingle();
@@ -250,7 +245,6 @@ export function ProfileForm() {
             (data.gender as ProfileValues['gender']) ?? 'prefer_not-to-say',
           birth_date: validBirthDate,
           birth_time: horaParaCampo(data.birth_time),
-          activity_level: data.activity_level ?? NIVEL_DE_ATIVIDADE.padrao,
           // Metas gravadas que não existem mais na lista são descartadas
           // para não travar a validação do formulário.
           goals: (data.goals ?? []).filter((meta) =>
@@ -267,6 +261,19 @@ export function ProfileForm() {
       active = false;
     };
   }, [profileUserId, db, form]);
+
+  // Nível de atividade calculado pelo uso (tarefa 348), sempre atualizado.
+  React.useEffect(() => {
+    if (!session?.user) return;
+    let ativo = true;
+    void buscarJson('/api/perfil/nivel-de-atividade').then((r) => {
+      const nivel = r.ok ? (r.corpo as { nivel?: unknown })?.nivel : null;
+      if (ativo && typeof nivel === 'number') setNivelDeAtividade(nivel);
+    });
+    return () => {
+      ativo = false;
+    };
+  }, [session?.user]);
 
   const onSubmit = async (data: ProfileValues) => {
     if (!session?.user) return;
@@ -553,38 +560,55 @@ export function ProfileForm() {
                     moradiaInicial={locais.moradia}
                     localAntigo={locais.localAntigo}
                   />
-                  <FormField
-                    control={form.control}
-                    name="activity_level"
-                    render={({ field }) => (
-                      <FormItem className="md:col-span-2">
-                        <FormLabel>
-                          Nível de atividade:{' '}
-                          <span className="text-primary">
-                            {field.value ?? NIVEL_DE_ATIVIDADE.padrao}
-                          </span>
-                        </FormLabel>
-                        <FormControl>
-                          <Slider
-                            aria-label={`Nível de atividade, de ${NIVEL_DE_ATIVIDADE.minimo} (sedentário) a ${NIVEL_DE_ATIVIDADE.maximo} (muito ativo)`}
-                            min={NIVEL_DE_ATIVIDADE.minimo}
-                            max={NIVEL_DE_ATIVIDADE.maximo}
-                            step={1}
-                            value={[field.value ?? NIVEL_DE_ATIVIDADE.padrao]}
-                            onValueChange={(valores) =>
-                              field.onChange(valores[0])
-                            }
-                            className="py-2"
+                  {/* Nível de atividade calculado pelo uso (tarefa 348): só leitura. */}
+                  <div
+                    className="space-y-2 md:col-span-2"
+                    role="group"
+                    aria-labelledby="perfil-nivel-titulo"
+                  >
+                    <p
+                      id="perfil-nivel-titulo"
+                      className="text-sm font-medium leading-none text-foreground"
+                    >
+                      <span aria-hidden="true">⚡</span> Nível de atividade:{' '}
+                      <span className="text-primary">
+                        {nivelDeAtividade ?? 'em cálculo'}
+                      </span>
+                    </p>
+                    <div
+                      role="meter"
+                      aria-label="Nível de atividade calculado pelo uso"
+                      aria-valuemin={NIVEL_DE_ATIVIDADE.minimo}
+                      aria-valuemax={NIVEL_DE_ATIVIDADE.maximo}
+                      aria-valuenow={
+                        nivelDeAtividade ?? NIVEL_DE_ATIVIDADE.minimo
+                      }
+                      className="flex gap-1.5"
+                    >
+                      {Array.from(
+                        { length: NIVEL_DE_ATIVIDADE.maximo },
+                        (_, indice) => (
+                          <span
+                            key={indice}
+                            className={cn(
+                              'h-2 flex-1 rounded-full bg-muted',
+                              nivelDeAtividade !== null &&
+                                indice < nivelDeAtividade &&
+                                'bg-primary'
+                            )}
                           />
-                        </FormControl>
-                        <div className="flex justify-between text-xs text-muted-foreground">
-                          <span>{NIVEL_DE_ATIVIDADE.rotuloMinimo}</span>
-                          <span>{NIVEL_DE_ATIVIDADE.rotuloMaximo}</span>
-                        </div>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                        )
+                      )}
+                    </div>
+                    <div className="flex justify-between text-xs text-muted-foreground">
+                      <span>{NIVEL_DE_ATIVIDADE.rotuloMinimo}</span>
+                      <span>{NIVEL_DE_ATIVIDADE.rotuloMaximo}</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Calculado pela Lyra conforme você usa o app nos últimos 30
+                      dias: quanto mais dias com a Lyra, maior o nível.
+                    </p>
+                  </div>
                   {subscription?.gruposFuncionais?.metas_habitos_plano && (
                     <FormField
                       control={form.control}

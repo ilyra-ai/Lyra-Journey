@@ -1,4 +1,5 @@
 import { executeStatement, queryRows } from '@/lib/mysql/pool';
+import { recalcularNivelDeAtividade } from '@/lib/perfil/nivel-de-atividade';
 
 import { calcularSequencia, type SequenciaDeDias } from './sequencia';
 
@@ -19,5 +20,7 @@ export async function registrarDiaComALyra(
     'INSERT INTO dias_com_a_lyra (user_id, dia) VALUES (?, ?) ON DUPLICATE KEY UPDATE user_id = user_id',
     [userId, hoje]
   );
+  // O nível de atividade do perfil acompanha o uso (tarefa 348).
+  await recalcularNivelDeAtividade(userId);
   return calcularSequencia(await listarDiasComALyra(userId), hoje);
 }

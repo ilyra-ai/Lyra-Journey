@@ -58,6 +58,8 @@ interface TableConfig {
    * fuso). Vale também para administradores.
    */
   colunasSoPorRotaPropria?: { colunas: readonly string[]; mensagem: string };
+  /** Colunas que o app calcula sozinho: ninguém grava pela API genérica. */
+  colunasCalculadas?: { colunas: readonly string[]; mensagem: string };
 }
 
 export const TABLE_CONFIG: Record<TableName, TableConfig> = {
@@ -102,6 +104,12 @@ export const TABLE_CONFIG: Record<TableName, TableConfig> = {
       ],
       mensagem:
         'O local de nascimento e o de moradia são escolhidos na lista de cidades (/api/perfil/localizacao).',
+    },
+    // Nível de atividade calculado pelo uso do app (tarefa 348).
+    colunasCalculadas: {
+      colunas: ['activity_level'],
+      mensagem:
+        'O nível de atividade é calculado pelo app conforme você usa a Lyra.',
     },
     // Gestão de contas: identificação, papel e status do onboarding. Data,
     // hora e local de nascimento, gênero, idade, metas, atividade e ciclo

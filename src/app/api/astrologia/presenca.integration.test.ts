@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { somarDias } from '@/lib/acontecimentos/analise';
 import { dataLocal } from '@/lib/astrology/tempo';
 import { exportarDadosDoTitular } from '@/lib/lgpd/conta';
+import { runUpdateQuery } from '@/lib/mysql/data-api';
 import { executeStatement, queryRows } from '@/lib/mysql/pool';
 import type { SequenciaDeDias } from '@/lib/presenca/sequencia';
 
@@ -11,6 +12,7 @@ import {
   type UsuarioDeTeste,
 } from '../../../../tests/integration/fixtures';
 import { chamar } from '../../../../tests/integration/http';
+import * as nivelDoPerfil from '../perfil/nivel-de-atividade/route';
 import * as presenca from './painel/presenca/route';
 
 // Kiritimati (UTC+14) e Niue (UTC-11) nunca estão no mesmo dia civil.
@@ -75,5 +77,39 @@ describe('dias com a Lyra (tarefa 259)', () => {
     });
     const exportado = await exportarDadosDoTitular(pessoa.id);
     expect(exportado.dias_com_a_lyra).toEqual(await contar(pessoa.id));
+  });
+
+  it('o nível de atividade acompanha o uso e não é editável (tarefa 348)', async () => {
+    const pessoa = await comFuso('PresencaNivel', 'America/Sao_Paulo');
+    const hoje = dataLocal(new Date(), 'America/Sao_Paulo');
+    for (let atras = 1; atras <= 9; atras++)
+      await executeStatement(
+        'INSERT INTO dias_com_a_lyra (user_id, dia) VALUES (?, ?)',
+        [pessoa.id, somarDias(hoje, -atras)]
+      );
+    expect((await abrir(pessoa)).status).toBe(200);
+    const nivel = async () =>
+      (
+        await queryRows<{ activity_level: number }>(
+          'SELECT activity_level FROM profiles WHERE id=?',
+          [pessoa.id]
+        )
+      )[0].activity_level;
+    // 10 dias com a Lyra em 30 → nível 3.
+    expect(await nivel()).toBe(3);
+    const lido = await chamar(nivelDoPerfil.GET, { usuario: pessoa });
+    expect(lido).toMatchObject({ status: 200, json: { nivel: 3 } });
+    expect((await chamar(nivelDoPerfil.GET, { usuario: null })).status).toBe(
+      401
+    );
+    await expect(
+      runUpdateQuery({
+        table: 'profiles',
+        values: { activity_level: 5 },
+        filters: [{ type: 'eq', column: 'id', value: pessoa.id }],
+        session: pessoa.session,
+      })
+    ).rejects.toMatchObject({ statusCode: 403 });
+    expect(await nivel()).toBe(3);
   });
 });
