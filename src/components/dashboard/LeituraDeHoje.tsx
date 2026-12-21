@@ -53,7 +53,12 @@ export function LeituraDeHoje({ leitura }: { leitura: Leitura }) {
       </h3>
       <div className={styles.blocos}>
         {BLOCOS.map((bloco) => (
-          <section key={bloco.id} className={styles.bloco}>
+          <section
+            key={bloco.id}
+            className={styles.bloco}
+            // "O que evitar" pede atenção (tarefa 312).
+            data-atencao={bloco.id === 'evitar' || undefined}
+          >
             <div className={styles.tituloDoBloco}>
               <Image src={bloco.arte} alt="" sizes="48px" />
               <h4>
