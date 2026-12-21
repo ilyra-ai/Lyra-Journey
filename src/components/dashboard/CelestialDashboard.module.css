@@ -569,6 +569,24 @@
   color: hsl(var(--primary));
   box-shadow: 0 8px 20px -12px hsl(var(--primary) / 0.9);
 }
+/* Em destaque (tarefa 384): só aparece quando os signos diferem. */
+.doisSignos {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border: 1px solid hsl(var(--primary) / 0.55);
+  border-left: 4px solid hsl(var(--primary));
+  border-radius: 12px;
+  background: linear-gradient(
+    120deg,
+    hsl(var(--primary) / 0.22),
+    hsl(var(--primary) / 0.06)
+  );
+  box-shadow: 0 10px 24px -16px hsl(var(--primary) / 0.95);
+  color: hsl(var(--primary));
+  font-size: var(--texto-legenda);
+  font-weight: 600;
+  line-height: 1.4;
+}
 .signoDoTipo:focus-visible {
   outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
@@ -1259,15 +1277,20 @@
 }
 
 /* Arte do signo maior no computador (tarefa 383); o celular não muda. Com o
-   signo na linha inteira (até 1199px) a arte chega a 260px; com Alma Gêmea
+   signo na linha inteira (até 1199px) a arte chega a 230px; com Alma Gêmea
    e Carta do dia ao lado, a 220px, para o texto continuar com espaço. */
 @media (min-width: 1024px) {
+  /* Conteúdo sempre dentro da moldura dourada (tarefa 384): respiro embaixo
+     para os cantos ornamentados e arte que não passa da linha. */
+  .signCard {
+    padding-bottom: 38px;
+  }
   .signBody {
-    grid-template-columns: minmax(200px, 260px) 22px minmax(0, 1fr);
+    grid-template-columns: minmax(180px, 230px) 22px minmax(0, 1fr);
   }
   .signArt {
     width: 100%;
-    max-width: 260px;
+    max-width: 230px;
     height: auto;
     min-height: 0;
     align-self: center;

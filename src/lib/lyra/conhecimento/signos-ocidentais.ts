@@ -239,3 +239,13 @@ export function leituraDoSignoOcidental(signo: Signo) {
     pergunta: s.pergunta,
   };
 }
+
+/**
+ * Por que o Sol cai em signos diferentes nos dois mapas (tarefa 384): o
+ * zodíaco tropical parte do equinócio; o sideral (védico) desconta a
+ * precessão, hoje perto de 24°. `null` quando os signos coincidem.
+ */
+export function porQueDoisSignos(ocidental: string, vedico: string) {
+  if (ocidental === vedico) return null;
+  return `Por que dois signos? O mapa ocidental conta o zodíaco a partir do equinócio; o védico acompanha as estrelas e desconta a precessão, hoje perto de 24°. Por isso o seu Sol está em ${ocidental} no ocidental e em ${vedico} no védico: as duas leituras valem, cada uma na sua tradição.`;
+}

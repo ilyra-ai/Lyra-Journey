@@ -33,6 +33,7 @@ import identidade from '@/components/public/CelestialIdentity.module.css';
 import { cn } from '@/lib/utils';
 import {
   leituraDoSignoOcidental,
+  porQueDoisSignos,
   SIGNOS_OCIDENTAIS,
   type Signo,
 } from '@/lib/lyra/conhecimento/signos-ocidentais';
@@ -297,6 +298,10 @@ export function CelestialDashboard() {
   const noOcidental = zodiaco === 'ocidental' && solOcidental !== null;
   const signoAtivo = noOcidental ? solOcidental.signo : sol?.signo;
   const imagemSigno = signoAtivo ? arteDoSigno(signoAtivo) : null;
+  const doisSignos =
+    solOcidental && sol
+      ? porQueDoisSignos(solOcidental.signo, sol.signo)
+      : null;
   const leituraOcidental = noOcidental
     ? leituraDoSignoOcidental(solOcidental.signo as Signo)
     : null;
@@ -375,6 +380,12 @@ export function CelestialDashboard() {
                 </button>
               ))}
             </div>
+            {doisSignos ? (
+              <p className={styles.doisSignos}>
+                <span aria-hidden="true">💫</span> Ocidental e védico contam o
+                zodíaco de pontos diferentes, por isso os signos mudam.
+              </p>
+            ) : null}
             <p className={styles.excerpt} aria-live="polite">
               {leituraOcidental
                 ? `${leituraOcidental.resumo} ${leituraOcidental.natureza}`
@@ -738,6 +749,11 @@ export function CelestialDashboard() {
                   width={220}
                   height={220}
                 />
+              ) : null}
+              {doisSignos ? (
+                <p className={styles.doisSignos}>
+                  <span aria-hidden="true">💫</span> {doisSignos}
+                </p>
               ) : null}
               {leituraOcidental ? (
                 <>
