@@ -49,6 +49,15 @@ function preco(p: PacoteDeTokens) {
   }).format(p.precoCentavos / 100);
 }
 
+/** Emoji do pacote pelo nome (Lua, Sol, Estrela); os outros ganham brilho. */
+function emojiDoPacote(nome: string) {
+  const n = nome.toLocaleLowerCase('pt-BR');
+  if (n.includes('lua')) return '🌙';
+  if (n.includes('sol')) return '☀️';
+  if (n.includes('estrela')) return '🌟';
+  return '✨';
+}
+
 /** Pacotes de tokens da Lyra à venda: abre o checkout da Stripe (tarefa 389). */
 function ComprarTokens({ pacotes }: { pacotes: PacoteDeTokens[] }) {
   const [abrindo, setAbrindo] = useState<string | null>(null);
@@ -92,7 +101,7 @@ function ComprarTokens({ pacotes }: { pacotes: PacoteDeTokens[] }) {
                 onClick={() => void comprar(p)}
               >
                 <span aria-hidden="true" className={estilo.moeda}>
-                  ✨
+                  {emojiDoPacote(p.nome)}
                 </span>
                 <span className={estilo.pacoteNome}>{p.nome}</span>
                 <span className={estilo.pacoteTokens}>
