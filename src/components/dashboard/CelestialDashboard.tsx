@@ -325,11 +325,29 @@ export function CelestialDashboard() {
             <span>✦</span>
           </span>
           <div className={styles.signCopy}>
-            <h3>
-              <span className={styles.signGlyph} aria-hidden="true">
-                {`${SIGNOS_OCIDENTAIS[sol.signo as Signo]?.simbolo ?? ''}\uFE0E`}
-              </span>{' '}
-              {sol.signo} · hoje
+            {/* Ocidental (tropical) e védico (sideral) juntos (tarefa 381). */}
+            <h3 className={styles.signosDuplos}>
+              {[
+                ...(data?.mapa?.solOcidental
+                  ? [
+                      {
+                        tipo: 'Ocidental',
+                        signo: data.mapa.solOcidental.signo,
+                      },
+                    ]
+                  : []),
+                { tipo: 'Védico', signo: sol.signo },
+              ].map(({ tipo, signo }) => (
+                <span key={tipo} className={styles.signoDoTipo}>
+                  <span className={styles.signGlyph} aria-hidden="true">
+                    {`${SIGNOS_OCIDENTAIS[signo as Signo]?.simbolo ?? ''}\uFE0E`}
+                  </span>
+                  <span>
+                    {signo}
+                    <small>{tipo}</small>
+                  </span>
+                </span>
+              ))}
             </h3>
             <p className={styles.excerpt}>
               {data?.leitura?.vedico.sol}{' '}

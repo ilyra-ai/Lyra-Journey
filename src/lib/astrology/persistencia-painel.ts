@@ -13,7 +13,8 @@ import { dataLocal } from './tempo';
 // 4: dias anteriores da semana, dia lunar e hemisfério (tarefa 260).
 // 5: elementos e centros de energia do desenho do Samādhi (tarefa 306).
 // 6: planetas externos da roda védica (tarefa 307).
-const versaoDoPainel = 6;
+// 7: signo solar ocidental junto do védico (tarefa 381).
+const versaoDoPainel = 7;
 
 function hash(texto: string) {
   return createHash('sha256').update(texto).digest('hex');

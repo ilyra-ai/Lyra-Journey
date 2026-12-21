@@ -1,7 +1,14 @@
 import type { DiaVedico } from './perfil-astrologico';
 import type { MapaNatal } from './mapa-natal';
 import type { Intervalo } from './panchang';
-import { grausEMinutos, NAKSHATRAS, NOME_DO_GRAHA, SIGNOS } from './sideral';
+import {
+  grausEMinutos,
+  longitudeTropical,
+  NAKSHATRAS,
+  NOME_DO_GRAHA,
+  normalizarGraus,
+  SIGNOS,
+} from './sideral';
 import { horaLocal } from './tempo';
 
 /**
@@ -9,8 +16,25 @@ import { horaLocal } from './tempo';
  * já em hora local do lugar ("HH:mm"), graus como "12°34'".
  */
 
+/**
+ * Signo solar do zodíaco tropical (o "signo" da astrologia ocidental), ao
+ * lado do sideral do mapa védico (tarefa 381).
+ */
+export function solOcidental(mapa: MapaNatal) {
+  const longitude = normalizarGraus(
+    longitudeTropical('sol', mapa.nascimentoUtc)
+  );
+  const indice = Math.floor(longitude / 30);
+  return {
+    signo: SIGNOS[indice],
+    indiceDoSigno: indice,
+    grau: grausEMinutos(longitude - indice * 30),
+  };
+}
+
 export function mapaParaJson(mapa: MapaNatal) {
   return {
+    solOcidental: solOcidental(mapa),
     nascimentoUtc: mapa.nascimentoUtc.toISOString(),
     horaConhecida: mapa.horaConhecida,
     limiteDoLagna: mapa.limiteDoLagna,
