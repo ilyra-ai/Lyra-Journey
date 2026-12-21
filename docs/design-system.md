@@ -88,6 +88,11 @@ Marca **iLyra** (tarefa 173), aprovada pelo titular em 24/11/2026. A companheira
 - Contorno de campo (`--input`) e de controle (`--control`) com 3:1 ou mais
   sobre cartão, fundo, muted, secondary e popover nos dois temas
   (`src/app/tema.test.ts`).
+- **Moldura celestial** (tarefa 318, `dashboard/MolduraCelestial.tsx`):
+  filete dourado com cantos em arco, estrela em cada canto e roda
+  astrológica apagada no fundo. Hoje só no cartão Seu signo; o cartão
+  precisa de `position: relative`, `isolation: isolate` e respiro de pelo
+  menos 26 px nas bordas.
 - Títulos em Space Grotesk semibold (`font-display`). Texto padrão
   (`font-sans`) em **Imprima + Lyra Texto** (tarefa 322): a Imprima dá o
   regular e a Lyra Texto, derivada dela, dá seminegrito, negrito e itálicos,

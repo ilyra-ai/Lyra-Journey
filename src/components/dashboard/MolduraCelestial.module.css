@@ -1,0 +1,81 @@
+/* Moldura dourada com cantos em arco e estrelas (tarefa 318). O cartão que a
+   usa precisa de position: relative e isolation: isolate. */
+.moldura {
+  --ouro-da-moldura: #d9b45a;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+:global(html.light) .moldura {
+  --ouro-da-moldura: #c9a14a;
+}
+/* Os quatro filetes param antes dos cantos, onde entram os arcos. */
+.moldura::before {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--ouro-da-moldura), var(--ouro-da-moldura)) 44px 12px /
+      calc(100% - 88px) 1px no-repeat,
+    linear-gradient(var(--ouro-da-moldura), var(--ouro-da-moldura)) 44px
+      calc(100% - 12px) / calc(100% - 88px) 1px no-repeat,
+    linear-gradient(var(--ouro-da-moldura), var(--ouro-da-moldura)) 12px 44px /
+      1px calc(100% - 88px) no-repeat,
+    linear-gradient(var(--ouro-da-moldura), var(--ouro-da-moldura))
+      calc(100% - 12px) 44px / 1px calc(100% - 88px) no-repeat;
+  content: '';
+  opacity: 0.85;
+}
+.canto {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+}
+.noroeste {
+  top: 0;
+  left: 0;
+}
+.nordeste {
+  top: 0;
+  right: 0;
+  transform: scaleX(-1);
+}
+.sudoeste {
+  bottom: 0;
+  left: 0;
+  transform: scaleY(-1);
+}
+.sudeste {
+  right: 0;
+  bottom: 0;
+  transform: scale(-1);
+}
+.arco {
+  fill: none;
+  stroke: var(--ouro-da-moldura);
+  stroke-width: 1;
+  opacity: 0.85;
+}
+.estrela {
+  fill: var(--ouro-da-moldura);
+}
+.roda {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  fill: none;
+  stroke: var(--ouro-da-moldura);
+  stroke-width: 0.6;
+  opacity: 0.16;
+}
+.rodaAlta {
+  top: -150px;
+  right: -120px;
+}
+.rodaBaixa {
+  bottom: -190px;
+  left: -170px;
+  opacity: 0.1;
+}

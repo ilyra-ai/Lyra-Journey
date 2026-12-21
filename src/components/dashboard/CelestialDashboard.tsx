@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
-import { BookOpenText, ChevronRight, RefreshCw, Orbit } from 'lucide-react';
+import { ChevronRight, RefreshCw, Orbit } from 'lucide-react';
 import ceu from '@/assets/celestial/ceu-vedico-transparente.png';
 import lotus from '@/assets/celestial/temas/sensibilidade.png';
 import esfera from '@/assets/celestial/esfera-quantum-transparente.png';
@@ -33,6 +33,10 @@ import type { LeituraDaLyra } from '@/lib/lyra/leitura-do-mapa';
 import type { MapaOcidentalDoTitular } from '@/lib/astrology/tropical-do-perfil';
 import identidade from '@/components/public/CelestialIdentity.module.css';
 import { cn } from '@/lib/utils';
+import {
+  SIGNOS_OCIDENTAIS,
+  type Signo,
+} from '@/lib/lyra/conhecimento/signos-ocidentais';
 import type { LeituraDeHoje as LeituraDoDiaDeHoje } from '@/lib/painel/leitura-de-hoje';
 import type {
   DiaDoPainel as Dia,
@@ -42,6 +46,7 @@ import { BotaoDaLyra } from './BotaoDaLyra';
 import { AvisoDeAmanha, LeituraDeHoje } from './LeituraDeHoje';
 import { LinhaTemporal } from './LinhaTemporal';
 import { LuaDaSemana } from './LuaDaSemana';
+import { MolduraCelestial } from './MolduraCelestial';
 import { PrevencaoCard } from './PrevencaoCard';
 import { VinculosFamiliares } from './VinculosFamiliares';
 import {
@@ -294,11 +299,15 @@ export function CelestialDashboard() {
       className={cn(styles.card, styles.signCard, telaMenor && 'mb-4')}
       aria-labelledby="titulo-signo"
     >
-      {/* Título e signo na mesma linha (tarefa 316). */}
-      <div className={styles.signHead}>
-        <h2 id="titulo-signo">Seu signo</h2>
-        {sol && imagemSigno ? <h3>{sol.signo} · hoje</h3> : null}
-      </div>
+      {/* Desenho do anexo da tarefa 318: moldura dourada, título com estrela,
+          signo e texto à direita do divisor. */}
+      <MolduraCelestial />
+      <h2 id="titulo-signo" className={styles.signTitle}>
+        Seu signo{' '}
+        <span className={styles.signStar} aria-hidden="true">
+          ✦
+        </span>
+      </h2>
       {sol && imagemSigno ? (
         <div className={styles.signBody}>
           <Image
@@ -307,7 +316,16 @@ export function CelestialDashboard() {
             className={styles.signArt}
             sizes="(max-width: 699px) 38vw, 240px"
           />
+          <span className={styles.signDivider} aria-hidden="true">
+            <span>✦</span>
+          </span>
           <div className={styles.signCopy}>
+            <h3>
+              <span className={styles.signGlyph} aria-hidden="true">
+                {`${SIGNOS_OCIDENTAIS[sol.signo as Signo]?.simbolo ?? ''}\uFE0E`}
+              </span>{' '}
+              {sol.signo} · hoje
+            </h3>
             <p className={styles.excerpt}>
               {data?.leitura?.vedico.sol}{' '}
               {hoje?.dia?.pessoal
@@ -319,7 +337,7 @@ export function CelestialDashboard() {
               className={cn(styles.primaryButton, styles.signButton)}
               onClick={() => setModal('signo')}
             >
-              <BookOpenText aria-hidden="true" /> Ver leitura do signo
+              Ver leitura do signo <ChevronRight aria-hidden="true" />
             </button>
           </div>
         </div>
