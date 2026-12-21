@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
+import { HeartHandshake } from 'lucide-react';
 
 import coracao from '@/assets/celestial/temas/amizade.png';
 import { cn } from '@/lib/utils';
@@ -59,8 +59,9 @@ export function CartaoAlmaGemea({
           {chamadaDoDia(data)}
         </span>
         <span className={styles.botao}>
+          {/* Ícone no lugar da seta (tarefa 386). */}
+          <HeartHandshake aria-hidden="true" />
           Comparar mapas
-          <ChevronRight aria-hidden="true" />
         </span>
       </span>
     </Link>

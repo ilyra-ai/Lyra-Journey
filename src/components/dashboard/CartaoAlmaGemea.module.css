@@ -119,7 +119,7 @@
 .botao {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   margin-top: 8px;
   padding: 8px 18px;
   border-radius: 999px;
@@ -175,8 +175,16 @@
   .chamada {
     font-size: var(--texto-legenda);
   }
+  /* Ícone e texto numa linha só no cartão estreito (tarefa 386). */
   .botao {
     margin-top: 4px;
+    gap: 6px;
     padding: 6px 12px;
+    font-size: var(--texto-legenda);
+    white-space: nowrap;
+  }
+  .botao svg {
+    width: 16px;
+    height: 16px;
   }
 }
