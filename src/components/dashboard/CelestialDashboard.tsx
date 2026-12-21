@@ -613,6 +613,10 @@ export function CelestialDashboard() {
               />
             </div>
           </div>
+          {/* Tarefa 333: o aviso de amanhã vem logo acima da Lua da semana. */}
+          {data.leituraDeHoje?.amanha ? (
+            <AvisoDeAmanha amanha={data.leituraDeHoje.amanha} />
+          ) : null}
           <div className={styles.bottomGrid}>
             <section
               className={cn(styles.card, styles.timelineCard)}
@@ -632,9 +636,6 @@ export function CelestialDashboard() {
               )}
             </section>
           </div>
-          {data.leituraDeHoje?.amanha ? (
-            <AvisoDeAmanha amanha={data.leituraDeHoje.amanha} />
-          ) : null}
           {data.dias.length > 1 ? (
             <section
               className={cn(
