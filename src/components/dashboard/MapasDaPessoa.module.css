@@ -84,6 +84,17 @@
   stroke: hsl(var(--cor));
   stroke-width: 8;
 }
+.casas {
+  pointer-events: none;
+}
+/* Número das casas (tarefa 388): discreto, mas legível nos dois temas. */
+.numeroDaCasa {
+  fill: hsl(var(--primary));
+  fill-opacity: 0.85;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
 .contagem {
   fill: hsl(var(--foreground));
   font-weight: 700;

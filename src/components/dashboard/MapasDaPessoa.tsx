@@ -223,6 +223,13 @@ export function MapaVedicoDaPessoa({
           );
         })}
         <circle cx={CENTRO} cy={CENTRO} r="60" className={styles.miolo} />
+        {lagna ? (
+          <NumerosDasCasas
+            meios={meiosPorSigno(lagna.indiceDoSigno)}
+            raio={128}
+            giro={esquerda}
+          />
+        ) : null}
         {SIGNOS.map((signo, i) => (
           <path
             key={`alvo-${signo}`}
@@ -293,6 +300,43 @@ export function MapaVedicoDaPessoa({
     </Figura>
   );
 }
+
+/**
+ * Número de cada casa no meio da sua fatia (tarefa 388). `meios` traz a
+ * longitude do meio da casa 1 até a 12; `raio` é a faixa livre de cada roda.
+ */
+function NumerosDasCasas({
+  meios,
+  raio,
+  giro,
+}: {
+  meios: readonly number[];
+  raio: number;
+  giro: number;
+}) {
+  return (
+    <g className={styles.casas}>
+      {meios.map((meio, i) => {
+        const lugarDoNumero = ponto(meio, raio, giro);
+        return (
+          <text
+            key={i}
+            x={lugarDoNumero.x.toFixed(1)}
+            y={lugarDoNumero.y.toFixed(1)}
+            fontSize="34"
+            className={styles.numeroDaCasa}
+          >
+            {i + 1}
+          </text>
+        );
+      })}
+    </g>
+  );
+}
+
+/** Casas inteiras (um signo cada), contadas do signo do ascendente. */
+const meiosPorSigno = (indiceDoAscendente: number) =>
+  Array.from({ length: 12 }, (_, i) => (indiceDoAscendente + i) * 30 + 15);
 
 /* ------------------------------------------------- Samādhi e Quântico */
 
@@ -447,6 +491,13 @@ export function MapaSamadhiDaPessoa({
             data-cuidado={tem(samadhi.centros.cuidado, grahas)}
           />
         ))}
+        {mapa.lagna ? (
+          <NumerosDasCasas
+            meios={meiosPorSigno(mapa.lagna.indiceDoSigno)}
+            raio={220}
+            giro={ascendente}
+          />
+        ) : null}
       </svg>
       <Signos ascendente={ascendente} />
       <Planetas
@@ -709,6 +760,18 @@ export function MapaOcidentalDaPessoa({
           r={RAIOS.aspecto}
           className={roda.anel}
         />
+        {mapa.casas ? (
+          <NumerosDasCasas
+            meios={mapa.casas.map(({ cuspide }, i, casas) => {
+              const fim = casas[(i + 1) % casas.length]!.cuspide.longitude;
+              return (
+                cuspide.longitude + ((fim - cuspide.longitude + 360) % 360) / 2
+              );
+            })}
+            raio={RAIOS.casa + 10}
+            giro={ascendente}
+          />
+        ) : null}
         {mapa.aspectos.map((aspecto) => {
           const a = ponto(
             longitudeDe.get(aspecto.primeiro)!,
