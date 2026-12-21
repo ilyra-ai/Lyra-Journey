@@ -39,7 +39,7 @@ import type {
   LuaDaSemana as SemanaDaLua,
 } from '@/lib/painel/lua-da-semana';
 import { BotaoDaLyra } from './BotaoDaLyra';
-import { LeituraDeHoje } from './LeituraDeHoje';
+import { AvisoDeAmanha, LeituraDeHoje } from './LeituraDeHoje';
 import { LinhaTemporal } from './LinhaTemporal';
 import { LuaDaSemana } from './LuaDaSemana';
 import { PrevencaoCard } from './PrevencaoCard';
@@ -599,6 +599,9 @@ export function CelestialDashboard() {
               )}
             </section>
           </div>
+          {data.leituraDeHoje?.amanha ? (
+            <AvisoDeAmanha amanha={data.leituraDeHoje.amanha} />
+          ) : null}
           {data.dias.length > 1 ? (
             <section
               className={cn(

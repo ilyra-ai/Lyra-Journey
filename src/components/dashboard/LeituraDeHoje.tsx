@@ -74,19 +74,30 @@ export function LeituraDeHoje({ leitura }: { leitura: Leitura }) {
         ))}
       </div>
       <CartaDoDia data={leitura.data} />
-      {leitura.amanha ? (
-        <div className={styles.amanha}>
-          <Image src={lua} alt="" sizes="64px" />
-          <div>
-            <p>{leitura.amanha.resumo}</p>
-            <strong>
-              <span aria-hidden="true">✨</span> Acesse novamente amanhã para
-              ver o seu dia
-            </strong>
-          </div>
-        </div>
-      ) : null}
       <AvisoDiario data={leitura.data} />
     </section>
+  );
+}
+
+/**
+ * Convite para voltar amanhã: fica logo antes da Linha temporal, que mostra
+ * os próximos dias (tarefa 314).
+ */
+export function AvisoDeAmanha({
+  amanha,
+}: {
+  amanha: NonNullable<Leitura['amanha']>;
+}) {
+  return (
+    <div className={styles.amanha}>
+      <Image src={lua} alt="" sizes="64px" />
+      <div>
+        <p>{amanha.resumo}</p>
+        <strong>
+          <span aria-hidden="true">✨</span> Acesse novamente amanhã para ver o
+          seu dia
+        </strong>
+      </div>
+    </div>
   );
 }
