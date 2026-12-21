@@ -32,6 +32,7 @@ import type { MapaOcidentalDoTitular } from '@/lib/astrology/tropical-do-perfil'
 import identidade from '@/components/public/CelestialIdentity.module.css';
 import { cn } from '@/lib/utils';
 import {
+  leituraDoSignoOcidental,
   SIGNOS_OCIDENTAIS,
   type Signo,
 } from '@/lib/lyra/conhecimento/signos-ocidentais';
@@ -199,6 +200,9 @@ export function CelestialDashboard() {
       ? null
       : parentescoPedido(busca.get(PARAMETRO_DO_PARENTESCO));
   const [tipoEscolhido, setTipo] = useState<Aba>('vedico');
+  // Zodíaco do cartão Seu signo (tarefa 382): começa sempre no ocidental; o
+  // clique no selo troca arte, texto e a leitura da janela.
+  const [zodiaco, setZodiaco] = useState<'vedico' | 'ocidental'>('ocidental');
   const tipo = atalhoDoMenu ?? tipoEscolhido;
   const [modal, setModal] = useState<
     'mapa' | 'ocidental' | 'dia' | 'signo' | null
@@ -289,7 +293,13 @@ export function CelestialDashboard() {
   // cartão ao lado de Seu signo aparece para todos (a página explica o plano).
   const almaGemea = rotaLiberada('/conexoes');
   const sol = data?.mapa?.planetas.find((planeta) => planeta.graha === 'sol');
-  const imagemSigno = sol ? arteDoSigno(sol.signo) : null;
+  const solOcidental = data?.mapa?.solOcidental ?? null;
+  const noOcidental = zodiaco === 'ocidental' && solOcidental !== null;
+  const signoAtivo = noOcidental ? solOcidental.signo : sol?.signo;
+  const imagemSigno = signoAtivo ? arteDoSigno(signoAtivo) : null;
+  const leituraOcidental = noOcidental
+    ? leituraDoSignoOcidental(solOcidental.signo as Signo)
+    : null;
   // O tema acompanha a troca de clima da Lua durante o dia (tarefa 258).
   const temaDeHoje = data?.leituraDeHoje?.tema ?? hoje?.dia?.pessoal?.tara.tema;
   const arteDeHoje = arteDoTema(temaDeHoje);
@@ -317,7 +327,8 @@ export function CelestialDashboard() {
         <div className={styles.signBody}>
           <Image
             src={imagemSigno}
-            alt={`Representação de ${sol.signo}`}
+            key={signoAtivo}
+            alt={`Representação de ${signoAtivo}`}
             className={styles.signArt}
             sizes="(max-width: 699px) 38vw, 240px"
           />
@@ -325,20 +336,35 @@ export function CelestialDashboard() {
             <span>✦</span>
           </span>
           <div className={styles.signCopy}>
-            {/* Ocidental (tropical) e védico (sideral) juntos (tarefa 381). */}
-            <h3 className={styles.signosDuplos}>
+            {/* Ocidental (tropical) e védico (sideral) juntos (tarefa 381);
+                cada selo escolhe a leitura mostrada (tarefa 382). */}
+            <h3 className="sr-only">
+              Seu signo {noOcidental ? 'ocidental' : 'védico'}: {signoAtivo}
+            </h3>
+            <div
+              className={styles.signosDuplos}
+              role="group"
+              aria-label="Escolha o zodíaco"
+            >
               {[
-                ...(data?.mapa?.solOcidental
+                ...(solOcidental
                   ? [
                       {
+                        id: 'ocidental' as const,
                         tipo: 'Ocidental',
-                        signo: data.mapa.solOcidental.signo,
+                        signo: solOcidental.signo,
                       },
                     ]
                   : []),
-                { tipo: 'Védico', signo: sol.signo },
-              ].map(({ tipo, signo }) => (
-                <span key={tipo} className={styles.signoDoTipo}>
+                { id: 'vedico' as const, tipo: 'Védico', signo: sol.signo },
+              ].map(({ id, tipo, signo }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={styles.signoDoTipo}
+                  aria-pressed={(noOcidental ? 'ocidental' : 'vedico') === id}
+                  onClick={() => setZodiaco(id)}
+                >
                   <span className={styles.signGlyph} aria-hidden="true">
                     {`${SIGNOS_OCIDENTAIS[signo as Signo]?.simbolo ?? ''}\uFE0E`}
                   </span>
@@ -346,14 +372,17 @@ export function CelestialDashboard() {
                     {signo}
                     <small>{tipo}</small>
                   </span>
-                </span>
+                </button>
               ))}
-            </h3>
-            <p className={styles.excerpt}>
-              {data?.leitura?.vedico.sol}{' '}
-              {hoje?.dia?.pessoal
-                ? `Hoje: ${hoje.dia.pessoal.tara.conselho}.`
-                : ''}
+            </div>
+            <p className={styles.excerpt} aria-live="polite">
+              {leituraOcidental
+                ? `${leituraOcidental.resumo} ${leituraOcidental.natureza}`
+                : `${data?.leitura?.vedico.sol ?? ''} ${
+                    hoje?.dia?.pessoal
+                      ? `Hoje: ${hoje.dia.pessoal.tara.conselho}.`
+                      : ''
+                  }`}
             </p>
             <button
               type="button"
@@ -668,7 +697,7 @@ export function CelestialDashboard() {
               : modalAberto === 'mapa'
                 ? 'Seus mapas pessoais'
                 : modalAberto === 'signo'
-                  ? `${sol?.signo ?? 'Signo'} · ${nome}`
+                  ? `${signoAtivo ?? 'Signo'} ${noOcidental ? 'ocidental' : 'védico'} · ${nome}`
                   : `Leitura do dia · ${dia ? formatarData(dia.data) : ''}`}
           </DialogTitle>
           <DialogDescription>
@@ -705,37 +734,52 @@ export function CelestialDashboard() {
               {imagemSigno ? (
                 <Image
                   src={imagemSigno}
-                  alt={`Representação de ${sol?.signo}`}
+                  alt={`Representação de ${signoAtivo}`}
                   width={220}
                   height={220}
                 />
               ) : null}
-              <h3>Sol sideral em {sol?.signo}</h3>
-              <p>{data?.leitura?.vedico.sol}</p>
-              <p>{data?.leitura?.vedico.lua}</p>
-              {hoje?.dia?.pessoal ? (
-                <p>
-                  <strong>Contexto de hoje:</strong>{' '}
-                  {hoje.dia.pessoal.tara.sentido}
-                </p>
-              ) : null}
-              {hoje?.dia?.pessoal ? (
-                <p>
-                  <strong>Para viver o dia:</strong>{' '}
-                  {hoje.dia.pessoal.tara.conselho}. A Lua de hoje está em{' '}
-                  {hoje.dia.signoDaLua}, na casa {hoje.dia.pessoal.chandra.casa}{' '}
-                  a partir da sua Lua natal.
-                  {hoje.dia.pessoal.chandra.chandrashtama
-                    ? ' Esse trânsito pede mais cautela e espaço para rever suas escolhas.'
-                    : ''}
-                </p>
-              ) : null}
-              {data?.leitura?.vedico.dasha ? (
-                <p>
-                  <strong>Seu momento pessoal:</strong>{' '}
-                  {data.leitura.vedico.dasha}
-                </p>
-              ) : null}
+              {leituraOcidental ? (
+                <>
+                  <h3>Sol tropical em {signoAtivo}</h3>
+                  <p>{leituraOcidental.resumo}</p>
+                  <p>{leituraOcidental.natureza}</p>
+                  <p>{leituraOcidental.forcas}</p>
+                  <p>{leituraOcidental.atencao}</p>
+                  <p>
+                    <strong>Para refletir:</strong> {leituraOcidental.pergunta}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h3>Sol sideral em {sol?.signo}</h3>
+                  <p>{data?.leitura?.vedico.sol}</p>
+                  <p>{data?.leitura?.vedico.lua}</p>
+                  {hoje?.dia?.pessoal ? (
+                    <p>
+                      <strong>Contexto de hoje:</strong>{' '}
+                      {hoje.dia.pessoal.tara.sentido}
+                    </p>
+                  ) : null}
+                  {hoje?.dia?.pessoal ? (
+                    <p>
+                      <strong>Para viver o dia:</strong>{' '}
+                      {hoje.dia.pessoal.tara.conselho}. A Lua de hoje está em{' '}
+                      {hoje.dia.signoDaLua}, na casa{' '}
+                      {hoje.dia.pessoal.chandra.casa} a partir da sua Lua natal.
+                      {hoje.dia.pessoal.chandra.chandrashtama
+                        ? ' Esse trânsito pede mais cautela e espaço para rever suas escolhas.'
+                        : ''}
+                    </p>
+                  ) : null}
+                  {data?.leitura?.vedico.dasha ? (
+                    <p>
+                      <strong>Seu momento pessoal:</strong>{' '}
+                      {data.leitura.vedico.dasha}
+                    </p>
+                  ) : null}
+                </>
+              )}
             </section>
           ) : dia ? (
             <ResumosDoDia dia={dia} />

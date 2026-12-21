@@ -528,9 +528,9 @@
   font-size: var(--texto-secao);
   line-height: 1;
 }
-.signCopy h3.signosDuplos {
+.signosDuplos {
+  display: flex;
   flex-wrap: wrap;
-  align-items: stretch;
   gap: 8px;
   margin-bottom: 8px;
 }
@@ -539,15 +539,39 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   padding: 6px 14px 6px 10px;
-  border: 1px solid hsl(var(--primary) / 0.4);
+  border: 1px solid hsl(var(--primary) / 0.25);
   border-radius: 14px;
+  background: transparent;
+  color: hsl(var(--primary) / 0.75);
+  font-family: var(--font-imprima), sans-serif;
+  font-size: var(--texto-cartao);
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--duracao-rapida, 0.2s) ease-out,
+    border-color var(--duracao-rapida, 0.2s) ease-out,
+    box-shadow var(--duracao-rapida, 0.2s) ease-out;
+}
+.signoDoTipo:hover {
+  border-color: hsl(var(--primary) / 0.6);
+}
+.signoDoTipo[aria-pressed='true'] {
+  border-color: hsl(var(--primary) / 0.75);
   background: linear-gradient(
     135deg,
-    hsl(var(--primary) / 0.16),
-    hsl(var(--primary) / 0.04)
+    hsl(var(--primary) / 0.24),
+    hsl(var(--primary) / 0.06)
   );
-  line-height: 1.1;
+  color: hsl(var(--primary));
+  box-shadow: 0 8px 20px -12px hsl(var(--primary) / 0.9);
+}
+.signoDoTipo:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
 }
 .signoDoTipo > span:last-child {
   display: flex;

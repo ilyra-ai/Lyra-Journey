@@ -224,3 +224,18 @@ export function elementosAfins(a: Elemento, b: Elemento) {
     (par.has('terra') && par.has('água'))
   );
 }
+
+/**
+ * Leitura curta do signo solar ocidental para o cartão Seu signo e a janela
+ * "Ver leitura do signo" (tarefa 382): natureza, forças, atenção e pergunta.
+ */
+export function leituraDoSignoOcidental(signo: Signo) {
+  const s = SIGNOS_OCIDENTAIS[signo];
+  return {
+    resumo: `Sol em ${signo} no zodíaco tropical: ${s.forcas[0]} e ${s.forcas[1]} são as suas forças.`,
+    natureza: naturezaDoSigno(signo),
+    forcas: `Forças para cultivar: ${s.forcas.join(' e ')}.`,
+    atencao: `Pontos de atenção: ${s.atencao.join(' e ')}.`,
+    pergunta: s.pergunta,
+  };
+}
