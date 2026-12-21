@@ -9,6 +9,7 @@ import {
   navegacaoDoConvidado,
   ROTAS_DO_MENU_SUPERIOR,
   rotuloDaLyra,
+  rotuloDoInicio,
 } from './navigation';
 import { rotaLiberadaNoPlano } from '@/lib/plans/rotas';
 
@@ -147,6 +148,22 @@ describe('navegação com configuração salva', () => {
     ).toBe(false);
   });
 
+  it('chama a página inicial de Início, também em configurações antigas (tarefa 342)', () => {
+    const config = getDefaultPageConfig('app');
+    const inicio = config.sidebar.items.find((item) => item.href === '/')!;
+    expect(
+      getVisibleNavigation(false, config).find((i) => i.href === '/')?.label
+    ).toBe('Início');
+    inicio.label = 'Painel';
+    expect(
+      getVisibleNavigation(false, config).find((i) => i.href === '/')?.label
+    ).toBe('Início');
+    expect(getPageMeta('/', config).title).toBe('Início');
+    expect(rotuloDoInicio(' Dashboard ')).toBe('Início');
+    inicio.label = 'Minha casa';
+    expect(getPageMeta('/', config).title).toBe('Minha casa');
+  });
+
   it('mantém o nome personalizado do construtor e o padrão novo', () => {
     const config = getDefaultPageConfig('app');
     const chat = config.sidebar.items.find((item) => item.href === '/chat')!;
@@ -157,7 +174,7 @@ describe('navegação com configuração salva', () => {
     expect(rotuloDaLyra('Minha companhia')).toBe('Minha companhia');
   });
 
-  it('a configuração padrão começa por Lyra, Painel, Meu dia e Semanal', () => {
+  it('a configuração padrão começa por Lyra, Início, Meu dia e Semanal', () => {
     const config: AppPageConfig = getDefaultPageConfig('app');
     expect(config.sidebar.items.map((i) => i.href).slice(0, 6)).toEqual(
       INICIO_DA_NAVEGACAO

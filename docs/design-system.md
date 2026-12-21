@@ -149,7 +149,7 @@ Marca **iLyra** (tarefa 173), aprovada pelo titular em 24/11/2026. A companheira
   o nome atual na apresentação. Nomes personalizados do construtor, destino,
   atalhos, visibilidade e permissões são preservados, sem regravar o banco.
 - Por solicitação do usuário, **Lyra AI e seu histórico são o primeiro bloco**
-  da seção Principal, acima de Painel, no desktop e no menu móvel. Essa posição
+  da seção Principal, acima de Início (antes Painel, tarefa 342), no desktop e no menu móvel. Essa posição
   também vale para configurações antigas; a ordem relativa dos demais itens
   permanece a mesma. O histórico continua logo abaixo do acesso ao chat.
 - Referência consultada: [navegação Fluent 2](https://fluent2.microsoft.design/components/web/react/core/nav/usage/),

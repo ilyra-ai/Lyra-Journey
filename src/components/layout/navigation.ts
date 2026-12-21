@@ -72,7 +72,8 @@ export const navigationItems: NavigationDefinition[] = [
   },
   {
     href: '/',
-    label: 'Painel',
+    // "Início" por pedido do usuário (tarefa 342); a rota continua '/'.
+    label: 'Início',
     description: 'Seu dia em um olhar: sono, movimento e reflexões.',
     icon: LayoutDashboard,
     section: 'Principal',
@@ -476,6 +477,20 @@ export function rotuloDaLyra(rotulo: string): string {
   return /^(?:chat (?:ia|ai)|lyra ai)$/iu.test(rotulo.trim()) ? 'Lyra' : rotulo;
 }
 
+/**
+ * "Painel" e "Dashboard" eram os nomes padrão da página inicial; desde a
+ * tarefa 342 ela se chama "Início". Nomes personalizados ficam como estão.
+ */
+export function rotuloDoInicio(rotulo: string): string {
+  return /^(?:painel|dashboard)$/iu.test(rotulo.trim()) ? 'Início' : rotulo;
+}
+
+function rotuloAtual(href: string, rotulo: string): string {
+  if (href === '/chat') return rotuloDaLyra(rotulo);
+  if (href === '/') return rotuloDoInicio(rotulo);
+  return rotulo;
+}
+
 function buildConfiguredNavigation(appConfig?: AppPageConfig) {
   if (!appConfig) {
     return navigationItems;
@@ -496,7 +511,7 @@ function buildConfiguredNavigation(appConfig?: AppPageConfig) {
 
       return {
         href: item.href,
-        label: item.href === '/chat' ? rotuloDaLyra(item.label) : item.label,
+        label: rotuloAtual(item.href, item.label),
         description: item.description,
         icon: baseItem?.icon ?? Sparkles,
         section: getSectionLabel(sectionKey, appConfig) ?? 'Principal',

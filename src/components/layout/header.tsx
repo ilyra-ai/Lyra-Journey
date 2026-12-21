@@ -238,7 +238,7 @@ export function Header() {
           <Link
             href="/"
             className={styles.brandLink}
-            aria-label="iLyra — Painel"
+            aria-label="iLyra — Início"
           >
             <CelestialBrand />
           </Link>
