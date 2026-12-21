@@ -9,6 +9,9 @@ import { cn } from '@/lib/utils';
 
 import styles from './ConvitesDoDia.module.css';
 
+/** Quantos convites cabem no topo do Início (tarefa 377). */
+export const LIMITE_DE_CONVITES = 4;
+
 /** Frases que mudam a cada dia, para o convite ter sempre um motivo novo. */
 const FRASES = {
   alma: [
@@ -75,7 +78,16 @@ export function ConvitesDoDia({
   onVinculos: () => void;
   onDia: () => void;
 }) {
+  // "Seu dia" vem sempre primeiro (tarefa 377); com a Alma Gêmea liberada
+  // para todos (tarefa 375) os quatro convites cabem no topo.
   const candidatos: (Convite | false)[] = [
+    {
+      tipo: 'dia',
+      emoji: '✨',
+      titulo: 'Seu dia',
+      arte: arteDoDia ?? apoio,
+      onClick: onDia,
+    },
     almaGemea && {
       tipo: 'alma',
       emoji: '💞',
@@ -97,17 +109,10 @@ export function ConvitesDoDia({
       arte: apoio,
       onClick: onVinculos,
     },
-    {
-      tipo: 'dia',
-      emoji: '✨',
-      titulo: 'Seu dia',
-      arte: arteDoDia ?? apoio,
-      onClick: onDia,
-    },
   ];
   const convites = candidatos
     .filter((convite): convite is Convite => Boolean(convite))
-    .slice(0, 3);
+    .slice(0, LIMITE_DE_CONVITES);
 
   return (
     <ul className={styles.convites} aria-label="Convites do dia">

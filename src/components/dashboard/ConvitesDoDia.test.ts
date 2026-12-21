@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fraseDoDia } from './ConvitesDoDia';
+import { fraseDoDia, LIMITE_DE_CONVITES } from './ConvitesDoDia';
 
 describe('fraseDoDia (tarefa 345)', () => {
   it('é a mesma o dia inteiro e muda ao longo dos dias', () => {
@@ -11,5 +11,11 @@ describe('fraseDoDia (tarefa 345)', () => {
       fraseDoDia('futuro', `2026-12-${dia}`)
     );
     expect(new Set(semana).size).toBeGreaterThan(1);
+  });
+});
+
+describe('limite de convites (tarefa 377)', () => {
+  it('cabem os quatro convites no topo', () => {
+    expect(LIMITE_DE_CONVITES).toBe(4);
   });
 });
