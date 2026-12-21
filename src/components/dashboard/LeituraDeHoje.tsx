@@ -67,6 +67,8 @@ export function LeituraDeHoje({ leitura }: { leitura: Leitura }) {
           <section
             key={bloco.id}
             className={styles.bloco}
+            // Cada bloco com o seu tom (tarefa 325).
+            data-bloco={bloco.id}
             // "O que evitar" pede atenção (tarefa 312).
             data-atencao={bloco.id === 'evitar' || undefined}
           >
