@@ -30,7 +30,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -171,9 +170,6 @@ function Conexoes() {
   const id = useId();
   const [apelido, setApelido] = useState('');
   const [outra, setOutra] = useState<Nascimento>(VAZIO);
-  const [ajustar, setAjustar] = useState(false);
-  const [titular, setTitular] = useState<Nascimento>(VAZIO);
-  const [consentimento, setConsentimento] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [leitura, setLeitura] = useState<LeituraGuardada | null>(null);
@@ -185,10 +181,6 @@ function Conexoes() {
   const preencher = useCallback((item: ComparacaoGuardada) => {
     setApelido(item.apelido);
     setOutra(noFormulario(item.outra));
-    setAjustar(item.titular !== null);
-    setTitular(item.titular ? noFormulario(item.titular) : VAZIO);
-    // Quem guardou já confirmou o consentimento desta pessoa.
-    setConsentimento(true);
   }, []);
 
   const abrir = useCallback(
@@ -230,17 +222,10 @@ function Conexoes() {
 
   // Horário repetido no fim do horário de verão: a pessoa escolhe qual foi.
   const horarioRepetido = erro?.includes('ocorreu duas vezes') ?? false;
-  const repetidoDoTitular = horarioRepetido && erro?.startsWith('Você:');
 
   async function montar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     setErro(null);
-    if (!consentimento) {
-      setErro(
-        'Confirme que a outra pessoa compartilhou esses dados com você para esta leitura.'
-      );
-      return;
-    }
     setEnviando(true);
     try {
       const { dados, erro: falha } = await pedir<LeituraGuardada>(
@@ -251,8 +236,6 @@ function Conexoes() {
           body: JSON.stringify({
             ...(aberta ? { id: aberta } : {}),
             outra: { ...corpoDe(outra), apelido: apelido.trim() || undefined },
-            ...(ajustar ? { titular: corpoDe(titular) } : {}),
-            consentimento: true,
           }),
         }
       );
@@ -289,15 +272,11 @@ function Conexoes() {
     setLeitura(null);
     setApelido('');
     setOutra(VAZIO);
-    setTitular(VAZIO);
-    setAjustar(false);
-    setConsentimento(false);
     setErro(null);
   }
 
   function escolherOcorrencia(ocorrencia: Ocorrencia) {
-    if (repetidoDoTitular) setTitular((t) => ({ ...t, ocorrencia }));
-    else setOutra((o) => ({ ...o, ocorrencia }));
+    setOutra((o) => ({ ...o, ocorrencia }));
     setErro(null);
   }
 
@@ -446,45 +425,6 @@ function Conexoes() {
                   dataObrigatoria
                 />
               </fieldset>
-
-              <fieldset className="grid min-w-0 gap-3">
-                <legend className="text-sm font-medium">Você</legend>
-                <p className="text-sm text-muted-foreground">
-                  Usamos a data, a hora e a cidade do seu perfil.
-                </p>
-                <div className="flex items-start gap-3">
-                  <Checkbox
-                    id={`${id}-ajustar`}
-                    checked={ajustar}
-                    onCheckedChange={(v) => setAjustar(v === true)}
-                  />
-                  <Label htmlFor={`${id}-ajustar`} className="leading-snug">
-                    Ajustar os meus dados só nesta comparação (o perfil não
-                    muda)
-                  </Label>
-                </div>
-                {ajustar ? (
-                  <CamposDeNascimento
-                    prefixo={`${id}-titular`}
-                    valor={titular}
-                    aoMudar={setTitular}
-                    dataObrigatoria
-                  />
-                ) : null}
-              </fieldset>
-
-              <div className="flex items-start gap-3 rounded-lg border border-border p-3">
-                <Checkbox
-                  id={`${id}-consentimento`}
-                  checked={consentimento}
-                  onCheckedChange={(v) => setConsentimento(v === true)}
-                />
-                <Label htmlFor={`${id}-consentimento`} className="leading-snug">
-                  A outra pessoa compartilhou esses dados comigo e sabe que
-                  ficam guardados na minha conta, só para esta leitura
-                  simbólica.
-                </Label>
-              </div>
 
               {erro ? (
                 <div role="alert" className="grid gap-2 text-sm">

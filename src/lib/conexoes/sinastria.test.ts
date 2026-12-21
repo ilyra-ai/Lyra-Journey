@@ -151,19 +151,15 @@ describe('Conexões da Alma: limites éticos (tarefa 166)', () => {
     expect(c.perguntas.length).toBeGreaterThanOrEqual(3);
   });
 
-  it('exige o consentimento e não aceita campos a mais', () => {
+  it('não pede caixa de consentimento e não aceita campos a mais (tarefa 338)', () => {
     const base = { outra: { data: '1992-08-15' } };
-    expect(esquemaDaConexao.safeParse(base).success).toBe(false);
-    expect(
-      esquemaDaConexao.safeParse({ ...base, consentimento: false }).success
-    ).toBe(false);
+    expect(esquemaDaConexao.safeParse(base).success).toBe(true);
     expect(
       esquemaDaConexao.safeParse({ ...base, consentimento: true }).success
-    ).toBe(true);
+    ).toBe(false);
     expect(
       esquemaDaConexao.safeParse({
         outra: { data: '1992-08-15', nomeCompleto: 'X' },
-        consentimento: true,
       }).success
     ).toBe(false);
   });

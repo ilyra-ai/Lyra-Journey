@@ -63,10 +63,8 @@ export const esquemaDaConexao = z
     outra: esquemaDaOutraPessoa,
     /** Ajuste dos dados do titular só para esta leitura (o perfil não muda). */
     titular: esquemaDoNascimento.optional(),
-    consentimento: z.literal(true, {
-      error:
-        'Confirme que a outra pessoa compartilhou esses dados com você para esta leitura.',
-    }),
+    // Sem caixa de consentimento (tarefa 338): decisão do produto, quem tem
+    // os dados da outra pessoa já tem a ciência dela.
   })
   .strict();
 

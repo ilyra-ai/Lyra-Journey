@@ -11,7 +11,6 @@ import { GET as LISTAR, POST } from './conexoes/route';
 
 const PEDIDO = {
   outra: { apelido: 'Rafa', data: '1992-08-15' },
-  consentimento: true,
 };
 
 async function comNascimento(
@@ -211,11 +210,12 @@ describe('Conexões da Alma: rota (tarefa 166)', () => {
     expect(perfil.birth_date).toBeNull();
   });
 
-  it('recusa sem consentimento, campo a mais, menor de idade e cidade inexistente', async () => {
+  it('recusa campo a mais, menor de idade e cidade inexistente', async () => {
     const pessoa = await comNascimento('1990-04-10');
     const pedir = (body: unknown) =>
       chamar(POST, { usuario: pessoa, method: 'POST', body });
-    expect((await pedir({ outra: PEDIDO.outra })).status).toBe(400);
+    // Sem caixa de consentimento (tarefa 338): o campo antigo é recusado.
+    expect((await pedir({ ...PEDIDO, consentimento: true })).status).toBe(400);
     expect(
       (
         await pedir({
