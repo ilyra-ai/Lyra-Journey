@@ -104,6 +104,13 @@ export function AvisoDeAmanha({
       <Image src={lua} alt="" sizes="64px" />
       <div>
         <p>{amanha.resumo}</p>
+        {amanha.detalhes.length ? (
+          <ul className={styles.detalhesDeAmanha}>
+            {amanha.detalhes.map((detalhe) => (
+              <li key={detalhe}>{detalhe}</li>
+            ))}
+          </ul>
+        ) : null}
         <strong>
           <span aria-hidden="true">✨</span> Acesse novamente amanhã para ver o
           seu dia

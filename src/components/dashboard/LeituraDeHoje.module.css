@@ -223,6 +223,15 @@
   font-size: var(--texto-corpo);
   line-height: 1.45;
 }
+.detalhesDeAmanha {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-apoio);
+  line-height: 1.45;
+}
 .amanha strong {
   display: block;
   margin-top: 2px;

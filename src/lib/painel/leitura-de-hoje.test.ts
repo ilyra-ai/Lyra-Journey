@@ -103,6 +103,14 @@ describe('leitura de hoje no painel (tarefa 258)', () => {
       expect(texto).not.toContain(conselho);
   });
 
+  it('de amanhã traz detalhes do mapa da pessoa (tarefa 378)', () => {
+    const hoje = ler('2026-12-21T15:00:00Z')!;
+    const { detalhes } = hoje.amanha!;
+    expect(detalhes.length).toBeGreaterThanOrEqual(2);
+    expect(detalhes.join(' ')).toMatch(/casa \d+, a área de /);
+    expect(detalhes.join(' ')).toMatch(/Lua (nova|crescente|cheia|minguante)/i);
+  });
+
   it('sem dados de nascimento lê só o céu; sem cidade não inventa', () => {
     const semNascimento = ler('2026-12-21T15:00:00Z', {
       ...PERFIL,

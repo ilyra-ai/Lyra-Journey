@@ -31,7 +31,11 @@ export interface LeituraDeHoje {
   conflitos: string[];
   fazer: string[];
   evitar: string[];
-  amanha: { data: string; resumo: string } | null;
+  /**
+   * Prévia de amanhã: o resumo e, com o mapa, detalhes pessoais (tarefa
+   * 378). Os conselhos de fazer e evitar continuam só no próprio dia.
+   */
+  amanha: { data: string; resumo: string; detalhes: string[] } | null;
 }
 
 type DiaDoPainel = NonNullable<PainelCelestial['dias'][number]['dia']>;
@@ -186,7 +190,10 @@ function lerParaVoce(
   return frases;
 }
 
-function resumoDeAmanha(proximo: PainelCelestial['dias'][number] | undefined) {
+function resumoDeAmanha(
+  proximo: PainelCelestial['dias'][number] | undefined,
+  mapa: MapaDoPainel | null
+) {
   if (!proximo?.dia) return null;
   const { dia } = proximo;
   const lua = `Amanhã a Lua estará em ${dia.signoDaLua}`;
@@ -195,7 +202,42 @@ function resumoDeAmanha(proximo: PainelCelestial['dias'][number] | undefined) {
     : dia.pessoal.chandra.chandrashtama
       ? `${lua} e o dia pede calma.`
       : `${lua} e o tema do seu dia será ${dia.pessoal.tara.tema}.`;
-  return { data: proximo.data, resumo };
+  return { data: proximo.data, resumo, detalhes: detalhesDeAmanha(mapa, dia) };
+}
+
+/**
+ * O que amanhã traz para o mapa da pessoa (tarefa 378): a área da vida por
+ * onde a Lua passa, os planetas de nascimento que ela toca, a fase e o
+ * sentido do tema. Sem mapa, nada pessoal é inventado.
+ */
+function detalhesDeAmanha(mapa: MapaDoPainel | null, dia: DiaDoPainel) {
+  const detalhes: string[] = [];
+  const signoDaLua = SIGNOS.indexOf(dia.signoDaLua as (typeof SIGNOS)[number]);
+  if (mapa?.lagna && signoDaLua >= 0) {
+    const casa = ((signoDaLua - mapa.lagna.indiceDoSigno + 12) % 12) + 1;
+    detalhes.push(
+      `🏠 A Lua entra na sua casa ${casa}, a área de ${AREA_DO_MAPA[casa - 1]}: um dia para ${TEMA_DA_AREA[casa - 1]}.`
+    );
+  }
+  const tocados = (mapa?.planetas ?? []).filter(
+    (p) =>
+      p.signo === dia.signoDaLua &&
+      p.graha !== 'rahu' &&
+      p.graha !== 'ketu' &&
+      p.graha !== 'lua'
+  );
+  if (tocados.length)
+    detalhes.push(
+      `🪐 Ela passa sobre ${tocados.length > 1 ? 'os seus planetas' : 'o seu planeta'} de nascimento em ${dia.signoDaLua} (${new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(tocados.map((p) => GRAHA_INFO[p.graha].nome))}), o que deixa esse tema mais sensível.`
+    );
+  detalhes.push(
+    `🌙 Lua ${faseDaLua(dia.tithi).toLocaleLowerCase('pt-BR')}${dia.pessoal ? `, e o tema ${dia.pessoal.tara.tema} pede: ${dia.pessoal.tara.conselho}` : ''}.`
+  );
+  if (dia.pessoal?.chandra.chandrashtama)
+    detalhes.push(
+      '⚠️ É o dia mais delicado do mês para a sua Lua de nascimento: guarde as decisões grandes para depois.'
+    );
+  return detalhes;
 }
 
 export function lerHoje(
@@ -266,6 +308,6 @@ export function lerHoje(
       : ['Nenhum ponto de atrito em destaque. Mantenha a gentileza.'],
     fazer: limpar(fazer),
     evitar: limpar(evitar),
-    amanha: resumoDeAmanha(proximo),
+    amanha: resumoDeAmanha(proximo, painel.mapa),
   };
 }
