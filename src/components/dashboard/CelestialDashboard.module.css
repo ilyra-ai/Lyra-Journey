@@ -39,10 +39,10 @@
   white-space: nowrap;
 }
 .highlights {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
   margin-bottom: 18px;
+}
+.highlights > ul {
+  margin: 0;
 }
 .card {
   min-width: 0;
@@ -50,47 +50,6 @@
   border-radius: 16px;
   background: transparent;
   overflow: hidden;
-}
-.highlight {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-  min-height: 94px;
-  padding: 10px 18px;
-  color: inherit;
-  text-align: left;
-}
-.highlight > img {
-  width: 100px;
-  height: 72px;
-  object-fit: cover;
-  border-radius: 9px;
-  flex-shrink: 0;
-}
-.highlight > span {
-  border-left: 1px solid hsl(var(--primary) / 0.75);
-  padding-left: 16px;
-  min-width: 0;
-  flex: 1;
-}
-.highlight strong {
-  display: block;
-  font-family: var(--font-imprima), sans-serif;
-  font-size: var(--texto-cartao);
-  font-weight: 400;
-  line-height: 1.2;
-}
-.highlight small {
-  display: block;
-  color: hsl(var(--muted-foreground));
-  font-size: var(--texto-corpo);
-  margin-top: 3px;
-}
-.highlight > svg {
-  width: 16px;
-  color: hsl(var(--primary));
-  flex-shrink: 0;
 }
 .mainGrid {
   display: grid;
@@ -668,27 +627,8 @@
   .signBody {
     grid-template-columns: 170px 22px minmax(0, 1fr);
   }
-  .highlight {
-    padding: 12px;
-    gap: 10px;
-  }
-  .highlight > img {
-    width: 65px;
-    height: 65px;
-  }
-  .highlight > span {
-    padding-left: 10px;
-  }
   .headingRow time {
     font-size: var(--texto-corpo);
-  }
-}
-/* Celular e tablet abrem direto no mapa e, depois, nos vínculos (tarefa 266).
-   Lua, período e destaque continuam na Lua da semana e em "Explorar meu
-   mapa". */
-@media (max-width: 1023px) {
-  .highlights {
-    display: none;
   }
 }
 @media (max-width: 699px) {
@@ -798,25 +738,6 @@
   }
   .eyebrow {
     font-size: var(--texto-legenda);
-  }
-  .highlights {
-    gap: 14px;
-  }
-  .highlight {
-    min-height: 0;
-    padding: 6px 14px;
-    gap: 12px;
-  }
-  .highlight > img {
-    width: 76px;
-    height: clamp(42px, 7.4vh, 72px);
-  }
-  .highlight strong {
-    font-size: var(--texto-cartao);
-  }
-  .highlight small {
-    font-size: var(--texto-corpo);
-    line-height: 1.2;
   }
   .mainGrid {
     grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);

@@ -1,0 +1,120 @@
+/* Convites do topo do Início (tarefa 345): menores, com vida e também no
+   celular (tarefa 366). */
+.convites {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+.convite {
+  --cor: 43 74% 62%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  min-height: 78px;
+  padding: 8px 14px 8px 8px;
+  overflow: hidden;
+  border: 1px solid hsl(var(--cor) / 0.45);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 12% 50%, hsl(var(--cor) / 0.22), transparent 55%),
+    hsl(var(--card));
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    border-color 200ms ease;
+}
+.convite:hover {
+  transform: translateY(-2px);
+  border-color: hsl(var(--cor) / 0.8);
+  box-shadow: 0 14px 30px -18px hsl(var(--cor) / 0.8);
+}
+.convite:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+.alma {
+  --cor: 345 78% 68%;
+}
+.futuro {
+  --cor: 265 70% 72%;
+}
+.vinculos {
+  --cor: 158 55% 52%;
+}
+.arte {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: radial-gradient(circle, hsl(var(--cor) / 0.28), transparent 70%);
+}
+.arte img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px hsl(var(--cor) / 0.5));
+  animation: flutuar 4s ease-in-out infinite;
+}
+.texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.texto strong {
+  font-family: var(--font-imprima), sans-serif;
+  font-size: var(--texto-cartao);
+  font-weight: 600;
+  line-height: 1.15;
+}
+.texto small {
+  color: hsl(var(--muted-foreground));
+  font-size: var(--texto-apoio);
+  line-height: 1.3;
+}
+.seta {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: hsl(var(--cor));
+}
+@keyframes flutuar {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arte img {
+    animation: none;
+  }
+  .convite,
+  .convite:hover {
+    transform: none;
+  }
+}
+/* Tablet estreito e celular: um embaixo do outro, compactos. */
+@media (max-width: 899px) {
+  .convites {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .convite {
+    min-height: 68px;
+  }
+  .arte,
+  .arte img {
+    width: 50px;
+    height: 50px;
+  }
+}

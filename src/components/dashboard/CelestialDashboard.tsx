@@ -9,7 +9,6 @@ import { ChevronRight, RefreshCw, Orbit } from 'lucide-react';
 import ceu from '@/assets/celestial/ceu-vedico-transparente.png';
 import lotus from '@/assets/celestial/temas/sensibilidade.png';
 import esfera from '@/assets/celestial/esfera-quantum-transparente.png';
-import lua from '@/assets/celestial/lua-transparente.png';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Dialog,
@@ -21,7 +20,6 @@ import { PlanUpgradeNotice } from '@/components/subscription/PlanUpgradeNotice';
 import { useAuth } from '@/context/AuthContext';
 import { useProfile } from '@/hooks/use-profile';
 import { useKeyedResource } from '@/hooks/use-keyed-resource';
-import { faseDaLua } from '@/lib/astrology/fase-da-lua';
 import { usePlanFeatureAccess } from '@/hooks/use-plan-feature-access';
 import { useRotaLiberada } from '@/hooks/use-rota-liberada';
 import { buscarJson } from '@/lib/http/transporte';
@@ -44,6 +42,7 @@ import type {
 } from '@/lib/painel/lua-da-semana';
 import { BotaoDaLyra } from './BotaoDaLyra';
 import { CartaoAlmaGemea } from './CartaoAlmaGemea';
+import { ConvitesDoDia } from './ConvitesDoDia';
 import { CartaDoDia } from './CartaDoDia';
 import { AvisoDeAmanha, LeituraDeHoje } from './LeituraDeHoje';
 import { LinhaTemporal } from './LinhaTemporal';
@@ -405,57 +404,22 @@ export function CelestialDashboard() {
             </div>
           ) : null}
           {hoje ? (
+            // Convites do dia no lugar de Lua de hoje, período e destaque
+            // (tarefa 345); aparecem também no celular (tarefa 366).
             <div className={styles.highlights}>
-              <button
-                type="button"
-                className={cn(styles.card, styles.highlight)}
-                onClick={() => abrirDia(hoje)}
-              >
-                <Image src={lua} alt="" sizes="100px" />
-                <span>
-                  <strong>Lua de hoje</strong>
-                  <small>
-                    {hoje.dia
-                      ? `${faseDaLua(hoje.dia.tithi)} · em ${hoje.dia.signoDaLua}`
-                      : 'Consultar leitura do dia'}
-                  </small>
-                </span>
-                <ChevronRight aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className={cn(styles.card, styles.highlight)}
-                onClick={() => setModal('mapa')}
-              >
-                <Image src={ceu} alt="" sizes="100px" />
-                <span>
-                  <strong>Seu período atual</strong>
-                  <small>
-                    {data.mapa?.dasha
-                      ? `${data.mapa.dasha.mahadasha.nome} / ${data.mapa.dasha.antardasha.nome}`
-                      : 'Hora de nascimento necessária'}
-                    <br />
-                    Dasha e subperíodo
-                  </small>
-                </span>
-                <ChevronRight aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className={cn(styles.card, styles.highlight)}
-                onClick={() => abrirDia(hoje)}
-              >
-                {arteDeHoje ? (
-                  <Image src={arteDeHoje} alt="" sizes="100px" />
-                ) : null}
-                <span>
-                  <strong>Destaque do dia</strong>
-                  <small>
-                    {temaDeHoje ?? hoje.dia?.yoga.nome ?? 'Consultar seu dia'}
-                  </small>
-                </span>
-                <ChevronRight aria-hidden="true" />
-              </button>
+              <ConvitesDoDia
+                data={data.leituraDeHoje?.data ?? hoje.data}
+                almaGemea={almaGemea}
+                futuro={rotaLiberada('/futuros')}
+                arteDoDia={arteDeHoje}
+                onVinculos={() =>
+                  document
+                    .getElementById('titulo-vinculos')
+                    ?.closest('section')
+                    ?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+                }
+                onDia={() => abrirDia(hoje)}
+              />
             </div>
           ) : null}
           {/* Seu signo e Carta do dia lado a lado, cada um no seu cartão,
