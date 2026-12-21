@@ -23,6 +23,7 @@ import { useProfile } from '@/hooks/use-profile';
 import { useKeyedResource } from '@/hooks/use-keyed-resource';
 import { faseDaLua } from '@/lib/astrology/fase-da-lua';
 import { usePlanFeatureAccess } from '@/hooks/use-plan-feature-access';
+import { useRotaLiberada } from '@/hooks/use-rota-liberada';
 import { buscarJson } from '@/lib/http/transporte';
 import { ouvirMapaAtualizado } from '@/lib/astrology/evento-do-mapa';
 import { dataLocal } from '@/lib/astrology/tempo';
@@ -42,6 +43,7 @@ import type {
   LuaDaSemana as SemanaDaLua,
 } from '@/lib/painel/lua-da-semana';
 import { BotaoDaLyra } from './BotaoDaLyra';
+import { CartaoAlmaGemea } from './CartaoAlmaGemea';
 import { CartaDoDia } from './CartaDoDia';
 import { AvisoDeAmanha, LeituraDeHoje } from './LeituraDeHoje';
 import { LinhaTemporal } from './LinhaTemporal';
@@ -178,6 +180,7 @@ export function CelestialDashboard() {
   const { session } = useAuth();
   const { profile } = useProfile();
   const acesso = usePlanFeatureAccess('vedic_insights');
+  const rotaLiberada = useRotaLiberada();
   const [versao, setVersao] = useState(0);
   const busca = useSearchParams();
   // "Mapas" no menu principal (tarefa 239) abre o painel na aba escolhida;
@@ -283,6 +286,8 @@ export function CelestialDashboard() {
   };
   const hoje = data?.dias[0];
   const dia = diaSelecionado ?? hoje;
+  // Alma Gêmea ao lado de Seu signo (tarefa 336), só para quem tem a página.
+  const almaGemea = rotaLiberada('/conexoes');
   const sol = data?.mapa?.planetas.find((planeta) => planeta.graha === 'sol');
   const imagemSigno = sol ? arteDoSigno(sol.signo) : null;
   // O tema acompanha a troca de clima da Lua durante o dia (tarefa 258).
@@ -454,15 +459,24 @@ export function CelestialDashboard() {
             </div>
           ) : null}
           {/* Seu signo e Carta do dia lado a lado, cada um no seu cartão,
-              acima de "Hoje é dia de…" (tarefa 323). No celular e no
-              tablet um fica embaixo do outro. */}
+              acima de "Hoje é dia de…" (tarefa 323). Com a Alma Gêmea
+              (tarefa 336), ela fica ao lado do signo e a Carta do dia
+              desce para a linha de baixo. No celular e no tablet um fica
+              embaixo do outro. */}
           <div
             className={cn(
               styles.signoECarta,
-              !data.leituraDeHoje && styles.signoSozinho
+              almaGemea && styles.comAlmaGemea,
+              !data.leituraDeHoje && !almaGemea && styles.signoSozinho
             )}
           >
             {cartaoDoSigno}
+            {almaGemea && hoje ? (
+              <CartaoAlmaGemea
+                data={data.leituraDeHoje?.data ?? hoje.data}
+                className={styles.almaAoLado}
+              />
+            ) : null}
             {data.leituraDeHoje ? (
               <CartaDoDia
                 data={data.leituraDeHoje.data}

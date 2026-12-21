@@ -1,0 +1,154 @@
+/* Destaque da Alma Gêmea (tarefa 336). */
+.cartao {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 100%;
+  padding: 22px 22px 24px;
+  overflow: hidden;
+  border: 1px solid rgb(227 189 95 / 0.55);
+  border-radius: 24px;
+  background:
+    radial-gradient(
+      circle at 50% 30%,
+      rgb(236 112 140 / 0.22),
+      transparent 60%
+    ),
+    radial-gradient(circle at 80% 90%, rgb(227 189 95 / 0.18), transparent 55%),
+    hsl(var(--card));
+  box-shadow:
+    0 0 0 1px rgb(227 189 95 / 0.12) inset,
+    0 18px 40px -22px rgb(236 112 140 / 0.55);
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease;
+}
+.cartao:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 1px rgb(227 189 95 / 0.3) inset,
+    0 24px 48px -22px rgb(236 112 140 / 0.7);
+}
+.cartao:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+:global(html.light) .cartao {
+  background:
+    radial-gradient(
+      circle at 50% 30%,
+      rgb(236 112 140 / 0.16),
+      transparent 60%
+    ),
+    radial-gradient(circle at 80% 90%, rgb(227 189 95 / 0.2), transparent 55%),
+    hsl(var(--card));
+}
+.selo {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border: 1px solid rgb(227 189 95 / 0.45);
+  border-radius: 999px;
+  background: rgb(227 189 95 / 0.12);
+  color: hsl(var(--primary));
+  font-size: var(--texto-legenda);
+  font-weight: 600;
+}
+.arte {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 150px;
+}
+.arte img {
+  position: relative;
+  z-index: 1;
+  width: 128px;
+  height: 128px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 16px rgb(236 112 140 / 0.45));
+  animation: pulsar 3.2s ease-in-out infinite;
+}
+/* Dois astros girando em volta do coração: os dois mapas. */
+.orbita {
+  position: absolute;
+  inset: 0;
+  border: 1px dashed rgb(227 189 95 / 0.4);
+  border-radius: 50%;
+  animation: girar 14s linear infinite;
+}
+.astro {
+  position: absolute;
+  top: -6px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff4d0, #e3bd5f);
+  box-shadow: 0 0 10px rgb(227 189 95 / 0.9);
+}
+.astroDois {
+  top: auto;
+  bottom: -6px;
+  background: radial-gradient(circle at 35% 35%, #ffd9e2, #ec708c);
+  box-shadow: 0 0 10px rgb(236 112 140 / 0.9);
+}
+.texto {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.titulo {
+  font-family: var(--font-imprima), sans-serif;
+  font-size: var(--texto-secao);
+  font-weight: 600;
+  line-height: 1.1;
+}
+.chamada {
+  max-width: 28ch;
+  color: hsl(var(--muted-foreground));
+  font-size: var(--texto-apoio);
+  line-height: 1.4;
+}
+.botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3dc95, #e3bd5f);
+  color: #2a2118;
+  font-size: var(--texto-apoio);
+  font-weight: 700;
+}
+.botao svg {
+  width: 18px;
+  height: 18px;
+}
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pulsar {
+  50% {
+    transform: scale(1.05);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arte img,
+  .orbita {
+    animation: none;
+  }
+  .cartao,
+  .cartao:hover {
+    transform: none;
+  }
+}
