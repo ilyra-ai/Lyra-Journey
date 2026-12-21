@@ -47,9 +47,16 @@
 
 .topo {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+}
+/* O título nunca fica sob a escolha de família (tarefa 380): sem espaço,
+   a escolha desce para a linha de baixo. */
+.topo > div:first-child {
+  flex: 1 1 auto;
+  min-width: max-content;
 }
 .cartao .titulo {
   white-space: nowrap;
@@ -392,7 +399,8 @@
 .detalheNome {
   display: flex;
   min-width: 0;
-  flex: 1;
+  /* Sem espaço para o nome, o botão desce em vez de espremê-lo (tarefa 380). */
+  flex: 1 1 140px;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 10px;
@@ -400,6 +408,7 @@
 .detalheNome h3 {
   font-size: var(--texto-corpo);
   font-weight: 600;
+  overflow-wrap: normal;
 }
 .palavra {
   white-space: nowrap;
@@ -572,9 +581,15 @@
     color: var(--atrito);
     font-size: var(--texto-apoio);
   }
-  /* Legenda e "Ver todos" na mesma linha, como no anexo da tarefa 321. */
+  /* Legenda e "Ver todos" na mesma linha quando cabem (tarefa 321); em
+     cartão estreito descem sem espremer o texto (tarefa 380). */
   .rodape {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+  }
+  .quantosPedem,
+  .verTodos {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
   .legenda {
     flex-wrap: nowrap;

@@ -2,7 +2,9 @@
   width: min(100%, 1472px);
   margin-inline: auto;
   color: hsl(var(--foreground));
-  padding-block: 6px 12px;
+  /* Espaço no fim para o botão flutuante da Lyra não cobrir o último
+     conteúdo (tarefa 380). */
+  padding-block: 6px 96px;
   overflow-wrap: anywhere;
 }
 /* Mais respiro nas laterais a partir do tablet (tarefa 379): os cartões
