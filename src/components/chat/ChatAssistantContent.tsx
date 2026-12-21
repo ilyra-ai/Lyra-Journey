@@ -457,6 +457,10 @@ export function ChatAssistantContent({
     );
   };
   const ocupado = isTyping || historico.carregando || historico.depois !== null;
+  // Onde a gaveta de conversas é montada (tarefa 329).
+  const [areaDoChat, setAreaDoChat] = React.useState<HTMLDivElement | null>(
+    null
+  );
 
   // Busca e rodapé da lateral (tarefa 237): na coluna do desktop e na
   // gaveta do celular.
@@ -945,15 +949,21 @@ export function ChatAssistantContent({
 
   if (!conversas) return coluna;
   return (
-    <div className="flex min-h-0 w-full min-w-0 flex-1 gap-6">
+    <div
+      ref={setAreaDoChat}
+      className="relative flex min-h-0 w-full min-w-0 flex-1 gap-6"
+    >
       {/* Lateral de conversas no desktop (tarefa 237): fundo levemente
           diferenciado, sem borda. */}
       <aside className="hidden w-[264px] shrink-0 flex-col rounded-[22px] bg-foreground/[0.035] p-2.5 lg:flex">
         {conversas(pecasDaLateral())}
       </aside>
       <Sheet open={gavetaAberta} onOpenChange={aoMudarGaveta}>
+        {/* Tarefa 329: a gaveta abre dentro da área do chat, abaixo do
+            cabeçalho do app, e não por cima da página inteira. */}
         <SheetContent
           side="left"
+          container={areaDoChat}
           className={cn('flex w-80 max-w-[88vw] flex-col', gaveta.gaveta)}
         >
           {/* Tarefa 329: cabeçalho com a esfera da Lyra, como os diálogos do

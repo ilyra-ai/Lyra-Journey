@@ -52,17 +52,29 @@ const sheetVariants = cva(
 interface SheetContentProps
   extends
     React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,
-    VariantProps<typeof sheetVariants> {}
+    VariantProps<typeof sheetVariants> {
+  /**
+   * Monta o painel dentro de um elemento da página (tarefa 329), e não no
+   * <body>: fundo escuro e painel ficam só na área desse elemento, que
+   * precisa de `position: relative`.
+   */
+  container?: HTMLElement | null;
+}
 
 const SheetContent = React.forwardRef<
   React.ComponentRef<typeof SheetPrimitive.Content>,
   SheetContentProps
->(({ side = 'right', className, children, ...props }, ref) => (
-  <SheetPortal>
-    <SheetOverlay />
+>(({ side = 'right', className, children, container, ...props }, ref) => (
+  <SheetPortal container={container ?? undefined}>
+    <SheetOverlay className={container ? 'absolute' : undefined} />
     <SheetPrimitive.Content
       ref={ref}
-      className={cn(tema.tema, sheetVariants({ side }), className)}
+      className={cn(
+        tema.tema,
+        sheetVariants({ side }),
+        container ? 'absolute h-auto' : undefined,
+        className
+      )}
       {...props}
     >
       <SheetPrimitive.Close className="absolute right-2 top-2 flex size-11 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
