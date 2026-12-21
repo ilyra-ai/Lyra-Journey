@@ -67,6 +67,10 @@ interface Resposta {
 // Eventos que o webhook da Stripe precisa enviar (ver processStripeWebhook).
 const EVENTOS_DO_WEBHOOK_STRIPE = [
   'checkout.session.completed',
+  // Compras de tokens da Lyra pagas depois ou abandonadas (tarefa 389).
+  'checkout.session.async_payment_succeeded',
+  'checkout.session.async_payment_failed',
+  'checkout.session.expired',
   'customer.subscription.created',
   'customer.subscription.updated',
   'customer.subscription.deleted',

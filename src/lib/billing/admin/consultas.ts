@@ -53,6 +53,8 @@ export interface FaturaListada {
   quitada: string | null;
   legado: number;
   needs_reconciliation: number;
+  /** Tarefa 389: fatura de assinatura de plano ou de pacote de tokens. */
+  origem: 'plano' | 'tokens' | null;
 }
 export interface PontoFinanceiro {
   data: string;
@@ -102,10 +104,11 @@ export interface PainelDeFaturamento {
 // Legado fiscal permanece identificado sem ambiente e sem amount_paid inventado.
 // A presença de um espelho impede duplicar a mesma fatura na união.
 const FATURAS = `WITH faturas AS (
- SELECT i.id,i.environment ambiente,i.provider provedor,i.external_invoice_id externa,i.invoice_number numero,i.currency_code moeda,i.status estado,i.amount_total total,i.amount_paid pago,i.amount_remaining saldo,i.provider_created_at criada,i.paid_at quitada,i.due_at vencimento,i.voided_at cancelada,i.needs_reconciliation,0 legado
+ SELECT i.id,i.environment ambiente,i.provider provedor,i.external_invoice_id externa,i.invoice_number numero,i.currency_code moeda,i.status estado,i.amount_total total,i.amount_paid pago,i.amount_remaining saldo,i.provider_created_at criada,i.paid_at quitada,i.due_at vencimento,i.voided_at cancelada,i.needs_reconciliation,0 legado,
+ CASE WHEN EXISTS(SELECT 1 FROM tokens_compras tc WHERE tc.fatura_externa=i.external_invoice_id) THEN 'tokens' WHEN i.external_subscription_id IS NOT NULL THEN 'plano' ELSE NULL END origem
  FROM billing_invoice_records i
  UNION ALL
- SELECT f.id,'legado',f.provider,f.external_invoice_id,f.invoice_number,f.currency_code,'paid',f.amount_total,NULL,NULL,NULL,f.paid_at,NULL,NULL,0,1
+ SELECT f.id,'legado',f.provider,f.external_invoice_id,f.invoice_number,f.currency_code,'paid',f.amount_total,NULL,NULL,NULL,f.paid_at,NULL,NULL,0,1,NULL
  FROM fiscal_records f WHERE NOT EXISTS(SELECT 1 FROM billing_invoice_records i WHERE i.provider=f.provider AND i.external_invoice_id=f.external_invoice_id)
 ), selecionadas AS (SELECT *,COALESCE(quitada,criada) referencia FROM faturas WHERE (?='todos' OR ambiente=?) AND (?='todos' OR provedor=?) AND (? IS NULL OR moeda=?) AND (?='todos' OR estado=?))`;
 const parametros = (f: FiltrosFaturamento) => [
@@ -148,7 +151,7 @@ export async function carregarFaturamento(
       db
     );
     const itens = await queryRows<FaturaListada>(
-      `${FATURAS} SELECT id,ambiente,provedor,externa,numero,moeda,estado,CAST(total AS CHAR) total,CAST(pago AS CHAR) pago,referencia,criada,quitada,legado,needs_reconciliation FROM selecionadas WHERE COALESCE(criada,quitada)>=? AND COALESCE(criada,quitada)<? ORDER BY COALESCE(criada,quitada) DESC,id DESC LIMIT 20 OFFSET ?`,
+      `${FATURAS} SELECT id,ambiente,provedor,externa,numero,moeda,estado,CAST(total AS CHAR) total,CAST(pago AS CHAR) pago,referencia,criada,quitada,legado,needs_reconciliation,origem FROM selecionadas WHERE COALESCE(criada,quitada)>=? AND COALESCE(criada,quitada)<? ORDER BY COALESCE(criada,quitada) DESC,id DESC LIMIT 20 OFFSET ?`,
       [...p, ...datas, (f.pagina - 1) * 20],
       db
     );

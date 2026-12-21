@@ -195,6 +195,8 @@ async function fatosDoPeriodo(
       `SELECT COUNT(*) AS total FROM billing_webhook_events
         WHERE provider = 'stripe' AND status = 'processed'
           AND event_type = 'checkout.session.completed'
+          -- Compras de tokens (tarefa 389) não são assinaturas de plano.
+          AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(payload, '$.data.object.metadata.lyra_tipo')), '') <> 'tokens'
           AND ${DO_AMBIENTE}
           AND created_at >= ? AND created_at < ?`,
       [livemode, inicio, fim]

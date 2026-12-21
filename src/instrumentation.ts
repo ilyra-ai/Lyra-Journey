@@ -15,10 +15,11 @@ export async function register() {
     // Aviso diário opcional, na hora que cada pessoa escolheu (tarefa 263).
     const { iniciarRotinaDoAviso } = await import('./lib/aviso-diario/rotina');
     iniciarRotinaDoAviso();
-    // Uso de tokens de cada chamada aos modelos de IA (tarefa 163).
+    // Uso de tokens de cada chamada aos modelos de IA (tarefa 163) e débito
+    // do saldo comprado além do limite do plano (tarefa 389).
     const { definirRegistroDoUso } = await import('./lib/ai/uso');
-    const { gravarUsoNoBanco } = await import('./lib/ai/uso-servico');
-    definirRegistroDoUso(gravarUsoNoBanco);
+    const { gravarUsoEDebitarTokens } = await import('./lib/tokens/servico');
+    definirRegistroDoUso(gravarUsoEDebitarTokens);
   }
 
   if (process.env.NEXT_RUNTIME === 'edge') {

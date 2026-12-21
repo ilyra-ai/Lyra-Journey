@@ -9,6 +9,7 @@ import { HttpError } from '@/lib/http-error';
 import { preferenciasDaMemoria } from '@/lib/memoria/servico';
 import { executeStatement, queryRows, withTransaction } from '@/lib/mysql/pool';
 import { consumeUsageQuota, requireFeatureEnabled } from '@/lib/plans/service';
+import { exigirTokensDisponiveis } from '@/lib/tokens/servico';
 import type { AppSession } from '@/types/app-session';
 import type { ImagemDoTurno } from './tipos';
 
@@ -105,6 +106,7 @@ export async function gerarImagemDoTurno(
         'Autorize o envio a provedores em nuvem nas preferências de privacidade antes de gerar a imagem.',
         403
       );
+    await exigirTokensDisponiveis(session);
     await consumeUsageQuota({ session, featureKey: 'ai_chat_messages' });
     await executeStatement(
       'UPDATE chat_generated_images SET provider_preset = ?, model_name = ? WHERE turn_id = ? AND attempt_id = ?',

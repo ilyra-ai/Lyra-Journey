@@ -36,7 +36,22 @@ function isPlanKey(value: string | null): value is PlanKey {
   return value !== null && PLAN_KEYS.includes(value as PlanKey);
 }
 
-function getExperienceCopy(mode: 'success' | 'cancel') {
+function getExperienceCopy(mode: 'success' | 'cancel', tokens = false) {
+  if (mode === 'success' && tokens) {
+    // Compra de pacote de tokens da Lyra (tarefa 389).
+    return {
+      badge: 'Compra de tokens recebida',
+      title: 'Seus tokens da Lyra estão a caminho 💰',
+      description:
+        'A Stripe concluiu o pagamento. Assim que o webhook assinado chegar, os tokens entram no seu saldo e passam a valer quando o limite do plano acabar.',
+      alertTitle: 'Onde acompanhar',
+      alertDescription:
+        'O saldo comprado aparece em Planos, no quadro Seu uso de IA. Se ainda não mudou, atualize em alguns segundos.',
+      icon: CheckCircle2,
+      tone: 'border-success/30 bg-success-light/80 text-success',
+      alertVariant: 'border-success/30 bg-success-light/70',
+    };
+  }
   if (mode === 'success') {
     return {
       badge: 'Checkout recebido',
@@ -89,7 +104,8 @@ export function BillingReturnExperience({
   const selectedPlan = searchParams.get('plan');
   const checkoutSessionId = searchParams.get('session_id');
   const preferredPlanKey = isPlanKey(selectedPlan) ? selectedPlan : undefined;
-  const copy = getExperienceCopy(mode);
+  const compraDeTokens = searchParams.get('tipo') === 'tokens';
+  const copy = getExperienceCopy(mode, compraDeTokens);
   const Icon = copy.icon;
 
   const handleRefreshStatus = async () => {
@@ -120,6 +136,7 @@ export function BillingReturnExperience({
   const currentPlanKey = subscription?.plan.key ?? PLANO_DE_BASE;
   const stripePending =
     mode === 'success' &&
+    !compraDeTokens &&
     billing?.environment.configured &&
     subscription?.source !== 'stripe';
 

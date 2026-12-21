@@ -151,6 +151,7 @@ describe('áreas da administração (tarefa 142)', () => {
       '/admin/dashboard?aba=faturamento',
       '/admin/dashboard?aba=fiscal',
       '/admin/dashboard?aba=pagamentos',
+      '/admin/dashboard?aba=tokens',
     ]);
   });
 });

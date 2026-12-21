@@ -7,6 +7,7 @@ import {
 import { MeiosDePagamento } from './MeiosDePagamento';
 import { AdminFiscalRecordsContent } from './AdminFiscalRecordsContent';
 import { AdminBillingContent } from './AdminBillingContent';
+import { GestaoDeTokens } from './GestaoDeTokens';
 import * as React from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -140,6 +141,11 @@ export function AdminDashboardContent() {
             chave: 'pagamentos',
             nome: 'Pagamentos',
             conteudo: <MeiosDePagamento />,
+          },
+          {
+            chave: 'tokens',
+            nome: 'Tokens',
+            conteudo: <GestaoDeTokens />,
           },
         ]}
       />

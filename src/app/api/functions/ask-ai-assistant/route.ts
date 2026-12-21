@@ -96,6 +96,7 @@ import { lerEstadoDosGrupos } from '@/lib/plataforma/funcionalidades';
 import { CHAVES_DOS_GRUPOS, GRUPOS_FUNCIONAIS } from '@/lib/plataforma/grupos';
 import { alvoDaPergunta } from '@/lib/lyra/perguntas-dos-vinculos';
 import { lerPesosDosVinculos } from '@/lib/prevencao/servico';
+import { exigirTokensDisponiveis } from '@/lib/tokens/servico';
 import { requireServerSession } from '@/lib/mysql/server-auth';
 import { registrarErroInterno } from '@/lib/observability/log-seguro';
 import {
@@ -227,6 +228,9 @@ export async function POST(request: Request) {
         ? await selecionarAnexos(usuarioId, historico.conversationId, anexos)
         : [];
 
+    // Tokens da Lyra (tarefa 389): com a chave da própria pessoa o motor da
+    // Lyra não é usado; sem ela, o limite do plano e o saldo comprado valem.
+    if (!userApiKey) await exigirTokensDisponiveis(session);
     // A cota é consumida antes de qualquer processamento: quem já atingiu o
     // limite não aciona banco nem LLM (antes, o consumo acontecia só no fim).
     await consumeUsageQuota({ session, featureKey: 'ai_chat_messages' });

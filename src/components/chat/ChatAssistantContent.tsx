@@ -4,6 +4,7 @@ import Link from 'next/link';
 import esfera from '@/assets/celestial/esfera-quantum-transparente.png';
 import gaveta from './GavetaDeConversas.module.css';
 import { cn } from '@/lib/utils';
+import { TOKENS_ESGOTADOS } from '@/lib/tokens/mensagens';
 import { interromperLeituraDoChat } from '@/lib/voz/controlador';
 import { AnexosDaConversa, type ControleDosAnexos } from './AnexosDaConversa';
 import { PlanFeatureGate } from '@/components/subscription/PlanFeatureGate';
@@ -687,20 +688,28 @@ export function ChatAssistantContent({
         {historico.erro ? (
           <Alert variant="destructive" className="mb-4">
             <AlertDescription>{historico.erro}</AlertDescription>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={isTyping || historico.carregando}
-              onClick={() => {
-                const falhou = historico.turnos.findLast(
-                  (turno) => turno.estado === 'erro'
-                );
-                if (falhou) void handleRegenerate(falhou.id);
-                else historico.atualizar();
-              }}
-            >
-              Tentar novamente
-            </Button>
+            {historico.erro === TOKENS_ESGOTADOS ? (
+              // Tokens do plano esgotados (tarefa 389): repetir não adianta,
+              // o caminho é comprar um pacote.
+              <Button asChild variant="outline" size="sm">
+                <Link href="/planos#seus-tokens">💰 Comprar tokens</Link>
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={isTyping || historico.carregando}
+                onClick={() => {
+                  const falhou = historico.turnos.findLast(
+                    (turno) => turno.estado === 'erro'
+                  );
+                  if (falhou) void handleRegenerate(falhou.id);
+                  else historico.atualizar();
+                }}
+              >
+                Tentar novamente
+              </Button>
+            )}
           </Alert>
         ) : null}
         {!isTyping &&

@@ -9,8 +9,9 @@ import type { RegistroDeUso } from './uso';
  * rótulo, provedor, modelo, resultado, tokens e duração.
  */
 
+/** Devolve o id da linha gravada (o débito de tokens conta até ela). */
 export async function gravarUsoNoBanco(r: RegistroDeUso) {
-  await executeStatement(
+  const gravado = await executeStatement(
     `INSERT INTO ia_uso
        (user_id, rotulo, provedor, modelo, local, resultado,
         tokens_entrada, tokens_saida, tokens_raciocinio, milissegundos)
@@ -28,6 +29,7 @@ export async function gravarUsoNoBanco(r: RegistroDeUso) {
       Math.max(0, Math.round(r.milissegundos)),
     ]
   );
+  return gravado.insertId;
 }
 
 /** Mês no formato AAAA-MM; o intervalo vai do dia 1 ao dia 1 seguinte (UTC). */
@@ -35,7 +37,7 @@ export const esquemaDoMes = z
   .string()
   .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Informe o mês no formato AAAA-MM.');
 
-function intervaloDoMes(mes: string) {
+export function intervaloDoMes(mes: string) {
   const [ano, numero] = mes.split('-').map(Number);
   const inicio = new Date(Date.UTC(ano, numero - 1, 1));
   const fim = new Date(Date.UTC(ano, numero, 1));

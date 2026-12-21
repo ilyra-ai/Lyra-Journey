@@ -1,4 +1,5 @@
 import {
+  Coins,
   CalendarRange,
   CreditCard,
   Database,
@@ -162,8 +163,8 @@ const SECOES: DefinicaoDeSecao[] = [
 ];
 
 /**
- * Faturamento, fiscal e pagamentos são abas da visão geral (tarefas 101 e
- * 102). Continuam lá, e a área Financeiro aponta direto para cada aba.
+ * Faturamento, fiscal, pagamentos e tokens são abas da visão geral (tarefas
+ * 101, 102 e 389). Continuam lá, e a área Financeiro aponta direto para cada aba.
  */
 export const ABAS_FINANCEIRAS: {
   href: string;
@@ -188,6 +189,13 @@ export const ABAS_FINANCEIRAS: {
     aba: 'pagamentos',
     label: 'Meios de pagamento',
     icon: Wallet,
+  },
+  // Tokens da Lyra: limites, pacotes, saldos e compras (tarefa 389).
+  {
+    href: '/admin/dashboard?aba=tokens',
+    aba: 'tokens',
+    label: 'Tokens da Lyra',
+    icon: Coins,
   },
 ];
 

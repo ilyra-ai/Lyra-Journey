@@ -24,6 +24,12 @@ import {
   type PrecosDoPlanoNaStripe,
 } from '@/lib/pagamentos/precos-stripe';
 import { HttpError } from '@/lib/http-error';
+import {
+  creditarCompra,
+  criarPedidoDeCompra,
+  expirarCompra,
+  ligarSessaoDeCheckout,
+} from '@/lib/tokens/servico';
 import { executeStatement, queryRows, withTransaction } from '@/lib/mysql/pool';
 import {
   AccountBillingContext,
@@ -847,6 +853,109 @@ export async function createStripeCheckoutUrl(options: {
   return session.url;
 }
 
+/**
+ * Compra avulsa de tokens da Lyra (tarefa 389): pagamento único na Stripe,
+ * com o preço do pacote vindo do banco (price_data) e fatura gerada pela
+ * Stripe, para a compra entrar no faturamento com a origem "tokens".
+ */
+export async function criarCheckoutDeTokens(options: {
+  session: AppSession;
+  pacoteId: string;
+  origin?: string;
+}) {
+  if (options.session.user.role === 'admin')
+    throw new HttpError(
+      'Administradores usam a Lyra sem limite de tokens.',
+      403
+    );
+  const credenciais = await exigirCobrancaConfigurada(
+    options.session,
+    options.origin
+  );
+  const baseUrl = getBillingBaseUrl(options.origin);
+  if (!baseUrl) {
+    throw new HttpError(
+      'Não foi possível determinar a URL base da aplicação para o checkout.',
+      500
+    );
+  }
+  const { compraId, pacote } = await criarPedidoDeCompra({
+    userId: options.session.user.id,
+    pacoteId: options.pacoteId,
+    ambiente: credenciais.ambiente,
+  });
+  const stripe = await getStripeClient();
+  const customerId = await ensureStripeCustomer(
+    options.session,
+    credenciais.ambiente
+  );
+  const metadados = {
+    lyra_user_id: options.session.user.id,
+    lyra_tipo: 'tokens',
+    lyra_compra_tokens: compraId,
+  };
+  const checkout = await stripe.checkout.sessions.create(
+    {
+      mode: 'payment',
+      customer: customerId,
+      client_reference_id: options.session.user.id,
+      success_url: `${baseUrl}/billing/success?tipo=tokens&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${baseUrl}/planos`,
+      line_items: [
+        {
+          quantity: 1,
+          price_data: {
+            currency: pacote.moeda.toLowerCase(),
+            unit_amount: pacote.precoCentavos,
+            product_data: {
+              name: `Tokens da Lyra · ${pacote.nome}`,
+              description: `${new Intl.NumberFormat('pt-BR').format(pacote.tokens)} tokens para usar com a Lyra.`,
+            },
+          },
+        },
+      ],
+      metadata: metadados,
+      payment_intent_data: { metadata: metadados },
+      invoice_creation: {
+        enabled: true,
+        invoice_data: { metadata: metadados },
+      },
+      locale: 'pt-BR',
+    },
+    // Um pedido gravado gera uma sessão só, mesmo com reenvio do pedido.
+    { idempotencyKey: `lyra-tokens-${compraId}` }
+  );
+  if (!checkout.url) {
+    throw new HttpError(
+      'A Stripe não retornou uma URL de checkout válida.',
+      500
+    );
+  }
+  await ligarSessaoDeCheckout(compraId, checkout.id);
+  return checkout.url;
+}
+
+/** Credita a compra de tokens quando a Stripe confirma o pagamento. */
+async function concluirCompraDeTokens(
+  checkoutSession: Stripe.Checkout.Session
+) {
+  const compraId = checkoutSession.metadata?.lyra_compra_tokens;
+  const userId = checkoutSession.metadata?.lyra_user_id;
+  if (!compraId || !userId) return;
+  if (checkoutSession.payment_status !== 'paid') return;
+  await creditarCompra({
+    compraId,
+    userId,
+    checkoutSessionId: checkoutSession.id,
+    valorCentavos: checkoutSession.amount_total,
+    moeda: checkoutSession.currency,
+    faturaExterna:
+      typeof checkoutSession.invoice === 'string'
+        ? checkoutSession.invoice
+        : (checkoutSession.invoice?.id ?? null),
+  });
+}
+
 export async function createStripePortalUrl(options: {
   session: AppSession;
   origin?: string;
@@ -1279,6 +1388,13 @@ export async function processStripeWebhook(options: {
         }
 
         if (
+          checkoutSession.mode === 'payment' &&
+          checkoutSession.metadata?.lyra_tipo === 'tokens'
+        ) {
+          await concluirCompraDeTokens(checkoutSession);
+        }
+
+        if (
           checkoutSession.mode === 'subscription' &&
           checkoutSession.subscription
         ) {
@@ -1296,6 +1412,21 @@ export async function processStripeWebhook(options: {
             'checkout.session.completed'
           );
         }
+        break;
+      }
+      // Pagamentos que só se confirmam depois (ex.: boleto).
+      case 'checkout.session.async_payment_succeeded': {
+        const checkoutSession = event.data.object as Stripe.Checkout.Session;
+        if (checkoutSession.metadata?.lyra_tipo === 'tokens')
+          await concluirCompraDeTokens(checkoutSession);
+        break;
+      }
+      case 'checkout.session.expired':
+      case 'checkout.session.async_payment_failed': {
+        const checkoutSession = event.data.object as Stripe.Checkout.Session;
+        const compraId = checkoutSession.metadata?.lyra_compra_tokens;
+        if (checkoutSession.metadata?.lyra_tipo === 'tokens' && compraId)
+          await expirarCompra(compraId);
         break;
       }
       case 'customer.subscription.created':

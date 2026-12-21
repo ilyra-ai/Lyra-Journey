@@ -292,6 +292,10 @@ const TABELAS_DO_TITULAR = [
   ['feature_usage_counters', 'user_id'],
   // Uso de tokens das chamadas aos modelos de IA (tarefa 163).
   ['ia_uso', 'user_id'],
+  // Tokens da Lyra (tarefa 389): compras, saldo comprado e extrato.
+  ['tokens_compras', 'user_id'],
+  ['tokens_saldos', 'user_id'],
+  ['tokens_movimentos', 'user_id'],
   ['subscription_audit_events', 'user_id'],
 ] as const;
 

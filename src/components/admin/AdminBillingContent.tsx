@@ -1,4 +1,6 @@
 'use client';
+import { IndicadoresDeTokens } from './IndicadoresDeTokens';
+import { SeloDaOrigem } from './GestaoDeTokens';
 import * as React from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -136,7 +138,10 @@ function DadosFatura({
 }) {
   return (
     <div className="space-y-2">
-      <p className="break-all font-medium">{r.numero ?? r.externa}</p>
+      <p className="flex flex-wrap items-center gap-2 break-all font-medium">
+        {r.numero ?? r.externa}
+        {r.origem && <SeloDaOrigem origem={r.origem} />}
+      </p>
       <p className="break-all text-sm text-muted-foreground">{r.externa}</p>
       <p className="text-sm">
         {nomeDoProvedor(r.provedor)} · {nomeDoAmbiente(r.ambiente)} ·{' '}
@@ -228,6 +233,11 @@ function ListaFaturas({
               <TableRow key={r.id}>
                 <TableHead scope="row" className="max-w-64 break-all">
                   {r.numero ?? r.externa}
+                  {r.origem && (
+                    <span className="mt-1 block">
+                      <SeloDaOrigem origem={r.origem} />
+                    </span>
+                  )}
                 </TableHead>
                 <TableCell>
                   {nomeDoAmbiente(r.ambiente)} · {nomeDoProvedor(r.provedor)}
@@ -641,6 +651,7 @@ export function AdminBillingContent() {
   const fn = data?.financeiro;
   return (
     <div className="space-y-6">
+      <IndicadoresDeTokens />
       <Card>
         <CardHeader>
           <CardTitle>Faturamento com origem conferível</CardTitle>
