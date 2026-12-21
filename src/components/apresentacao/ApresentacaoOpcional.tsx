@@ -1,7 +1,8 @@
 'use client';
 import sol from '@/assets/celestial/temas/realizacao.png';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
+import { CircleHelp } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useKeyedResource } from '@/hooks/use-keyed-resource';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,7 @@ import {
   type Passo,
 } from '@/lib/apresentacao/esquema';
 import { EVENTO_PLANOS_ATUALIZADOS } from '@/lib/plans/atualizacao-publica';
+import estilo from './ApresentacaoOpcional.module.css';
 async function ler() {
   const r = await fetch('/api/apresentacao', {
       cache: 'no-store',
@@ -41,6 +43,7 @@ function ApresentacaoDaConta({ titular }: { titular: string }) {
     [aberto, setAberto] = useState(false),
     [registro, setRegistro] = useState(false),
     [busy, setBusy] = useState(false);
+  const idDaDica = useId();
   const erroDeCarga = useCallback(
     (e: unknown) =>
       setErro(
@@ -153,54 +156,90 @@ function ApresentacaoDaConta({ titular }: { titular: string }) {
     (estado.estado === 'concluida' || estado.estado === 'dispensada')
   )
     return null;
+  // Quem já começou ou já viu a apresentação recebe só um ícone discreto,
+  // com a dica no hover e no foco (tarefa 347); o convite inicial continua.
+  const discreto = estado.estado !== 'novo' && !erro;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3">
-      <div className="min-w-0">
-        <p className="text-sm font-medium">
-          {estado?.estado === 'novo'
-            ? 'Quer conhecer a Lyra?'
-            : 'Ajuda para começar'}
-        </p>
-        {estado?.estado === 'novo' && (
-          <p className="text-xs text-muted-foreground">
-            Uma apresentação curta e opcional. Seu cadastro já está concluído.
-          </p>
-        )}
-        {erro && !aberto && (
-          <p role="alert" className="mt-2 text-sm text-destructive">
-            {erro}
-          </p>
-        )}
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          ref={gatilho}
-          type="button"
-          variant="outline"
-          size="sm"
-          // Quebra linha com texto ampliado a 200% (WCAG 1.4.4), sem vazar.
-          className="h-auto min-h-9 max-w-full whitespace-normal"
-          disabled={busy}
-          onClick={() => void abrir()}
-        >
-          {estado?.estado === 'novo'
-            ? 'Conhecer o aplicativo'
-            : estado?.estado === 'em_andamento'
-              ? 'Retomar apresentação'
-              : 'Rever apresentação'}
-        </Button>
-        {estado?.estado === 'novo' && (
-          <Button
+    <div
+      className={
+        discreto
+          ? estilo.ajuda
+          : 'flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3'
+      }
+    >
+      {discreto ? (
+        <>
+          <button
+            ref={gatilho}
             type="button"
-            variant="ghost"
-            size="sm"
+            className={estilo.icone}
+            aria-label={
+              estado.estado === 'em_andamento'
+                ? 'Retomar apresentação'
+                : 'Rever apresentação'
+            }
+            aria-describedby={idDaDica}
             disabled={busy}
-            onClick={() => void mudar('dispensar', estado.passo)}
+            onClick={() => void abrir()}
           >
-            Agora não
-          </Button>
-        )}
-      </div>
+            <CircleHelp aria-hidden="true" />
+          </button>
+          <span id={idDaDica} role="tooltip" className={estilo.dica}>
+            Ajuda para começar: retome a apresentação curta do app.
+          </span>
+        </>
+      ) : null}
+      {discreto ? null : (
+        <>
+          <div className="min-w-0">
+            <p className="text-sm font-medium">
+              {estado?.estado === 'novo'
+                ? 'Quer conhecer a Lyra?'
+                : 'Ajuda para começar'}
+            </p>
+            {estado?.estado === 'novo' && (
+              <p className="text-xs text-muted-foreground">
+                Uma apresentação curta e opcional. Seu cadastro já está
+                concluído.
+              </p>
+            )}
+            {erro && !aberto && (
+              <p role="alert" className="mt-2 text-sm text-destructive">
+                {erro}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              ref={gatilho}
+              type="button"
+              variant="outline"
+              size="sm"
+              // Quebra linha com texto ampliado a 200% (WCAG 1.4.4), sem vazar.
+              className="h-auto min-h-9 max-w-full whitespace-normal"
+              disabled={busy}
+              onClick={() => void abrir()}
+            >
+              {estado?.estado === 'novo'
+                ? 'Conhecer o aplicativo'
+                : estado?.estado === 'em_andamento'
+                  ? 'Retomar apresentação'
+                  : 'Rever apresentação'}
+            </Button>
+            {estado?.estado === 'novo' && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={busy}
+                onClick={() => void mudar('dispensar', estado.passo)}
+              >
+                Agora não
+              </Button>
+            )}
+          </div>
+        </>
+      )}
       <Dialog open={aberto} onOpenChange={setAberto}>
         <DialogContent
           aria-modal="true"
