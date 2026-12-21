@@ -68,11 +68,7 @@ describe('proxy · área administrativa', () => {
   });
 
   it('protege também as páginas que só o administrador usa (tarefa 268)', async () => {
-    for (const caminho of [
-      '/linha-do-tempo',
-      '/relatorio-pessoal',
-      '/conexoes',
-    ]) {
+    for (const caminho of ['/linha-do-tempo', '/relatorio-pessoal']) {
       const visitante = await proxy(await requisicao(caminho));
       expect(visitante.headers.get('location')).toBe(`${ORIGEM}/login`);
       const pessoa = await proxy(await requisicao(caminho, 'patient'));

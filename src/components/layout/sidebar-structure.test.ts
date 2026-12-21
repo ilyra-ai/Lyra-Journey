@@ -35,8 +35,8 @@ describe('categorias reais da navegação lateral', () => {
         '/',
         '/inovacoes',
         '/futuros',
-        // Conexões da Alma é só do administrador (tarefa 268).
-        ...(admin ? ['/conexoes'] : []),
+        // A Alma Gêmea é de todos os planos desde a tarefa 375.
+        '/conexoes',
         '/dia',
         '/semana',
       ]);

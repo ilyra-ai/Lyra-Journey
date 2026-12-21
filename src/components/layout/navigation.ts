@@ -561,8 +561,9 @@ export function getVisibleNavigation(
 
 /**
  * Itens do menu superior, na ordem. "Alma Gêmea" (tarefa 284) vem logo depois
- * do Painel, antes da Lyra (tarefa 335). Ela, Histórico e Relatórios só
- * aparecem para o administrador, pela regra das rotas.
+ * do Painel, antes da Lyra (tarefa 335). Histórico e Relatórios só
+ * aparecem para o administrador, pela regra das rotas; a Alma Gêmea segue o
+ * plano, como as outras páginas (tarefa 375).
  */
 export const ROTAS_DO_MENU_SUPERIOR: readonly string[] = [
   '/',

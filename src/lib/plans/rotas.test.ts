@@ -149,7 +149,10 @@ describe('rotas do app conforme o plano', () => {
       expect(doAdmin).toContain(href);
       expect(rotaLiberadaNoPlano(`${href}?dia=1`, completo, false)).toBe(false);
     }
-    expect(rotaSoDoAdministrador('/conexoes-outra')).toBe(false);
+    expect(rotaSoDoAdministrador('/linha-do-tempo-outra')).toBe(false);
+    // A Alma Gêmea é de todos os planos com o mapa natal (tarefa 375).
+    expect(rotaSoDoAdministrador('/conexoes')).toBe(false);
+    expect(rotaLiberadaNoPlano('/conexoes', completo, false)).toBe(true);
     // A "Lua da semana" do Painel é outra função e segue para todos.
     expect(rotaLiberadaNoPlano('/?visao=linha', completo, false)).toBe(true);
   });

@@ -57,9 +57,12 @@ function Conteudo({ carta }: { carta: CartaGuardada }) {
 export function CartaDoDia({
   data,
   className,
+  compacta = false,
 }: {
   data: string;
   className?: string;
+  /** Em coluna estreita, ao lado da Alma Gêmea (tarefa 375). */
+  compacta?: boolean;
 }) {
   const [aberta, setAberta] = useState<string | null>(null);
   const [colecaoAberta, setColecaoAberta] = useState(false);
@@ -103,7 +106,7 @@ export function CartaDoDia({
 
   return (
     <section
-      className={cn(styles.faixa, className)}
+      className={cn(styles.faixa, compacta && styles.compacta, className)}
       aria-labelledby="titulo-carta-do-dia"
     >
       <div

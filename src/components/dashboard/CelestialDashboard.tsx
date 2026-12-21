@@ -285,7 +285,8 @@ export function CelestialDashboard() {
   };
   const hoje = data?.dias[0];
   const dia = diaSelecionado ?? hoje;
-  // Alma Gêmea ao lado de Seu signo (tarefa 336), só para quem tem a página.
+  // Alma Gêmea liberada no plano (tarefa 375) para o convite do topo; o
+  // cartão ao lado de Seu signo aparece para todos (a página explica o plano).
   const almaGemea = rotaLiberada('/conexoes');
   const sol = data?.mapa?.planetas.find((planeta) => planeta.graha === 'sol');
   const imagemSigno = sol ? arteDoSigno(sol.signo) : null;
@@ -422,20 +423,17 @@ export function CelestialDashboard() {
               />
             </div>
           ) : null}
-          {/* Seu signo e Carta do dia lado a lado, cada um no seu cartão,
-              acima de "Hoje é dia de…" (tarefa 323). Com a Alma Gêmea
-              (tarefa 336), ela fica ao lado do signo e a Carta do dia
-              desce para a linha de baixo. No celular e no tablet um fica
-              embaixo do outro. */}
+          {/* Seu signo, Alma Gêmea e Carta do dia na mesma linha (tarefas
+              323, 336 e 375). No tablet e no celular o signo ocupa a linha
+              e a Alma Gêmea e a Carta do dia ficam lado a lado. */}
           <div
             className={cn(
               styles.signoECarta,
-              almaGemea && styles.comAlmaGemea,
-              !data.leituraDeHoje && !almaGemea && styles.signoSozinho
+              !data.leituraDeHoje && styles.semCarta
             )}
           >
             {cartaoDoSigno}
-            {almaGemea && hoje ? (
+            {hoje ? (
               <CartaoAlmaGemea
                 data={data.leituraDeHoje?.data ?? hoje.data}
                 className={styles.almaAoLado}
@@ -445,6 +443,7 @@ export function CelestialDashboard() {
               <CartaDoDia
                 data={data.leituraDeHoje.data}
                 className={styles.cartaAoLado}
+                compacta
               />
             ) : null}
           </div>

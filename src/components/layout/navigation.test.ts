@@ -29,6 +29,8 @@ const INICIO_COM_CEU_AVANCADO = [
   '/',
   '/inovacoes',
   '/futuros',
+  // A Alma Gêmea é de todos os planos desde a tarefa 375.
+  '/conexoes',
   '/dia',
   '/semana',
 ];
@@ -89,6 +91,7 @@ describe('navegação com configuração salva', () => {
     expect(noMenu(true)).toEqual(
       expect.arrayContaining(['Meu Futuro', 'Alma Gêmea'])
     );
+    // Sem o plano carregado nada que dependa dele aparece (tarefa 375).
     expect(noMenu(false)).not.toContain('Alma Gêmea');
   });
 
@@ -104,10 +107,17 @@ describe('navegação com configuração salva', () => {
     const itens = navegacaoDoConvidado(getDefaultPageConfig('app'));
     const hrefs = itens.map((item) => item.href);
     expect(hrefs).toEqual(
-      expect.arrayContaining(['/', '/chat', '/futuros', '/semana', '/planos'])
+      expect.arrayContaining([
+        '/',
+        '/chat',
+        '/futuros',
+        '/conexoes',
+        '/semana',
+        '/planos',
+      ])
     );
     expect(itens.some((item) => item.adminOnly)).toBe(false);
-    for (const href of ['/profile', '/conexoes', '/linha-do-tempo', '/goals'])
+    for (const href of ['/profile', '/linha-do-tempo', '/goals'])
       expect(hrefs).not.toContain(href);
   });
 

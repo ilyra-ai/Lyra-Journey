@@ -5,7 +5,7 @@ import { lerConexao } from '@/lib/conexoes/leitura';
 import { esquemaDaConexao } from '@/lib/conexoes/sinastria';
 import { SEM_CACHE, erroSemCache } from '@/lib/conexoes/resposta';
 import { lerJson } from '@/lib/http/api';
-import { requireAdminSession } from '@/lib/mysql/server-auth';
+import { requireServerSession } from '@/lib/mysql/server-auth';
 import { requireFeatureEnabled } from '@/lib/plans/service';
 import { exigirDentroDoLimite } from '@/lib/security/rate-limit';
 
@@ -22,7 +22,7 @@ const LIMITE = {
 /** Comparações guardadas pela própria pessoa (tarefa 285). */
 export async function GET() {
   try {
-    const session = await requireAdminSession();
+    const session = await requireServerSession();
     await requireFeatureEnabled(session, 'vedic_insights');
     return NextResponse.json(
       { guardadas: await listarComparacoes(session.user.id) },
@@ -37,14 +37,15 @@ export async function GET() {
 }
 
 /**
- * Alma Gêmea (tarefa 166), só do administrador (tarefa 268). O plano é
+ * Alma Gêmea (tarefa 166), aberta a todos os planos desde a tarefa 375
+ * (antes só do administrador, tarefa 268). O plano é
  * conferido antes de ler qualquer dado. Desde a tarefa 285 a comparação fica
  * guardada na conta, cifrada, para rever sem digitar de novo; os dados da
  * outra pessoa não vão para log, para memória nem para modelo de IA.
  */
 export async function POST(request: Request) {
   try {
-    const session = await requireAdminSession();
+    const session = await requireServerSession();
     await requireFeatureEnabled(session, 'vedic_insights');
     await exigirDentroDoLimite(LIMITE, session.user.id);
     const pedido = await lerJson(request, esquemaDaConexao);

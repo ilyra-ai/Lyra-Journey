@@ -152,3 +152,31 @@
     transform: none;
   }
 }
+
+/* Celular: lado a lado com a Carta do dia (tarefa 375), mais compacto. */
+@media (max-width: 699px) {
+  .cartao {
+    gap: 8px;
+    padding: 14px 10px;
+    border-radius: 18px;
+  }
+  .selo {
+    align-self: center;
+    padding: 2px 8px;
+  }
+  .arte {
+    width: 84px;
+    height: 84px;
+  }
+  .arte img {
+    width: 70px;
+    height: 70px;
+  }
+  .chamada {
+    font-size: var(--texto-legenda);
+  }
+  .botao {
+    margin-top: 4px;
+    padding: 6px 12px;
+  }
+}

@@ -201,3 +201,46 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Em coluna estreita, ao lado da Alma Gêmea (tarefa 375): carta em cima,
+   texto e botões embaixo, centralizados. */
+.compacta {
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px 16px;
+  text-align: center;
+}
+.compacta .texto {
+  flex: none;
+}
+.compacta .acoes {
+  flex: none;
+  align-self: stretch;
+}
+@media (max-width: 699px) {
+  .compacta {
+    gap: 8px;
+    padding: 14px 10px;
+  }
+  .compacta .carta {
+    width: 64px;
+    height: 92px;
+  }
+  .compacta .carta img {
+    width: 44px;
+    height: 44px;
+  }
+  .compacta .texto {
+    font-size: var(--texto-apoio);
+    line-height: 1.35;
+  }
+  .compacta .texto h3 {
+    font-size: var(--texto-cartao);
+  }
+  .compacta .principal,
+  .compacta .secundario {
+    min-height: 40px;
+    padding: 6px 10px;
+  }
+}

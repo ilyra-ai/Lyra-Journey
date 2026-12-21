@@ -237,15 +237,18 @@ describe('Conexões da Alma: rota (tarefa 166)', () => {
     ).toBe(422);
   });
 
-  it('recusa quem não é administrador, mesmo com o plano completo (tarefa 268)', async () => {
+  it('abre para quem não é administrador, com o plano (tarefa 375)', async () => {
     const pessoa = await comNascimento('1990-04-10', 'patient');
     const resposta = await chamar(POST, {
       usuario: pessoa,
       method: 'POST',
       body: PEDIDO,
     });
-    expect(resposta.status).toBe(403);
+    expect(resposta.status).toBe(200);
     expect(resposta.headers.get('cache-control')).toContain('no-store');
-    expect((await chamar(LISTAR, { usuario: pessoa })).status).toBe(403);
+    const lista = await chamar(LISTAR, { usuario: pessoa });
+    expect(lista.status).toBe(200);
+    const { guardadas } = lista.json as { guardadas: unknown[] };
+    expect(guardadas).toHaveLength(1);
   });
 });

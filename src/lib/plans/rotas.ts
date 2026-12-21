@@ -51,12 +51,12 @@ export const RECURSOS_DA_ROTA: Readonly<
  * dos atalhos das outras pessoas; o proxy não entrega a página e as rotas de
  * API exclusivas delas exigem `requireAdminSession`. O administrador vê só os
  * próprios dados. A "Lua da semana" do Painel é outra função e continua
- * para todos.
+ * para todos. A Alma Gêmea (/conexoes) saiu desta lista na tarefa 375 e
+ * segue só o recurso do mapa natal do plano.
  */
 export const ROTAS_SO_DO_ADMINISTRADOR: readonly string[] = [
   '/linha-do-tempo',
   '/relatorio-pessoal',
-  '/conexoes',
 ];
 
 export function rotaSoDoAdministrador(href: string): boolean {

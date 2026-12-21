@@ -5,7 +5,7 @@ import { apagarComparacao, lerComparacao } from '@/lib/conexoes/guardadas';
 import { lerConexao } from '@/lib/conexoes/leitura';
 import { SEM_CACHE, erroSemCache } from '@/lib/conexoes/resposta';
 import { HttpError } from '@/lib/http-error';
-import { requireAdminSession } from '@/lib/mysql/server-auth';
+import { requireServerSession } from '@/lib/mysql/server-auth';
 import { requireFeatureEnabled } from '@/lib/plans/service';
 
 export const runtime = 'nodejs';
@@ -15,7 +15,7 @@ type Contexto = { params: Promise<{ id: string }> };
 
 /** Sempre da própria sessão: uma conta nunca abre a comparação de outra. */
 async function abrir(c: Contexto) {
-  const sessao = await requireAdminSession();
+  const sessao = await requireServerSession();
   await requireFeatureEnabled(sessao, 'vedic_insights');
   const id = z.uuid().safeParse((await c.params).id);
   if (!id.success) throw new HttpError('Comparação não encontrada.', 404);
