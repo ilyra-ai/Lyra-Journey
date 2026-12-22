@@ -42,56 +42,126 @@
 }
 
 .primary {
+  /* Menu superior premium (tarefa 355): cápsula de vidro com fio dourado,
+     ícone em cada item, pontinhos dourados entre eles e o ativo numa
+     pílula dourada com brilho. Fica sempre numa linha só. */
+  --menu-ouro: 43 64% 62%;
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
-  gap: clamp(4px, 0.7vw, 14px);
+  max-width: 100%;
+  margin-inline: auto;
+  gap: clamp(2px, 0.3vw, 6px);
+  padding: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: 1px solid hsl(var(--menu-ouro) / 0.26);
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.015)),
+    rgb(20 18 14 / 0.55);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 14px 34px -22px rgb(0 0 0 / 0.85),
+    0 0 26px -14px hsl(var(--menu-ouro) / 0.35);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+
+.primary::-webkit-scrollbar {
+  display: none;
+}
+
+/* Fio de luz dourado no alto da cápsula. */
+.primary::before {
+  content: '';
+  position: absolute;
+  inset: 0 18% auto;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    hsl(var(--menu-ouro) / 0.75),
+    transparent
+  );
+  pointer-events: none;
 }
 
 .primaryLink {
+  position: relative;
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  min-height: 34px;
-  padding: 6px clamp(12px, 1.2vw, 24px);
+  gap: 7px;
+  min-height: 38px;
+  padding: 6px clamp(10px, 0.8vw, 14px);
+  border: 1px solid transparent;
   border-radius: 999px;
-  color: hsl(var(--foreground));
+  color: hsl(var(--foreground) / 0.84);
   line-height: 1.3;
   text-align: center;
   text-decoration: none;
   white-space: nowrap;
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.navIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: hsl(var(--menu-ouro));
+  opacity: 0.85;
 }
 
 .primaryLink:hover {
-  background: hsl(var(--muted));
+  border-color: hsl(var(--menu-ouro) / 0.28);
+  background: hsl(var(--menu-ouro) / 0.09);
+  color: hsl(var(--foreground));
 }
 
-.primaryLink + .primaryLink {
-  position: relative;
-}
-
+/* Pontinho dourado entre os itens. */
 .primaryLink + .primaryLink::before {
   content: '';
   position: absolute;
-  left: calc(clamp(4px, 0.7vw, 14px) / -2);
-  width: 1px;
-  height: 20px;
-  background: hsl(var(--primary) / 0.6);
+  left: calc(clamp(2px, 0.3vw, 6px) / -2 - 1.5px);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: hsl(var(--menu-ouro) / 0.5);
 }
 
 .primaryLink[aria-current='page'] {
-  color: hsl(var(--primary-foreground));
-  background: hsl(var(--primary));
+  border-color: rgb(255 236 186 / 0.55);
+  background: linear-gradient(180deg, #f2d891, #d6ad52);
+  color: #241a0c;
   font-family: var(--font-varela), sans-serif;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    0 6px 18px -8px rgb(214 173 82 / 0.75);
+}
+
+.primaryLink[aria-current='page'] .navIcon {
+  color: #3a2a10;
+  opacity: 1;
+}
+
+.primaryLink[aria-current='page']::before,
+.primaryLink[aria-current='page'] + .primaryLink::before {
+  opacity: 0;
 }
 
 .brandLink:focus-visible,
 .primaryLink:focus-visible {
   outline: 2px solid hsl(var(--ring));
-  outline-offset: 4px;
+  outline-offset: 3px;
 }
 
 .actions {
@@ -160,7 +230,9 @@
   transition: transform 160ms ease;
 }
 .primaryLink[data-state='open'] {
-  background: hsl(var(--muted));
+  border-color: hsl(var(--menu-ouro) / 0.35);
+  background: hsl(var(--menu-ouro) / 0.12);
+  color: hsl(var(--foreground));
 }
 .primaryLink[data-state='open'] .chevron {
   transform: rotate(180deg);
@@ -309,7 +381,9 @@
   aspect-ratio: 4 / 1;
 }
 
-@media (max-width: 1199px) {
+/* Até 1439 px o menu desce para uma linha própria, centralizado sob a marca
+   e as ações, para não espremer os itens (tarefa 355). */
+@media (max-width: 1439px) {
   .inner {
     flex-wrap: wrap;
     gap: 4px 16px;
@@ -321,7 +395,18 @@
   }
   .primary {
     order: 3;
-    flex-basis: 100%;
+    flex-basis: auto;
+    margin-bottom: 2px;
+  }
+}
+
+/* Tablet: o menu cabe numa linha só; os ícones dão lugar ao texto. */
+@media (max-width: 1023px) {
+  .navIcon {
+    display: none;
+  }
+  .primaryLink {
+    padding-inline: 10px;
   }
 }
 
@@ -428,4 +513,21 @@
   color-scheme: light;
   color: hsl(var(--foreground));
   background: #faf6eb;
+}
+
+/* Menu superior no tema claro (tarefa 355): vidro creme e ouro mais fundo. */
+:global(html.light) .primary {
+  --menu-ouro: 38 62% 40%;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.55)),
+    rgb(250 246 235 / 0.7);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 14px 30px -22px rgb(84 58 22 / 0.45),
+    0 0 22px -14px rgb(201 161 74 / 0.4);
+}
+:global(html.light) .primaryLink[aria-current='page'] {
+  border-color: rgb(160 118 40 / 0.45);
+  background: linear-gradient(180deg, #f0d58f, #d2a64a);
+  color: #2a1d08;
 }

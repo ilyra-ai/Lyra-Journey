@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronDown, Users } from 'lucide-react';
+import { ChevronDown, Users, UsersRound } from 'lucide-react';
 
 import {
   DropdownMenu,
@@ -41,6 +41,7 @@ export function MenuDoParentesco({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button type="button" className={styles.primaryLink}>
+          <UsersRound className={styles.navIcon} aria-hidden="true" />
           Parentesco
           <ChevronDown className={styles.chevron} aria-hidden="true" />
         </button>

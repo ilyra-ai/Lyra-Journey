@@ -11,6 +11,7 @@ import styles from './CelestialNavigation.module.css';
 import { cn } from '@/lib/utils';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  Gem,
   LogOut,
   Settings,
   ShieldCheck,
@@ -257,6 +258,7 @@ export function Header() {
                   aria-current={pathname === item.href ? 'page' : undefined}
                   className={styles.primaryLink}
                 >
+                  <item.icon className={styles.navIcon} aria-hidden="true" />
                   {rotuloPrincipal(item.href, item.label)}
                   {fechado(item.href) ? <CadeadoDoMenu /> : null}
                 </Link>
@@ -276,6 +278,7 @@ export function Header() {
               onClick={() => setPlanosAberto(true)}
               aria-haspopup="dialog"
             >
+              <Gem className={styles.navIcon} aria-hidden="true" />
               Planos
             </button>
           </nav>

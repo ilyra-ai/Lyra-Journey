@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Orbit } from 'lucide-react';
 
 import {
   DropdownMenu,
@@ -34,6 +34,7 @@ export function MenuDosMapas({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button type="button" className={styles.primaryLink}>
+          <Orbit className={styles.navIcon} aria-hidden="true" />
           Mapas
           <ChevronDown className={styles.chevron} aria-hidden="true" />
         </button>
