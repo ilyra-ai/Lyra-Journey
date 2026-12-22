@@ -1,4 +1,6 @@
 'use client';
+
+import Image from 'next/image';
 import { PlanFeatureGate } from '@/components/subscription/PlanFeatureGate';
 
 import * as React from 'react';
@@ -11,7 +13,6 @@ import {
   TriangleAlert,
 } from 'lucide-react';
 
-import { PageIntro } from '@/components/layout/PageIntro';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRotaLiberada } from '@/hooks/use-rota-liberada';
@@ -21,6 +22,8 @@ import { cn } from '@/lib/utils';
 
 import { DiasDaSemana } from './DiasDaSemana';
 import { rotuloDoDia } from './GraficoDaSemana';
+import ceu from '@/assets/celestial/ceu-vedico-transparente.png';
+import lua from '@/assets/celestial/lua-transparente.png';
 import styles from './Semana.module.css';
 
 /**
@@ -61,6 +64,16 @@ function Indicador({
       ) : null}
     </div>
   );
+}
+
+/** "21 de dezembro" a partir de "2026-12-21", sem fuso do navegador. */
+function dataLonga(dia: string) {
+  const [ano, mes, numero] = dia.split('-').map(Number);
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(ano, mes - 1, numero)));
 }
 
 /** Aviso de cartão vazio: o que falta e a ação que resolve. */
@@ -115,6 +128,12 @@ function LeituraDaSemanaSecao({ semana }: { semana: SemanaDaPessoa }) {
               aria-labelledby="titulo-fase-de-vida"
               className={styles.faseCartao}
             >
+              <Image
+                src={lua}
+                alt=""
+                className={styles.faseArte}
+                sizes="120px"
+              />
               <h3 id="titulo-fase-de-vida" className={styles.faseTitulo}>
                 <span className={styles.faseIcone} aria-hidden="true">
                   🌗
@@ -129,6 +148,12 @@ function LeituraDaSemanaSecao({ semana }: { semana: SemanaDaPessoa }) {
               aria-labelledby="titulo-planetas-lentos"
               className={styles.faseCartao}
             >
+              <Image
+                src={ceu}
+                alt=""
+                className={styles.faseArte}
+                sizes="120px"
+              />
               <h3 id="titulo-planetas-lentos" className={styles.faseTitulo}>
                 <span className={styles.faseIcone} aria-hidden="true">
                   🪐
@@ -306,14 +331,37 @@ export function SuaSemana() {
 
   return (
     <div className="flex flex-col gap-6 pb-12">
-      <PageIntro
-        title="Semanal"
-        description={
-          semana
-            ? `Toque em um dia para ver a leitura dele.${semana.lugar ? ` Horários de ${semana.lugar}.` : ''}`
-            : 'Os seus dias pelo mapa, um a um.'
-        }
-      />
+      {/* Abertura premium (tarefa 356), no desenho do Início: olho com fio
+          dourado, título editorial e pílulas com o lugar e o dia. */}
+      <section className={styles.abertura} aria-labelledby="titulo-da-semana">
+        <p className={styles.olho}>SUA SEMANA COM A LYRA</p>
+        <div className={styles.aberturaLinha}>
+          <div className="min-w-0">
+            <h2 id="titulo-da-semana" className={styles.aberturaTitulo}>
+              Semanal
+            </h2>
+            <p className={styles.aberturaTexto}>
+              {semana
+                ? 'Os seus dias pelo mapa, um a um. Toque em um dia para ver a leitura dele.'
+                : 'Os seus dias pelo mapa, um a um.'}
+            </p>
+          </div>
+          {semana ? (
+            <ul className={styles.pilulas} aria-label="Sobre esta semana">
+              <li>
+                <span aria-hidden="true">🗓️</span>
+                Hoje, {dataLonga(semana.fim)}
+              </li>
+              {semana.lugar ? (
+                <li>
+                  <span aria-hidden="true">📍</span>
+                  {semana.lugar}
+                </li>
+              ) : null}
+            </ul>
+          ) : null}
+        </div>
+      </section>
 
       {!semana && carregando ? (
         <div className="flex flex-col gap-4" aria-busy="true">
