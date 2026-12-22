@@ -110,8 +110,9 @@
   color: #c49a2c;
 }
 
-/* Celular: só o símbolo, num círculo de 48 px (alvo de toque confortável). */
-@media (max-width: 639px) {
+/* Celular e tablet (tarefa 353): só o símbolo, num círculo de 48 px (alvo
+   de toque confortável); o texto fica só no computador. */
+@media (max-width: 1023px) {
   .botao {
     padding: 4px;
   }
