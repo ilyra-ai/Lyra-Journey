@@ -28,42 +28,9 @@
   font-size: var(--texto-corpo);
   color: hsl(var(--muted-foreground));
 }
-.outros {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-.outro {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 6px 16px 6px 8px;
-  border: 1px solid hsl(var(--primary) / 0.45);
-  border-radius: 999px;
-  font-size: var(--texto-apoio);
-  color: inherit;
-  text-decoration: none;
-  transition: background var(--duracao-rapida, 0.15s) ease;
-}
-.outro:hover {
-  background: hsl(var(--primary) / 0.1);
-}
-.outro[aria-current='page'] {
-  background: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
-  font-weight: 700;
-}
-.outro:focus-visible,
 .link:focus-visible {
   outline: 2px solid hsl(var(--ring));
   outline-offset: 3px;
-}
-.outro img {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
 }
 .cartao {
   min-width: 0;

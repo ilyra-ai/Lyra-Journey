@@ -7,7 +7,6 @@ import Link from 'next/link';
 
 import {
   type AbaDoMapa,
-  hrefDoMapa,
   MAPAS_DO_MENU,
 } from '@/components/dashboard/navegacao-do-painel';
 import {
@@ -55,7 +54,8 @@ const registrarErro = (erro: unknown) =>
 /**
  * Página própria de cada mapa (tarefa 309): o menu "Mapas" abre só o mapa
  * escolhido, com o desenho da pessoa, o resumo e, abaixo, o mapa completo
- * para explorar. Os outros mapas ficam a um toque, no alto da página.
+ * para explorar. A troca de mapa é pelo menu "Mapas" (tarefa 357: a
+ * fileira de atalhos no alto da página saiu).
  */
 export function PaginaDoMapa({ aba }: { aba: AbaDoMapa }) {
   const { session } = useAuth();
@@ -126,19 +126,6 @@ function ConteudoDoMapa({ aba, usuario }: { aba: AbaDoMapa; usuario: string }) {
         <p className={styles.sobretitulo}>Seus mapas</p>
         <h2 className={styles.titulo}>{atual.nome}</h2>
         <p className={styles.descricao}>{atual.descricao}</p>
-        <nav aria-label="Seus mapas" className={styles.outros}>
-          {MAPAS_DO_MENU.map((mapa) => (
-            <Link
-              key={mapa.aba}
-              href={hrefDoMapa(mapa.aba)}
-              aria-current={mapa.aba === aba ? 'page' : undefined}
-              className={styles.outro}
-            >
-              <Image src={mapa.arte} alt="" width={28} height={28} />
-              {mapa.nome.replace('Mapa ', '')}
-            </Link>
-          ))}
-        </nav>
       </header>
 
       <section className={styles.cartao} aria-labelledby="titulo-seu-desenho">
