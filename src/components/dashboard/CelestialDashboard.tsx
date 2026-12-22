@@ -102,8 +102,9 @@ const TIPOS = [
   { id: 'samadhi', nome: 'Lyra DM Samādhi', arte: lotus },
   { id: 'quantum', nome: 'Quântico', arte: esfera },
 ] as const;
-// Ocidental vem primeiro, na mesma ordem do menu Mapas (tarefa 324); o
-// painel continua abrindo no Védico.
+// Ocidental vem primeiro, na mesma ordem do menu Mapas (tarefa 324), e o
+// painel sempre abre nele (tarefa 354): a escolha de outra aba não é
+// guardada entre aberturas.
 const ABAS = [
   { id: 'ocidental', nome: 'Ocidental', arte: ceu },
   ...TIPOS,
@@ -224,7 +225,7 @@ export function CelestialDashboard() {
     parentescoAtendido === busca
       ? null
       : parentescoPedido(busca.get(PARAMETRO_DO_PARENTESCO));
-  const [tipoEscolhido, setTipo] = useState<Aba>('vedico');
+  const [tipoEscolhido, setTipo] = useState<Aba>('ocidental');
   // Zodíaco do cartão Seu signo (tarefa 382): começa sempre no ocidental; o
   // clique no selo troca arte, texto e a leitura da janela.
   const [zodiaco, setZodiaco] = useState<'vedico' | 'ocidental'>('ocidental');
