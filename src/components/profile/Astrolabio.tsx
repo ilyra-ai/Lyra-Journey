@@ -4,14 +4,23 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Link from 'next/link';
 
+import Image from 'next/image';
+
 import {
-  anguloDaLongitude,
-  casaPorSignoInteiro,
+  AnelDosSignos,
+  FundoDoCeu,
+  lugar,
+} from '@/components/dashboard/PecasDaRoda';
+import roda from '@/components/dashboard/MapaOcidental.module.css';
+import { arteDoSigno } from '@/components/dashboard/signos';
+import { casaPorSignoInteiro } from '@/lib/astrology/astrolabio';
+import {
+  acomodarPlanetas,
   CENTRO,
-  pontoNaRoda,
-  raiosSemSobreposicao,
-  SIGLA_DO_GRAHA,
-} from '@/lib/astrology/astrolabio';
+  LADO_DA_RODA,
+  ponto,
+  RAIOS,
+} from '@/lib/astrology/roda-ocidental';
 import { linkDaPerguntaDoPonto } from '@/lib/astrology/ponto-do-mapa';
 import type { MapaNatalJson } from '@/lib/astrology/serializacao';
 import type { Graha } from '@/lib/astrology/sideral';
@@ -19,16 +28,10 @@ import type { LeituraDeGraha } from '@/lib/lyra/leitura-do-mapa';
 import { SIGNOS } from '@/lib/astrology/sideral';
 import { cn } from '@/lib/utils';
 
+import { ArteDoPlaneta } from './ArteDoPlaneta';
+import estilo from './Astrolabio.module.css';
+
 type Planeta = MapaNatalJson['planetas'][number];
-
-const RAIO_EXTERNO = 192;
-const RAIO_DOS_SIGNOS = 160;
-const RAIO_DAS_CASAS = 138;
-
-/** Três letras de cada signo para a roda; o nome inteiro fica no texto. */
-const SIGLA_DO_SIGNO = SIGNOS.map((s) =>
-  s.normalize('NFD').replace(/\p{M}/gu, '').slice(0, 3)
-);
 
 function descricao(p: Planeta) {
   return `${p.nome} em ${p.signo} ${p.grau}${p.retrogrado ? ', retrógrado' : ''}${
@@ -97,200 +100,240 @@ export function Astrolabio({
   }
   const ascendente = mapa.lagna?.longitude ?? 0;
   const indiceDoLagna = mapa.lagna?.indiceDoSigno ?? null;
-  const raios = raiosSemSobreposicao(mapa.planetas.map((p) => p.longitude));
+  // Casas por signo inteiro: a borda de cada signo é a borda da casa, então
+  // as ilustrações não passam de um signo para o outro.
+  const acomodados = acomodarPlanetas(
+    mapa.planetas,
+    indiceDoLagna === null ? null : indiceDoLagna * 30
+  ).map((p) => ({
+    ...p,
+    raio: p.faixa === 'fora' ? RAIOS.planetaDeFora : RAIOS.planetaDeDentro,
+  }));
   const planeta = mapa.planetas.find((p) => p.graha === selecionado) ?? null;
   const semHora = mapa.precisaoDaHora === 'desconhecida';
+  const nomeCurto = (p: Planeta) => p.nome.split(' (')[0];
 
   return (
     <section aria-labelledby={`${id}-titulo`} className="grid min-w-0 gap-3">
       <div>
-        <h3 id={`${id}-titulo`} className="font-medium">
-          Astrolábio do seu céu
+        <h3 id={`${id}-titulo`} className={estilo.titulo}>
+          <span aria-hidden="true">🪐</span> Astrolábio do seu céu
         </h3>
         <p className="text-xs text-muted-foreground">
           {mapa.lagna
             ? 'O ascendente (Lagna) fica à esquerda; o zodíaco segue no sentido anti-horário.'
             : 'Sem a hora de nascimento não há ascendente nem casas: a roda começa em Áries, à esquerda.'}{' '}
-          Escolha um planeta na roda ou na lista para ver o cálculo.
+          Toque num planeta na roda ou na lista para ver o cálculo.
         </p>
       </div>
-      <div className="grid min-w-0 grid-cols-1 items-start gap-4 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-        <svg
-          viewBox="0 0 400 400"
-          className="mx-auto w-full max-w-[22rem] select-none"
-          aria-hidden="true"
+      {/* Tarefa 248: a mesma linguagem da roda ocidental (tarefa 242) — céu
+          com profundidade, signos ilustrados e coloridos por elemento,
+          planetas ilustrados — com casas por signo inteiro e entrada
+          animada (parada com prefers-reduced-motion). */}
+      <div className={roda.mapa}>
+        <div
+          className={cn(roda.roda, estilo.entrada)}
+          data-hora-estimada={mapa.precisaoDaHora === 'estimada'}
         >
-          <circle
-            cx={CENTRO}
-            cy={CENTRO}
-            r={RAIO_EXTERNO}
-            className="fill-current stroke-border"
-            fillOpacity={0.04}
-            strokeWidth={1.5}
-          />
-          <circle
-            cx={CENTRO}
-            cy={CENTRO}
-            r={RAIO_DOS_SIGNOS - 14}
-            className="fill-none stroke-border"
-          />
-          {SIGNOS.map((nome, i) => {
-            const inicio = anguloDaLongitude(i * 30, ascendente);
-            const a = pontoNaRoda(RAIO_EXTERNO, inicio);
-            const b = pontoNaRoda(RAIO_DOS_SIGNOS - 14, inicio);
-            const rotulo = pontoNaRoda(RAIO_DOS_SIGNOS + 15, inicio + 15);
-            const casa =
-              indiceDoLagna === null
-                ? null
-                : casaPorSignoInteiro(i, indiceDoLagna);
-            const numero = pontoNaRoda(RAIO_DAS_CASAS, inicio + 15);
-            return (
-              <g key={nome}>
-                <line
-                  x1={a.x}
-                  y1={a.y}
-                  x2={b.x}
-                  y2={b.y}
-                  className="stroke-border"
-                />
-                <text
-                  x={rotulo.x}
-                  y={rotulo.y}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  className="fill-current text-xs"
-                  fillOpacity={0.7}
-                >
-                  {SIGLA_DO_SIGNO[i]}
-                </text>
-                {casa ? (
-                  <text
-                    x={numero.x}
-                    y={numero.y}
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    className={cn(
-                      'text-xs',
-                      casa === 1 ? 'fill-primary font-semibold' : 'fill-current'
-                    )}
-                  >
-                    {casa}
-                  </text>
-                ) : null}
-              </g>
-            );
-          })}
-          {mapa.lagna ? (
-            <line
-              x1={CENTRO}
-              y1={CENTRO}
-              x2={CENTRO - RAIO_EXTERNO}
-              y2={CENTRO}
-              className="stroke-primary"
-              strokeWidth={1.5}
-              strokeDasharray={
-                mapa.precisaoDaHora === 'estimada' ? '4 4' : undefined
-              }
-            />
-          ) : null}
-          {mapa.planetas.map((p, i) => {
-            const angulo = anguloDaLongitude(p.longitude, ascendente);
-            const marca = pontoNaRoda(RAIO_DOS_SIGNOS - 14, angulo);
-            const ponto = pontoNaRoda(raios[i], angulo);
-            const ativo = p.graha === selecionado;
-            return (
-              <g
-                key={p.graha}
-                className="cursor-pointer"
-                onClick={() => escolher(p.graha)}
-              >
-                <line
-                  x1={marca.x}
-                  y1={marca.y}
-                  x2={ponto.x}
-                  y2={ponto.y}
-                  className="stroke-current"
-                  strokeOpacity={0.35}
-                />
-                <circle
-                  cx={ponto.x}
-                  cy={ponto.y}
-                  r={13}
-                  className={cn(
-                    'stroke-primary',
-                    ativo ? 'fill-primary' : 'fill-current'
-                  )}
-                  fillOpacity={ativo ? 1 : 0.1}
-                  strokeWidth={ativo ? 2 : 1}
-                />
-                <text
-                  x={ponto.x}
-                  y={ponto.y}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  className={cn(
-                    'text-xs font-semibold',
-                    ativo ? 'fill-primary-foreground' : 'fill-current'
-                  )}
-                >
-                  {SIGLA_DO_GRAHA[p.graha] ?? p.nome.slice(0, 3)}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-
-        <div className="grid min-w-0 gap-3">
-          <ul aria-label="Planetas do mapa" className="flex flex-wrap gap-2">
-            {mapa.planetas.map((p) => (
-              <li key={p.graha}>
-                <button
-                  type="button"
-                  ref={(el) => {
-                    if (el) botoes.current.set(p.graha, el);
-                    else botoes.current.delete(p.graha);
-                  }}
-                  aria-pressed={p.graha === selecionado}
-                  aria-label={descricao(p)}
-                  onClick={() => escolher(p.graha)}
-                  className="min-h-11 rounded-md border border-border px-3 text-sm aria-pressed:border-primary aria-pressed:bg-primary/10"
-                >
-                  {p.nome.split(' (')[0]}
-                </button>
-              </li>
-            ))}
-          </ul>
-
-          <div
-            aria-live="polite"
-            className="rounded-lg border border-border p-3 text-sm"
-            style={{ viewTransitionName: 'ponto-do-mapa' }}
+          <svg
+            viewBox={`0 0 ${LADO_DA_RODA} ${LADO_DA_RODA}`}
+            aria-hidden="true"
+            focusable="false"
           >
-            {planeta ? (
-              <dl className="grid gap-2">
-                <div>
-                  <dt className="text-xs text-muted-foreground">Posição</dt>
-                  <dd className="font-medium">
-                    {planeta.nome} em {planeta.signo} {planeta.grau}
-                    {planeta.retrogrado ? ' · retrógrado' : ''}
-                  </dd>
+            <FundoDoCeu />
+            <AnelDosSignos
+              ascendente={ascendente}
+              destacados={planeta ? [planeta.signo] : []}
+            />
+            {SIGNOS.map((nome, i) => {
+              const a = ponto(i * 30, RAIOS.zodiaco, ascendente);
+              const b = ponto(i * 30, RAIOS.aspecto, ascendente);
+              return (
+                <line
+                  key={nome}
+                  x1={a.x.toFixed(2)}
+                  y1={a.y.toFixed(2)}
+                  x2={b.x.toFixed(2)}
+                  y2={b.y.toFixed(2)}
+                  className={roda.cuspide}
+                />
+              );
+            })}
+            <circle
+              cx={CENTRO}
+              cy={CENTRO}
+              r={RAIOS.aspecto}
+              className={roda.anel}
+            />
+            {mapa.lagna ? (
+              <line
+                x1={ponto(ascendente, RAIOS.zodiaco, ascendente).x.toFixed(2)}
+                y1={CENTRO}
+                x2={CENTRO}
+                y2={CENTRO}
+                className={cn(roda.cuspide, roda.eixo)}
+              />
+            ) : null}
+            {acomodados.map((p) => {
+              const exato = ponto(p.longitude, RAIOS.zodiaco - 4, ascendente);
+              const perto = ponto(p.posicaoNoDesenho, p.raio + 40, ascendente);
+              return (
+                <g key={p.graha} className={roda.marca}>
+                  <line
+                    x1={exato.x.toFixed(2)}
+                    y1={exato.y.toFixed(2)}
+                    x2={perto.x.toFixed(2)}
+                    y2={perto.y.toFixed(2)}
+                  />
+                  <circle
+                    cx={exato.x.toFixed(2)}
+                    cy={exato.y.toFixed(2)}
+                    r="6"
+                  />
+                </g>
+              );
+            })}
+          </svg>
+          {SIGNOS.map((nome, i) => {
+            const arte = arteDoSigno(nome);
+            return (
+              <span
+                key={nome}
+                className={cn(roda.ponto, roda.signo)}
+                style={lugar(i * 30 + 15, RAIOS.signo, ascendente)}
+                aria-hidden="true"
+                title={nome}
+              >
+                {arte ? <Image src={arte} alt="" sizes="64px" /> : null}
+              </span>
+            );
+          })}
+          {indiceDoLagna !== null
+            ? SIGNOS.map((nome, i) => (
+                <span
+                  key={nome}
+                  className={cn(
+                    roda.ponto,
+                    roda.numero,
+                    casaPorSignoInteiro(i, indiceDoLagna) === 1 && estilo.casaUm
+                  )}
+                  style={lugar(i * 30 + 15, RAIOS.casa, ascendente)}
+                  aria-hidden="true"
+                >
+                  {casaPorSignoInteiro(i, indiceDoLagna)}
+                </span>
+              ))
+            : null}
+          {acomodados.map((p, ordem) => (
+            // Atalho de toque sobre o desenho; o teclado e o leitor de tela
+            // usam a lista ao lado, com os mesmos planetas.
+            <button
+              key={p.graha}
+              type="button"
+              tabIndex={-1}
+              aria-hidden="true"
+              className={cn(roda.ponto, roda.planeta, estilo.astro)}
+              style={{
+                ...lugar(p.posicaoNoDesenho, p.raio, ascendente),
+                animationDelay: `${200 + ordem * 60}ms`,
+              }}
+              aria-pressed={p.graha === selecionado}
+              title={descricao(p)}
+              onClick={() => escolher(p.graha)}
+            >
+              <ArteDoPlaneta graha={p.graha} className={roda.globo} />
+              {p.retrogrado ? (
+                <span className={roda.retrogrado} aria-hidden="true">
+                  ℞
+                </span>
+              ) : null}
+            </button>
+          ))}
+          {mapa.lagna ? (
+            <span className={roda.ascendente} aria-hidden="true">
+              ASC
+            </span>
+          ) : null}
+        </div>
+
+        <div
+          aria-live="polite"
+          className={roda.cartao}
+          style={{ viewTransitionName: 'ponto-do-mapa' }}
+        >
+          {planeta ? (
+            <>
+              <div className={estilo.cabecalho}>
+                <ArteDoPlaneta graha={planeta.graha} className={estilo.arte} />
+                <div className="min-w-0">
+                  <h4 className={estilo.nome}>{nomeCurto(planeta)}</h4>
+                  <ul className={estilo.selos} aria-label="Resumo do ponto">
+                    <li>
+                      {arteDoSigno(planeta.signo) ? (
+                        <Image
+                          src={arteDoSigno(planeta.signo)!}
+                          alt=""
+                          sizes="20px"
+                          className={estilo.seloArte}
+                        />
+                      ) : null}
+                      {planeta.signo} {planeta.grau}
+                    </li>
+                    <li>
+                      <span aria-hidden="true">🏠</span>{' '}
+                      {planeta.casa ? `Casa ${planeta.casa}` : 'Sem casa'}
+                    </li>
+                    {planeta.retrogrado ? (
+                      <li>
+                        <span aria-hidden="true">℞</span> Retrógrado
+                      </li>
+                    ) : null}
+                  </ul>
                 </div>
+              </div>
+              <dl className={estilo.dados}>
                 <div>
-                  <dt className="text-xs text-muted-foreground">Nakshatra</dt>
+                  <dt>
+                    <span aria-hidden="true">✨</span> Nakshatra
+                  </dt>
                   <dd>
                     {planeta.nakshatra}, pada {planeta.pada}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">Casa</dt>
+                  <dt>
+                    <span aria-hidden="true">🏠</span> Casa
+                  </dt>
                   <dd>
                     {planeta.casa
                       ? `Casa ${planeta.casa}${mapa.precisaoDaHora === 'estimada' ? ' (hora estimada: pode mudar)' : ''}`
                       : 'Não calculada: falta a hora de nascimento'}
                   </dd>
                 </div>
+                {leitura ? (
+                  <div>
+                    <dt>
+                      <span aria-hidden="true">🔮</span> Leitura da Lyra
+                    </dt>
+                    <dd className="leading-relaxed">{leitura.texto}</dd>
+                  </div>
+                ) : null}
+                {planeta.graha === 'lua' && semHora && mapa.possibilidades ? (
+                  <div>
+                    <dt>
+                      <span aria-hidden="true">⏳</span> Limitação
+                    </dt>
+                    <dd>
+                      Sem a hora, a Lua aparece na posição do meio-dia. No seu
+                      dia de nascimento ela passou por{' '}
+                      {mapa.possibilidades.signosDaLua.join(' e ')}.
+                    </dd>
+                  </div>
+                ) : null}
                 <div>
-                  <dt className="text-xs text-muted-foreground">Método</dt>
+                  <dt>
+                    <span aria-hidden="true">📐</span> Método
+                  </dt>
                   <dd>
                     Zodíaco sideral com ayanamsha Lahiri; longitude sideral{' '}
                     {planeta.longitude.toLocaleString('pt-BR', {
@@ -302,47 +345,59 @@ export function Astrolabio({
                       : ''}
                   </dd>
                 </div>
-                {leitura ? (
-                  <div>
-                    <dt className="text-xs text-muted-foreground">
-                      Leitura da Lyra
-                    </dt>
-                    <dd className="leading-relaxed">{leitura.texto}</dd>
-                  </div>
-                ) : null}
-                <div className="pt-1">
-                  <Link
-                    href={linkDaPerguntaDoPonto({
-                      graha: planeta.graha as Graha,
-                      signo: planeta.signo,
-                      casa: planeta.casa,
-                    })}
-                    className="inline-flex min-h-11 items-center rounded-md border border-border px-3 text-sm"
-                  >
-                    Perguntar à Lyra sobre este ponto
-                  </Link>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Abre o chat com a pergunta escrita para você revisar. Vai só
-                    o planeta e a posição, nunca a sua data de nascimento.
-                  </p>
-                </div>
-                {planeta.graha === 'lua' && semHora && mapa.possibilidades ? (
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Limitação</dt>
-                    <dd>
-                      Sem a hora, a Lua aparece na posição do meio-dia. No seu
-                      dia de nascimento ela passou por{' '}
-                      {mapa.possibilidades.signosDaLua.join(' e ')}.
-                    </dd>
-                  </div>
-                ) : null}
               </dl>
-            ) : (
-              <p className="text-muted-foreground">Nenhum planeta escolhido.</p>
-            )}
-          </div>
+              <Link
+                href={linkDaPerguntaDoPonto({
+                  graha: planeta.graha as Graha,
+                  signo: planeta.signo,
+                  casa: planeta.casa,
+                })}
+                className={estilo.perguntar}
+              >
+                <span aria-hidden="true">💬</span> Perguntar à Lyra sobre este
+                ponto
+              </Link>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Abre o chat com a pergunta escrita para você revisar. Vai só o
+                planeta e a posição, nunca a sua data de nascimento.
+              </p>
+            </>
+          ) : (
+            <p className={estilo.vazio}>
+              <span aria-hidden="true">🔭</span> Escolha um planeta na roda ou
+              na lista para ver o cálculo dele.
+            </p>
+          )}
         </div>
       </div>
+
+      <ul aria-label="Planetas do mapa" className={roda.planetas}>
+        {mapa.planetas.map((p) => (
+          <li key={p.graha}>
+            <button
+              type="button"
+              ref={(el) => {
+                if (el) botoes.current.set(p.graha, el);
+                else botoes.current.delete(p.graha);
+              }}
+              className={roda.linha}
+              aria-pressed={p.graha === selecionado}
+              aria-label={descricao(p)}
+              onClick={() => escolher(p.graha)}
+            >
+              <ArteDoPlaneta graha={p.graha} className={roda.arteDaLista} />
+              <span>
+                <strong>{nomeCurto(p)}</strong> em {p.signo}
+                <small>
+                  {p.grau}
+                  {p.casa ? ` · casa ${p.casa}` : ''}
+                  {p.retrogrado ? ' · retrógrado' : ''}
+                </small>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
