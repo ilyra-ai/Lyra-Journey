@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -486,6 +486,10 @@ export function VinculosFamiliares({
   aoAtenderPedido?: () => void;
 }) {
   const [todosPeloBotao, setTodosAbertos] = useState(false);
+  // Quem abriu a janela de todos os vínculos (Ver todos ou o convite do
+  // topo, tarefa 374) recebe o foco de volta ao fechar: sem DialogTrigger,
+  // o Radix não sabe para onde devolver e o foco caía no início da página.
+  const origemDoFoco = useRef<HTMLElement | null>(null);
   const todosAbertos = todosPeloBotao || pedido === 'todos';
   const [idEscolhido, setAberto] = useState<IdDoVinculo | null>(null);
   const idAberto = idEscolhido ?? (pedido === 'todos' ? null : pedido);
@@ -787,6 +791,19 @@ export function VinculosFamiliares({
       >
         <DialogContent
           className={cn('sm:max-w-6xl sm:p-8', identidade.theme, estilo.janela)}
+          onOpenAutoFocus={() => {
+            origemDoFoco.current =
+              document.activeElement instanceof HTMLElement
+                ? document.activeElement
+                : null;
+          }}
+          onCloseAutoFocus={(evento) => {
+            const origem = origemDoFoco.current;
+            if (origem?.isConnected) {
+              evento.preventDefault();
+              origem.focus();
+            }
+          }}
         >
           <div className="min-w-0 space-y-5">
             <header className="flex items-start gap-4 pr-10 sm:pr-12">

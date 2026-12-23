@@ -231,6 +231,9 @@ export function CelestialDashboard() {
     parentescoAtendido === busca
       ? null
       : parentescoPedido(busca.get(PARAMETRO_DO_PARENTESCO));
+  // O convite "Seus vínculos" do topo abre a janela com todos os vínculos,
+  // a mesma do botão Ver todos (tarefa 374).
+  const [todosPeloConvite, setTodosPeloConvite] = useState(false);
   const [tipoEscolhido, setTipo] = useState<Aba>('ocidental');
   // Zodíaco do cartão Seu signo (tarefa 382): começa sempre no ocidental; o
   // clique no selo troca arte, texto e a leitura da janela.
@@ -512,12 +515,7 @@ export function CelestialDashboard() {
                 almaGemea={almaGemea}
                 futuro={rotaLiberada('/futuros')}
                 arteDoDia={arteDeHoje}
-                onVinculos={() =>
-                  document
-                    .getElementById('titulo-vinculos')
-                    ?.closest('section')
-                    ?.scrollIntoView({ block: 'start', behavior: 'smooth' })
-                }
+                onVinculos={() => setTodosPeloConvite(true)}
                 onDia={() => abrirDia(hoje)}
               />
             </div>
@@ -679,8 +677,9 @@ export function CelestialDashboard() {
                 dados={data.leitura?.vinculos ?? null}
                 pesos={data.pesosDosVinculos}
                 className={styles.card}
-                pedido={parentescoPelaUrl}
+                pedido={todosPeloConvite ? 'todos' : parentescoPelaUrl}
                 aoAtenderPedido={() => {
+                  setTodosPeloConvite(false);
                   setParentescoAtendido(busca);
                   tirarDaUrl(PARAMETRO_DO_PARENTESCO);
                 }}

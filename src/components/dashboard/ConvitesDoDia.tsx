@@ -142,8 +142,11 @@ export function ConvitesDoDia({
                 {conteudo}
               </Link>
             ) : (
+              // Os convites sem link abrem uma janela: Seu dia e Seus
+              // vínculos (tarefa 374).
               <button
                 type="button"
+                aria-haspopup="dialog"
                 onClick={convite.onClick}
                 className={cn(styles.convite, styles[convite.tipo])}
               >
