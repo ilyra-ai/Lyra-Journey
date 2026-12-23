@@ -121,6 +121,30 @@
     display: none;
   }
 }
+/* Celular (tarefa 373): círculo de 40 px, mais perto do canto, para não
+   cobrir os cartões; a área de toque continua com 44 px pelo ::after. */
+@media (max-width: 639px) {
+  .botao {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    min-height: 40px;
+    padding: 3px;
+  }
+  .botao::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+  }
+  .icone {
+    width: 32px;
+    height: 32px;
+  }
+  .icone > svg {
+    width: 21px;
+    height: 21px;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .botao {
