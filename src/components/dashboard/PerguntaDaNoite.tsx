@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils';
 
 import carta from './CartaDoDia.module.css';
 import painel from './CelestialDashboard.module.css';
+import destaque from './DestaqueDourado.module.css';
 import styles from './PerguntaDaNoite.module.css';
 
 const ROTA = '/api/pergunta-da-noite';
@@ -112,9 +113,23 @@ export function PerguntaDaNoite({ data }: { data: string }) {
   if (periodo === 'dia' && !leitura && !anteriores.length) return null;
 
   return (
-    <section className={styles.faixa} aria-labelledby="titulo-pergunta">
-      <Image src={lua} alt="" sizes="72px" className={styles.lua} />
+    <section
+      className={cn(styles.faixa, destaque.cartao)}
+      aria-labelledby="titulo-pergunta"
+    >
+      <Image src={lua} alt="" sizes="76px" className={destaque.arte} />
       <div className={cn(carta.texto, styles.conteudo)}>
+        {/* Destaque da tarefa 362: selo do momento do dia acima do título. */}
+        <span className={destaque.selo}>
+          <span aria-hidden="true">
+            {periodo === 'noite' ? '🌙' : leitura ? '☀️' : '📖'}
+          </span>
+          {periodo === 'noite'
+            ? 'Ritual da noite'
+            : leitura
+              ? 'Leitura da manhã'
+              : 'Diário das noites'}
+        </span>
         <h3 id="titulo-pergunta">
           {periodo === 'noite'
             ? 'Pergunta da noite'
