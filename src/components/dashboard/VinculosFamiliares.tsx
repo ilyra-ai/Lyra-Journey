@@ -597,6 +597,39 @@ export function VinculosFamiliares({
     });
   }
 
+  // Cartão de um parente em destaque, usado na coluna única do celular e
+  // nas duas colunas do computador (tarefa 382).
+  function detalhe(vinculo: LeituraDoVinculo) {
+    return (
+      <div
+        key={vinculo.id}
+        className={cn(estilo.detalhe, estilo[`tom-${vinculo.tom}`])}
+        data-vinculo={vinculo.id}
+      >
+        <div className={estilo.detalheTopo}>
+          <Avatar vinculo={vinculo} pequeno />
+          <div className={estilo.detalheNome}>
+            <h3>{vinculo.nome}</h3>
+            <span className={estilo.palavra}>
+              {JEITO_DO_VINCULO[vinculo.id].palavra}
+            </span>
+            <SeloDoTom tom={vinculo.tom} />
+          </div>
+          {/* Só o ícone (tarefa 341); o nome do parente fica no rótulo. */}
+          <button
+            type="button"
+            className={estilo.leituraCompleta}
+            aria-label={`Ver leitura completa de ${vinculo.nome}`}
+            title="Ver leitura completa"
+            onClick={() => abrirVinculo(vinculo)}
+          >
+            <ArrowRight aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   // Uma constelação por família (tarefa 380): no computador as duas ficam
   // lado a lado; no celular e no tablet aparece só a escolhida nos botões.
   function constelacao(chave: Familia) {
@@ -786,40 +819,45 @@ export function VinculosFamiliares({
         </button>
       </div>
 
-      {emDestaque.length ? (
-        emDestaque.map((vinculo) => (
-          <div
-            key={vinculo.id}
-            className={cn(estilo.detalhe, estilo[`tom-${vinculo.tom}`])}
-            data-vinculo={vinculo.id}
-          >
-            <div className={estilo.detalheTopo}>
-              <Avatar vinculo={vinculo} pequeno />
-              <div className={estilo.detalheNome}>
-                <h3>{vinculo.nome}</h3>
-                <span className={estilo.palavra}>
-                  {JEITO_DO_VINCULO[vinculo.id].palavra}
-                </span>
-                <SeloDoTom tom={vinculo.tom} />
-              </div>
-              {/* Só o ícone (tarefa 341); o nome do parente fica no rótulo. */}
-              <button
-                type="button"
-                className={estilo.leituraCompleta}
-                aria-label={`Ver leitura completa de ${vinculo.nome}`}
-                title="Ver leitura completa"
-                onClick={() => abrirVinculo(vinculo)}
-              >
-                <ArrowRight aria-hidden="true" />
-              </button>
+      {/* Celular e tablet: a família escolhida nos botões, com os que pedem
+          atenção das duas famílias. */}
+      <div className={estilo.atencaoUnica}>
+        {emDestaque.length ? (
+          emDestaque.map(detalhe)
+        ) : (
+          <p className={estilo.dica}>
+            O seu mapa não trouxe leitura para esta família.
+          </p>
+        )}
+      </div>
+      {/* Computador (tarefa 382): uma coluna por família, logo abaixo da
+          constelação dela, cada uma com os seus que pedem atenção. */}
+      <div className={estilo.atencaoLadoALado}>
+        {(Object.keys(ROTULOS_DAS_FAMILIAS) as Familia[]).map((chave) => {
+          const lista = vinculosEmDestaque(
+            vinculosDoMapa,
+            chave,
+            escolhido,
+            true
+          );
+          return (
+            <div
+              key={chave}
+              className={estilo.colunaDeAtencao}
+              aria-label={`Em destaque: ${ROTULOS_DAS_FAMILIAS[chave]}`}
+              role="group"
+            >
+              {lista.length ? (
+                lista.map(detalhe)
+              ) : (
+                <p className={estilo.dica}>
+                  O seu mapa não trouxe leitura para esta família.
+                </p>
+              )}
             </div>
-          </div>
-        ))
-      ) : (
-        <p className={estilo.dica}>
-          O seu mapa não trouxe leitura para esta família.
-        </p>
-      )}
+          );
+        })}
+      </div>
 
       {/* Tela completa: todos os vínculos com o resumo de cada um. */}
       <Dialog

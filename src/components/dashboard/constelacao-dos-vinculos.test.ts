@@ -85,6 +85,23 @@ describe('constelação dos vínculos (tarefa 240)', () => {
     expect(ids([], 'origem', null)).toEqual([]);
   });
 
+  it('no computador, cada família mostra só os seus (tarefa 382)', () => {
+    const lidos = [
+      vinculo('filhos', 'atrito'),
+      vinculo('netos', 'atrito'),
+      vinculo('conjuge', 'apoio'),
+      vinculo('avos-paternos', 'atrito'),
+      vinculo('pai', 'equilibrio'),
+    ];
+    const ids = (...args: Parameters<typeof vinculosEmDestaque>) =>
+      vinculosEmDestaque(...args).map((v) => v.id);
+    expect(ids(lidos, 'origem', null, true)).toEqual(['avos-paternos']);
+    expect(ids(lidos, 'sua', null, true)).toEqual(['filhos', 'netos']);
+    // Quem foi tocado em outra família não entra nesta coluna.
+    expect(ids(lidos, 'sua', 'pai', true)).toEqual(['filhos', 'netos']);
+    expect(ids(lidos, 'origem', 'pai', true)).toEqual(['pai', 'avos-paternos']);
+  });
+
   it('começa pelo vínculo que pede atenção', () => {
     expect(
       vinculoInicial([vinculo('mae', 'apoio'), vinculo('pai', 'atrito')])?.id

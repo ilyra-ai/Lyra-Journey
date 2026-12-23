@@ -932,6 +932,20 @@
   text-align: center;
   text-transform: uppercase;
 }
+/*
+ * "Pede atenção" (tarefa 382): no celular, uma coluna só, como antes; no
+ * computador, uma coluna por família, alinhada à constelação de cima.
+ */
+.atencaoUnica,
+.colunaDeAtencao {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.atencaoLadoALado {
+  display: none;
+}
 @media (max-width: 1023px) {
   .umaFamilia[data-ativa='false'] {
     display: none;
@@ -946,5 +960,15 @@
   }
   .nomeDaFamilia {
     display: block;
+  }
+  .atencaoUnica {
+    display: none;
+  }
+  .atencaoLadoALado {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+    min-width: 0;
   }
 }

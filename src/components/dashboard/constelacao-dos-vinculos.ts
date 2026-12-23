@@ -98,14 +98,22 @@ export function vinculoInicial(
 export function vinculosEmDestaque(
   vinculos: readonly LeituraDoVinculo[],
   familia: Familia,
-  escolhido: IdDoVinculo | null
+  escolhido: IdDoVinculo | null,
+  /**
+   * Só a própria família (tarefa 382): no computador cada constelação tem a
+   * sua coluna de "Pede atenção" logo abaixo, lado a lado.
+   */
+  soDaFamilia = false
 ): LeituraDoVinculo[] {
   const daFamilia = vinculosDaFamilia(vinculos, familia);
   const foco =
     daFamilia.find((item) => item.id === escolhido) ??
     vinculoInicial(daFamilia);
   const outraFamilia = familia === 'origem' ? 'sua' : 'origem';
-  const outros = [...daFamilia, ...vinculosDaFamilia(vinculos, outraFamilia)]
+  const outros = [
+    ...daFamilia,
+    ...(soDaFamilia ? [] : vinculosDaFamilia(vinculos, outraFamilia)),
+  ]
     .filter((item) => item.tom === 'atrito' && item.id !== foco?.id)
     .sort((a, b) => Number(b.pesa === 'sim') - Number(a.pesa === 'sim'));
   return foco ? [foco, ...outros] : outros;
