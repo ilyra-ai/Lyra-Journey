@@ -54,9 +54,9 @@
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 9px;
+  gap: 7px;
   align-self: center;
-  padding: 4px 16px 4px 4px;
+  padding: 3px 12px 3px 3px;
   border: 1px solid hsl(var(--primary) / 0.5);
   border-radius: 999px;
   background: linear-gradient(
@@ -85,26 +85,87 @@
   }
 }
 .dataIcone {
+  --clima: var(--primary);
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 1px solid hsl(var(--primary) / 0.55);
+  width: 26px;
+  height: 26px;
+  border: 1px solid hsl(var(--clima) / 0.6);
   border-radius: 50%;
   background: radial-gradient(
     circle at 35% 30%,
-    hsl(var(--primary) / 0.22),
+    hsl(var(--clima) / 0.26),
     transparent 70%
   );
+  color: hsl(var(--clima));
 }
 .dataIcone svg {
-  width: 16px;
-  height: 16px;
-  filter: drop-shadow(0 0 4px hsl(var(--primary) / 0.6));
+  width: 14px;
+  height: 14px;
+  filter: drop-shadow(0 0 4px hsl(var(--clima) / 0.65));
+}
+/* Tarefa 381: cada clima do dia com a sua cor e um movimento discreto. */
+.dataIcone[data-clima='maravilhoso'] {
+  --clima: 46 92% 62%;
+}
+.dataIcone[data-clima='maravilhoso'] svg {
+  fill: currentColor;
+  animation: clima-brilho 2.8s ease-in-out infinite;
+}
+.dataIcone[data-clima='bom'] {
+  --clima: 38 95% 60%;
+}
+.dataIcone[data-clima='bom'] svg {
+  animation: clima-giro 18s linear infinite;
+}
+.dataIcone[data-clima='ruim'] {
+  --clima: 205 70% 66%;
+}
+.dataIcone[data-clima='pessimo'] {
+  --clima: 268 62% 72%;
+}
+.dataIcone[data-clima='pessimo'] svg {
+  animation: clima-raio 4s ease-in-out infinite;
+}
+:global(html.light) .dataIcone[data-clima='maravilhoso'] {
+  --clima: 42 88% 40%;
+}
+:global(html.light) .dataIcone[data-clima='bom'] {
+  --clima: 30 90% 44%;
+}
+:global(html.light) .dataIcone[data-clima='ruim'] {
+  --clima: 208 62% 42%;
+}
+:global(html.light) .dataIcone[data-clima='pessimo'] {
+  --clima: 268 48% 46%;
+}
+@keyframes clima-brilho {
+  50% {
+    transform: scale(1.18);
+    filter: drop-shadow(0 0 7px hsl(var(--clima) / 0.9));
+  }
+}
+@keyframes clima-giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes clima-raio {
+  0%,
+  86%,
+  100% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.45;
+  }
+  94% {
+    opacity: 1;
+  }
 }
 .dataTexto {
   display: grid;
-  font-size: var(--texto-apoio);
+  font-size: var(--texto-legenda);
   line-height: 1.15;
   white-space: nowrap;
 }
@@ -119,8 +180,9 @@
   color: #8a6418;
 }
 @media (prefers-reduced-motion: reduce) {
-  .headingRow .dataDeHoje {
-    animation: none;
+  .headingRow .dataDeHoje,
+  .dataIcone svg {
+    animation: none !important;
   }
 }
 .highlights {

@@ -5,7 +5,17 @@ import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
-import { ChevronRight, MoonStar, RefreshCw, Orbit } from 'lucide-react';
+import {
+  ChevronRight,
+  CloudLightning,
+  CloudRain,
+  MoonStar,
+  Orbit,
+  RefreshCw,
+  Star,
+  Sun,
+  type LucideIcon,
+} from 'lucide-react';
 import ceu from '@/assets/celestial/ceu-vedico-transparente.png';
 import lotus from '@/assets/celestial/temas/sensibilidade.png';
 import esfera from '@/assets/celestial/esfera-quantum-transparente.png';
@@ -38,6 +48,11 @@ import {
   type Signo,
 } from '@/lib/lyra/conhecimento/signos-ocidentais';
 import type { LeituraDeHoje as LeituraDoDiaDeHoje } from '@/lib/painel/leitura-de-hoje';
+import {
+  climaDoDia,
+  ROTULO_DO_CLIMA,
+  type ClimaDoDia,
+} from '@/lib/painel/clima-do-dia';
 import type {
   DiaDoPainel as Dia,
   LuaDaSemana as SemanaDaLua,
@@ -219,6 +234,12 @@ const lerPontoDoLink = () => {
   return valor && /^[a-z]{3,8}$/.test(valor) ? valor : null;
 };
 
+const ICONE_DO_CLIMA: Record<ClimaDoDia, LucideIcon> = {
+  maravilhoso: Star,
+  bom: Sun,
+  ruim: CloudRain,
+  pessimo: CloudLightning,
+};
 export function CelestialDashboard() {
   const { session } = useAuth();
   const { profile } = useProfile();
@@ -353,6 +374,8 @@ export function CelestialDashboard() {
     : null;
   // O tema acompanha a troca de clima da Lua durante o dia (tarefa 258).
   const temaDeHoje = data?.leituraDeHoje?.tema ?? hoje?.dia?.pessoal?.tara.tema;
+  const climaDeHoje = hoje?.dia?.pessoal ? climaDoDia(hoje.dia.pessoal) : null;
+  const IconeDoClima = climaDeHoje ? ICONE_DO_CLIMA[climaDeHoje] : MoonStar;
   const arteDeHoje = arteDoTema(temaDeHoje);
   const nome = [profile?.first_name, profile?.last_name]
     .filter(Boolean)
@@ -469,8 +492,19 @@ export function CelestialDashboard() {
             <time dateTime={data.hoje} className={styles.dataDeHoje}>
               {/* Tarefa 377: traço dourado como os ícones do site, no lugar
                   do emoji de calendário, que destoava da identidade. */}
-              <span className={styles.dataIcone} aria-hidden="true">
-                <MoonStar strokeWidth={1.75} />
+              {/* Tarefa 381: o ícone conta o clima do dia da pessoa (estrela,
+                  sol, chuva ou tempestade), da mesma análise do "Hoje é dia
+                  de…"; sem mapa natal fica a Lua, sem inventar. */}
+              <span
+                className={styles.dataIcone}
+                data-clima={climaDeHoje ?? undefined}
+                role="img"
+                aria-label={
+                  climaDeHoje ? ROTULO_DO_CLIMA[climaDeHoje] : 'Lua de hoje'
+                }
+                title={climaDeHoje ? ROTULO_DO_CLIMA[climaDeHoje] : undefined}
+              >
+                <IconeDoClima strokeWidth={1.75} aria-hidden="true" />
               </span>
               <span className={styles.dataTexto}>
                 <small>{diaDaSemana(data.hoje)}</small>
