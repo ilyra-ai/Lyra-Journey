@@ -106,6 +106,10 @@
   hyphens: auto;
   overflow-wrap: break-word;
 }
+/* Primeira letra maiúscula, como na Semanal ("Obstáculos"). */
+.tema::first-letter {
+  text-transform: uppercase;
+}
 /* Fio: cada data desenha o trecho até a vizinha; as marcas ficam por cima. */
 .fio {
   position: relative;
@@ -216,18 +220,77 @@
   color: #6b4a12;
 }
 
-/* No celular a linha continua inteira e desliza para o lado. */
+/* No celular (tarefa 371) a linha vira vertical, sem rolagem lateral: cada
+   dia é uma faixa com a arte à esquerda, tema e data no meio e a fase da Lua
+   à direita; um fio dourado liga um dia ao outro. */
 @media (max-width: 699px) {
   .linha {
-    grid-template-columns: repeat(7, 116px);
-    overflow-x: auto;
-    padding-bottom: 10px;
-    scroll-snap-type: x proximity;
-    scrollbar-width: thin;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 0 4px;
   }
   .linha li {
-    scroll-snap-align: start;
+    position: relative;
+    padding-inline: 0;
   }
+  .linha li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 44px;
+    bottom: -12px;
+    width: 2px;
+    height: 12px;
+    background: linear-gradient(180deg, #d9b45a, rgb(217 180 90 / 0.35));
+    box-shadow: 0 0 6px rgb(227 189 95 / 0.55);
+  }
+  .dia {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'arte tema fase'
+      'arte data fase';
+    align-items: center;
+    column-gap: 14px;
+    row-gap: 2px;
+    padding: 10px 14px 10px 16px;
+    text-align: left;
+  }
+  .arte {
+    grid-area: arte;
+    width: 56px;
+    height: 56px;
+    margin-top: 0;
+  }
+  .tema {
+    grid-area: tema;
+    align-self: end;
+    font-weight: 600;
+  }
+  .dia time {
+    grid-area: data;
+    display: flex;
+    flex-wrap: wrap;
+    align-self: start;
+    gap: 6px;
+  }
+  /* O fio em onda e as estrelas são da linha horizontal. */
+  .fio {
+    display: none;
+  }
+  .fase {
+    grid-area: fase;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+  .nomeDaFase {
+    justify-items: center;
+    text-align: center;
+  }
+}
+:global(html.light) .linha li:not(:last-child)::after {
+  background: linear-gradient(180deg, #c49a2c, rgb(196 154 44 / 0.35));
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
