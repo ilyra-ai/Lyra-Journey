@@ -1424,3 +1424,84 @@
   font-size: var(--texto-corpo);
   line-height: 1.5;
 }
+/* Névoa do dia futuro (tarefa 370): faixas desfocadas no lugar do texto,
+   um véu que se move devagar e o convite para voltar no dia, por cima. */
+.nevoa {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  margin-top: 14px;
+  padding: 24px 18px;
+  overflow: hidden;
+  border: 1px solid hsl(var(--primary) / 0.3);
+  border-radius: 18px;
+  background: hsl(var(--card));
+  isolation: isolate;
+}
+.nevoaLinhas {
+  position: absolute;
+  inset: 18px;
+  z-index: -2;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  filter: blur(5px);
+  opacity: 0.6;
+}
+.nevoaLinhas span {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    hsl(var(--foreground) / 0.35),
+    hsl(var(--foreground) / 0.12)
+  );
+}
+.nevoaLinhas span:nth-child(3n + 1) {
+  width: 94%;
+}
+.nevoaLinhas span:nth-child(3n + 2) {
+  width: 80%;
+}
+.nevoaLinhas span:nth-child(3n) {
+  width: 62%;
+}
+.nevoa::before {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  background:
+    radial-gradient(
+      40% 35% at 30% 40%,
+      hsl(var(--foreground) / 0.14),
+      transparent 70%
+    ),
+    radial-gradient(
+      45% 40% at 70% 60%,
+      hsl(var(--primary) / 0.16),
+      transparent 70%
+    ),
+    linear-gradient(hsl(var(--card) / 0.55), hsl(var(--card) / 0.55));
+  backdrop-filter: blur(3px);
+  animation: nevoa-passando 14s ease-in-out infinite alternate;
+}
+@keyframes nevoa-passando {
+  from {
+    transform: translateX(-6%) translateY(2%);
+  }
+  to {
+    transform: translateX(6%) translateY(-2%);
+  }
+}
+.nevoa .voltarNoDia {
+  max-width: 34rem;
+  box-shadow: 0 16px 36px -22px hsl(var(--primary) / 0.8);
+  backdrop-filter: blur(6px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nevoa::before {
+    animation: none;
+  }
+}

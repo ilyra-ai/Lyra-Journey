@@ -167,28 +167,39 @@ function ResumosDoDia({ dia }: { dia: Dia }) {
 }
 
 /**
- * Dia futuro na Linha temporal (tarefa 340): só um super resumo, com o
- * convite em destaque para voltar no dia. A leitura completa é a de hoje.
+ * Dia futuro na Linha temporal (tarefas 340 e 370): só o início (Lua e
+ * sentido do dia) e, no lugar do resto, uma névoa com o convite para voltar
+ * no dia. A névoa é só desenho: o texto completo do dia não vai para a tela
+ * nem para o leitor de tela. A leitura completa é a de hoje.
  */
 function PreviaDoDia({ dia }: { dia: Dia }) {
   return (
     <>
-      <p className={styles.voltarNoDia}>
-        <span aria-hidden="true">🌙✨</span>
-        <span>
-          <strong>Volte em {formatarData(dia.data)}</strong> para ver a leitura
-          completa desse dia. A de hoje está sempre disponível por inteiro.
-        </span>
-      </p>
       {dia.dia ? (
         <p className={styles.superResumo}>
           <strong>Lua em {dia.dia.signoDaLua}</strong>
           {dia.dia.pessoal ? ` · ${dia.dia.pessoal.tara.sentido}.` : '.'}
         </p>
       ) : null}
+      <div className={styles.nevoa}>
+        <div className={styles.nevoaLinhas} aria-hidden="true">
+          {LINHAS_DA_NEVOA.map((linha) => (
+            <span key={linha} />
+          ))}
+        </div>
+        <p className={styles.voltarNoDia}>
+          <span aria-hidden="true">🌙✨</span>
+          <span>
+            <strong>Volte em {formatarData(dia.data)}</strong> para ler o seu
+            dia completo. A leitura de hoje está sempre disponível por inteiro.
+          </span>
+        </p>
+      </div>
     </>
   );
 }
+/** Faixas desenhadas sob a névoa (só enfeite, sem texto). */
+const LINHAS_DA_NEVOA = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
 
 const semAssinatura = () => () => undefined;
 /** Tira um atalho do menu da URL sem recarregar (Next sincroniza a busca). */
