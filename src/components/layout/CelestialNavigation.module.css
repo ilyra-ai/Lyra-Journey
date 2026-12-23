@@ -530,3 +530,145 @@
   background: linear-gradient(180deg, #f0d58f, #d2a64a);
   color: #2a1d08;
 }
+
+/*
+ * Menus premium (tarefa 372): o menu do celular e os submenus Mapas e
+ * Parentesco viram um painel de vidro com moldura dourada, fio de luz no
+ * alto, itens com realce dourado ao passar ou focar e a página aberta
+ * marcada. A abertura desliza de leve (parada com reduced-motion).
+ */
+.mobileMenu,
+.mapasMenu,
+.parentescoMenu {
+  position: relative;
+  padding: 10px;
+  border: 1px solid hsl(var(--primary) / 0.45);
+  border-radius: 20px;
+  background:
+    radial-gradient(
+      90% 60% at 0% 0%,
+      hsl(var(--primary) / 0.14),
+      transparent 60%
+    ),
+    hsl(var(--popover) / 0.92);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 24px 60px -24px rgb(0 0 0 / 0.65),
+    0 0 0 1px hsl(var(--primary) / 0.08);
+}
+.mobileMenu::before,
+.mapasMenu::before,
+.parentescoMenu::before {
+  content: '';
+  position: absolute;
+  inset: 0 14% auto;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    hsl(var(--primary) / 0.9),
+    transparent
+  );
+  pointer-events: none;
+}
+.mobileMenu[data-state='open'],
+.mapasMenu[data-state='open'],
+.parentescoMenu[data-state='open'] {
+  animation: menu-abrindo 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes menu-abrindo {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.mobileMenu [role='menuitem'],
+.mapasMenu [role='menuitem'],
+.parentescoMenu [role='menuitem'] {
+  border: 1px solid transparent;
+  border-radius: 12px;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+.mobileMenu [role='menuitem'][data-highlighted],
+.mapasMenu [role='menuitem'][data-highlighted],
+.parentescoMenu [role='menuitem'][data-highlighted] {
+  border-color: hsl(var(--primary) / 0.35);
+  background: linear-gradient(
+    120deg,
+    hsl(var(--primary) / 0.18),
+    hsl(var(--primary) / 0.04)
+  );
+  color: hsl(var(--foreground));
+}
+.mobileMenu [role='menuitem'][aria-current='page'],
+.mapasMenu [role='menuitem'][aria-current='page'] {
+  border-color: hsl(var(--primary) / 0.55);
+  background: hsl(var(--primary) / 0.14);
+  box-shadow: inset 3px 0 0 hsl(var(--primary));
+}
+/* Ícones dos itens do celular num círculo dourado. */
+.mobileMenu [role='menuitem'] > svg:first-child {
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
+  padding: 7px;
+  border-radius: 999px;
+  background: hsl(var(--primary) / 0.12);
+  color: hsl(var(--primary));
+}
+.mobileMenu .mapaItem {
+  padding: 8px 10px;
+}
+.mobileMenu .mapaItem img {
+  width: 40px;
+  height: 40px;
+}
+.menuTopo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 10px;
+  color: hsl(var(--primary));
+  font-family: var(--font-imprima), system-ui, sans-serif;
+  font-size: var(--texto-cartao);
+  font-weight: 600;
+}
+.menuSecao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 8px 8px 4px;
+  color: hsl(var(--primary));
+  font-size: var(--texto-legenda);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.menuSecao::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, hsl(var(--primary) / 0.4), transparent);
+}
+:global(html.light) .mobileMenu,
+:global(html.light) .mapasMenu,
+:global(html.light) .parentescoMenu {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 24px 50px -26px rgb(122 85 18 / 0.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobileMenu[data-state='open'],
+  .mapasMenu[data-state='open'],
+  .parentescoMenu[data-state='open'] {
+    animation: none;
+  }
+}

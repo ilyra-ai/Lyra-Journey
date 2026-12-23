@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { ChevronDown, Gem, Menu, Users } from 'lucide-react';
 import identidade from '@/components/public/CelestialIdentity.module.css';
@@ -55,6 +56,10 @@ export function MobileSidebar({
   const { config: appConfig } = usePublicSitePageConfig('app');
   const rotaLiberada = useRotaLiberada();
   const [parentesAbertos, setParentesAbertos] = useState(false);
+  // Página aberta, destacada no menu (tarefa 372).
+  const caminho = usePathname();
+  const atual = (href: string) =>
+    !destinoBloqueado && href === caminho ? 'page' : undefined;
 
   const grupos = groupNavigation(
     (destinoBloqueado
@@ -89,23 +94,27 @@ export function MobileSidebar({
         align="end"
         className={cn(identidade.theme, styles.mobileMenu)}
       >
-        <DropdownMenuLabel className="text-primary">
-          Seu espaço iLyra
+        <DropdownMenuLabel className={styles.menuTopo}>
+          <span aria-hidden="true">✨</span> Seu espaço iLyra
         </DropdownMenuLabel>
-        {/* Os mesmos atalhos do menu principal (tarefa 239). */}
+        {/* Os mesmos atalhos do menu principal (tarefa 239), com arte e
+            descrição como no menu do computador (tarefa 372). */}
         <DropdownMenuGroup>
-          <DropdownMenuLabel className="text-primary">Mapas</DropdownMenuLabel>
+          <DropdownMenuLabel className={styles.menuSecao}>
+            Mapas
+          </DropdownMenuLabel>
           {MAPAS_DO_MENU.map((mapa) => (
             <DropdownMenuItem asChild key={mapa.aba}>
-              <Link href={destinoBloqueado ?? hrefDoMapa(mapa.aba)}>
-                <Image
-                  src={mapa.arte}
-                  alt=""
-                  width={20}
-                  height={20}
-                  className="size-5 object-contain"
-                />
-                {mapa.nome}
+              <Link
+                href={destinoBloqueado ?? hrefDoMapa(mapa.aba)}
+                className={styles.mapaItem}
+                aria-current={atual(hrefDoMapa(mapa.aba))}
+              >
+                <Image src={mapa.arte} alt="" width={40} height={40} />
+                <span>
+                  <strong>{mapa.nome}</strong>
+                  <small>{mapa.descricao}</small>
+                </span>
                 {destinoBloqueado ? <ItemBloqueado /> : null}
               </Link>
             </DropdownMenuItem>
@@ -156,12 +165,15 @@ export function MobileSidebar({
         </DropdownMenuGroup>
         {Object.entries(grupos).map(([titulo, itens]) => (
           <DropdownMenuGroup key={titulo}>
-            <DropdownMenuLabel className="text-primary">
+            <DropdownMenuLabel className={styles.menuSecao}>
               {titulo}
             </DropdownMenuLabel>
             {itens.map((item) => (
               <DropdownMenuItem asChild key={item.href}>
-                <Link href={destinoDoItem(item.href)}>
+                <Link
+                  href={destinoDoItem(item.href)}
+                  aria-current={atual(item.href)}
+                >
                   <item.icon aria-hidden="true" />
                   {item.label}
                   {fechado(item.href) ? <ItemBloqueado /> : null}
