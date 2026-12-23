@@ -192,26 +192,19 @@ function Dias({
   rotulo: string;
   onEscolher: (data: string) => void;
 }) {
-  const lista = React.useRef<HTMLUListElement>(null);
+  // Tarefa 359: os dias quebram em linhas, sem rolagem lateral; todos
+  // ficam à vista e não há fileira para rolar até o escolhido.
   const indice = Math.max(
     0,
     dias.findIndex((dia) => dia.data === escolhido)
   );
 
-  // No celular a fileira desliza: o dia escolhido fica à vista, sem mexer
-  // na rolagem da página.
-  React.useEffect(() => {
-    const fileira = lista.current;
-    const item = fileira?.children[indice] as HTMLElement | undefined;
-    if (!fileira || !item || fileira.scrollWidth <= fileira.clientWidth) return;
-    fileira.scrollLeft =
-      item.offsetLeft -
-      fileira.offsetLeft -
-      (fileira.clientWidth - item.offsetWidth) / 2;
-  }, [indice]);
-
   return (
-    <ul ref={lista} className={styles.dias} aria-label={rotulo}>
+    <ul
+      className={styles.dias}
+      aria-label={rotulo}
+      style={{ '--dias': dias.length } as React.CSSProperties}
+    >
       {dias.map((dia, i) => {
         const tom = tomDoDia(dia);
         const arte = arteDoTema(dia.paraVoce?.tema);

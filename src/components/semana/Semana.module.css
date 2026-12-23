@@ -176,14 +176,20 @@
 }
 
 /* Os dias: em fileira no computador, deslizando no celular. */
+/* Todos os dias numa fileira no computador (são 7 ou 8: --dias vem do
+   componente); no tablet e no celular quebram em linhas centralizadas
+   (tarefa 359), sem barra de rolagem lateral. */
 .dias {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(var(--dias, 7), minmax(0, 1fr));
   gap: 10px;
   margin: 20px 0 0;
   padding: 0;
   list-style: none;
+}
+.dias li {
+  display: flex;
+  min-width: 0;
 }
 .dia {
   position: relative;
@@ -232,13 +238,24 @@
   margin: 4px 0;
   object-fit: contain;
 }
+/* Textos sempre dentro do cartão e centralizados (tarefa 359). */
+.dia strong,
+.dia small,
+.tema {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
 .tema {
   font-size: var(--texto-apoio);
   line-height: 1.25;
 }
 .tom {
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
+  max-width: 100%;
   gap: 6px;
   font-size: var(--texto-apoio);
 }
@@ -404,23 +421,47 @@
   color: hsl(var(--muted-foreground));
 }
 
+/* Cartões estreitos entre o tablet e a tela larga: letra de legenda. */
+@media (min-width: 900px) and (max-width: 1279px) {
+  .tema,
+  .tom {
+    font-size: var(--texto-legenda);
+  }
+}
 @media (max-width: 899px) {
+  /* 4 + 3 com a última linha centralizada. */
   .dias {
-    grid-auto-columns: 116px;
-    margin-inline: calc(-1 * clamp(18px, 2.4vw, 28px));
-    padding: 4px clamp(18px, 2.4vw, 28px) 10px;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scroll-padding-inline: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
   }
   .dias li {
-    scroll-snap-align: start;
+    flex: 0 0 calc((100% - 3 * 10px) / 4);
   }
   .fase {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 639px) {
+  /* 3 + 3 + 1, centralizados. */
+  .dias {
+    gap: 8px;
+  }
+  .dias li {
+    flex-basis: calc((100% - 2 * 8px) / 3);
+  }
+  .dia {
+    padding-inline: 4px;
+  }
+  .artePequena {
+    width: 52px;
+    height: 52px;
+  }
+  /* Letra de legenda: "Sensibilidade" e "Prosperidade" cabem inteiras. */
+  .tema,
+  .tom {
+    font-size: var(--texto-legenda);
+  }
   .abas {
     width: 100%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
