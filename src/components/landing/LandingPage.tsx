@@ -55,6 +55,17 @@ type Catalogo = {
 /** Cartão do mapa gratuito (ocidental, tarefa 157). */
 const MAPA_GRATUITO = 'landing-feature-4';
 
+/**
+ * O ocidental, gratuito, abre a lista dos mapas (tarefa 364); os demais
+ * mantêm a ordem do editor do site.
+ */
+function mapasComOcidentalPrimeiro<T extends { id: string }>(mapas: T[]) {
+  return [
+    ...mapas.filter((mapa) => mapa.id === MAPA_GRATUITO),
+    ...mapas.filter((mapa) => mapa.id !== MAPA_GRATUITO),
+  ];
+}
+
 // As imagens são ilustrações editoriais, nunca resultados calculados de um mapa.
 const ilustracoesDosMapas: Record<string, StaticImageData> = {
   'landing-feature-1': ceuVedico,
@@ -315,39 +326,41 @@ export function LandingPage({ overrideConfig, previewMode = false }: Props) {
                 config.features.description
               )}
               <div className={styles.mapGrid}>
-                {config.features.items.map((mapa) => (
-                  <article className={styles.mapCard} key={mapa.id}>
-                    <ArteDoTema
-                      src={ilustracoesDosMapas[mapa.id] ?? ceuVedico}
-                      alt=""
-                      sizes="(max-width: 900px) 90vw, 30vw"
-                      className={styles.mapArt}
-                    />
-                    <div className={styles.mapCopy}>
-                      <h3>{mapa.title}</h3>
-                      <p>{mapa.description}</p>
-                      {/* O ocidental é gratuito (tarefa 157); os demais
+                {mapasComOcidentalPrimeiro(config.features.items).map(
+                  (mapa) => (
+                    <article className={styles.mapCard} key={mapa.id}>
+                      <ArteDoTema
+                        src={ilustracoesDosMapas[mapa.id] ?? ceuVedico}
+                        alt=""
+                        sizes="(max-width: 559px) 104px, (max-width: 1099px) 45vw, 22vw"
+                        className={styles.mapArt}
+                      />
+                      <div className={styles.mapCopy}>
+                        <h3>{mapa.title}</h3>
+                        <p>{mapa.description}</p>
+                        {/* O ocidental é gratuito (tarefa 157); os demais
                           abrem o convite da assinatura (tarefa 161). */}
-                      <button
-                        type="button"
-                        aria-haspopup={
-                          mapa.id === MAPA_GRATUITO ? undefined : 'dialog'
-                        }
-                        className={styles.textLink}
-                        onClick={() =>
-                          mapa.id === MAPA_GRATUITO
-                            ? experimentar('mapa')
-                            : abrirConvite(mapa)
-                        }
-                      >
-                        {mapa.id === MAPA_GRATUITO
-                          ? 'Experimentar grátis'
-                          : 'Quero este mapa'}
-                        <ArrowRight aria-hidden="true" />
-                      </button>
-                    </div>
-                  </article>
-                ))}
+                        <button
+                          type="button"
+                          aria-haspopup={
+                            mapa.id === MAPA_GRATUITO ? undefined : 'dialog'
+                          }
+                          className={styles.textLink}
+                          onClick={() =>
+                            mapa.id === MAPA_GRATUITO
+                              ? experimentar('mapa')
+                              : abrirConvite(mapa)
+                          }
+                        >
+                          {mapa.id === MAPA_GRATUITO
+                            ? 'Experimentar grátis'
+                            : 'Quero este mapa'}
+                          <ArrowRight aria-hidden="true" />
+                        </button>
+                      </div>
+                    </article>
+                  )
+                )}
               </div>
               <p className={styles.note}>
                 As imagens ilustram cada perspectiva. Suas leituras são pessoais
@@ -407,7 +420,7 @@ export function LandingPage({ overrideConfig, previewMode = false }: Props) {
                       <ArteDoTema
                         src={ilustracoesDosPlanos[plano.key] ?? ceuVedico}
                         alt=""
-                        sizes="(max-width: 900px) 90vw, 30vw"
+                        sizes="(max-width: 559px) 90vw, 330px"
                         className={styles.planArt}
                       />
                       <div className={styles.planCopy}>

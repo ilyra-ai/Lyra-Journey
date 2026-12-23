@@ -362,18 +362,23 @@
 .mapGrid,
 .planGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
-/* Quatro mapas (tarefa 157): 2 × 2 em telas médias, uma linha nas largas;
-   até 900px valem as regras de uma coluna mais abaixo. */
+/* Cartões menores, lado a lado (tarefa 364): os quatro mapas numa linha
+   nas telas largas e 2 × 2 do tablet ao celular deitado; abaixo de 560px
+   cada mapa vira uma faixa com a arte ao lado do texto. Os planos ficam
+   centralizados, com largura máxima, para não esticar quando são poucos. */
 .mapGrid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-@media (min-width: 1251px) {
+@media (min-width: 1100px) {
   .mapGrid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+.planGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 330px));
+  justify-content: center;
 }
 .mapCard,
 .planCard {
@@ -386,20 +391,21 @@
 }
 .mapArt {
   width: 100%;
-  height: calc(220px * var(--celestial-feature-scale, 1));
+  height: calc(150px * var(--celestial-feature-scale, 1));
   object-fit: cover;
   mask-image: linear-gradient(#000 70%, transparent);
 }
 .mapCopy {
-  padding: 0 1.75rem 1.25rem;
+  padding: 0 1.25rem 1.1rem;
 }
 .mapCopy h3 {
-  font-size: calc(var(--texto-secao) * var(--celestial-card-scale, 1));
+  font-size: calc(var(--texto-cartao) * var(--celestial-card-scale, 1));
   color: var(--celestial-gold);
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
 }
 .mapCopy p {
-  font-size: calc(var(--texto-corpo) * var(--celestial-card-body-scale, 1));
+  font-size: calc(var(--texto-apoio) * var(--celestial-card-body-scale, 1));
+  line-height: 1.55;
   color: var(--celestial-muted);
 }
 .note {
@@ -411,13 +417,13 @@
 /* Conexões da Alma (tarefa 166): faixa abaixo dos mapas. */
 .planArt {
   width: 100%;
-  height: calc(140px * var(--celestial-plan-scale, 1));
+  height: calc(110px * var(--celestial-plan-scale, 1));
   object-fit: cover;
   object-position: center 48%;
   mask-image: linear-gradient(#000 65%, transparent);
 }
 .planCopy {
-  padding: 0.5rem 1.35rem 1.35rem;
+  padding: 0.4rem 1.2rem 1.2rem;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -438,7 +444,7 @@
   margin-bottom: 0.6rem;
 }
 .planTitle h3 {
-  font-size: calc(var(--texto-secao) * var(--celestial-card-scale, 1));
+  font-size: calc(var(--texto-cartao) * var(--celestial-card-scale, 1));
 }
 .planTitle > span {
   font-size: var(--texto-legenda);
@@ -792,16 +798,11 @@
   }
 }
 @media (min-width: 701px) and (max-width: 900px) {
-  .highlights,
-  .mapGrid,
-  .planGrid {
+  .highlights {
     grid-template-columns: 1fr;
   }
   .planCopy .primaryButton {
     align-self: flex-start;
-  }
-  .mapArt {
-    height: auto;
   }
 }
 
@@ -942,18 +943,8 @@
   .section {
     padding-block: 2.5rem;
   }
-  .mapGrid,
-  .planGrid,
   .about {
     grid-template-columns: 1fr;
-  }
-  .mapArt {
-    height: auto;
-    object-fit: cover;
-  }
-  .planArt {
-    height: calc(140px * var(--celestial-plan-scale, 1));
-    object-fit: cover;
   }
   .mapCopy,
   .planCopy {
@@ -1096,4 +1087,25 @@
   --celestial-gold: #f1df94;
   --celestial-border: #8c8165;
   color: var(--celestial-text);
+}
+
+/* Celular (tarefa 364): cada mapa numa faixa compacta, arte à esquerda. */
+@media (max-width: 559px) {
+  .mapGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+  .mapCard {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    align-items: center;
+  }
+  .mapArt {
+    height: 100%;
+    min-height: 120px;
+    mask-image: linear-gradient(90deg, #000 70%, transparent);
+  }
+  .mapCopy {
+    padding: 0.9rem 1rem 0.9rem 0.6rem;
+  }
 }
