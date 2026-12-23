@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { Orbit } from 'lucide-react';
 
 import {
   Card,
@@ -18,6 +17,7 @@ import type { MapaNatalJson } from '@/lib/astrology/serializacao';
 import { ouvirMapaAtualizado } from '@/lib/astrology/evento-do-mapa';
 import { cn } from '@/lib/utils';
 import { Astrolabio } from './Astrolabio';
+import estilo from './LeituraPremium.module.css';
 import { PainelVedico } from './PainelVedico';
 import type { LeituraDaLyra } from '@/lib/lyra/leitura-do-mapa';
 
@@ -27,6 +27,20 @@ import type { LeituraDaLyra } from '@/lib/lyra/leitura-do-mapa';
  * calculável aparece como indisponível, nunca inventado.
  */
 type TipoDaLeitura = 'vedico' | 'samadhi' | 'quantum';
+
+/** Os três planos do Samádhi, cada um no seu cartão (tarefa 363). */
+const PLANOS_DO_SAMADHI = [
+  { chave: 'terrestre', nome: 'Plano Terrestre', icone: '🌍' },
+  { chave: 'sutil', nome: 'Plano Sutil', icone: '🌙' },
+  { chave: 'celestial', nome: 'Plano Celestial', icone: '✨' },
+] as const;
+
+/** Emoji do medalhão no cabeçalho de cada mapa (tarefa 363). */
+const ICONE_DA_LEITURA: Record<TipoDaLeitura, string> = {
+  vedico: '🪐',
+  samadhi: '🪷',
+  quantum: '⚛️',
+};
 
 function LeituraDaLyraPainel({
   leitura,
@@ -52,18 +66,30 @@ function LeituraDaLyraPainel({
     <section
       ref={ref}
       aria-labelledby="leitura-da-lyra"
-      className="scroll-mt-4 space-y-3 rounded-xl border border-border bg-background p-4"
+      className={cn(
+        'scroll-mt-4 space-y-3 rounded-xl border border-border bg-background p-4',
+        estilo.leitura
+      )}
     >
       <h3
         id="leitura-da-lyra"
-        className="font-display text-base font-semibold text-foreground"
+        className={cn(
+          'font-display text-base font-semibold text-foreground',
+          estilo.leituraTitulo
+        )}
       >
+        <span aria-hidden="true">🔭</span>
         Leitura da Lyra
       </h3>
-      <ul className="space-y-1.5 text-sm leading-6 text-foreground">
+      <ul
+        className={cn(
+          'space-y-1.5 text-sm leading-6 text-foreground',
+          estilo.percepcoes
+        )}
+      >
         {leitura.percepcoes.map((p) => (
           <li key={p} className="flex gap-2">
-            <span aria-hidden="true" className="text-cosmic">
+            <span aria-hidden="true" className={estilo.estrela}>
               ✦
             </span>
             <span>{p}</span>
@@ -114,21 +140,25 @@ function LeituraDaLyraPainel({
           <p className="text-xs text-muted-foreground">
             {definicao('samadhi')?.definicao}
           </p>
-          <p>
-            <strong className="font-semibold">Plano Terrestre:</strong>{' '}
-            {leitura.samadhi.terrestre}
-          </p>
-          <p>
-            <strong className="font-semibold">Plano Sutil:</strong>{' '}
-            {leitura.samadhi.sutil}
-          </p>
-          <p>
-            <strong className="font-semibold">Plano Celestial:</strong>{' '}
-            {leitura.samadhi.celestial}
-          </p>
-          <p>
-            <strong className="font-semibold">Síntese:</strong>{' '}
-            {leitura.samadhi.sintese}
+          <ul className={estilo.planos}>
+            {PLANOS_DO_SAMADHI.map((plano) => (
+              <li key={plano.chave} className={estilo.plano}>
+                <h4 className={estilo.planoTitulo}>
+                  <span className={estilo.planoIcone} aria-hidden="true">
+                    {plano.icone}
+                  </span>
+                  {plano.nome}
+                </h4>
+                <p>{leitura.samadhi[plano.chave]}</p>
+              </li>
+            ))}
+          </ul>
+          <p className={estilo.sintese}>
+            <span aria-hidden="true">🔮</span>
+            <span>
+              <strong className="font-semibold">Síntese:</strong>{' '}
+              {leitura.samadhi.sintese}
+            </span>
           </p>
           <p className="text-xs text-muted-foreground">
             Pela percepção (a Lyra não calcula nem inventa):{' '}
@@ -228,19 +258,23 @@ export function MapaVedicoCard({
   );
 
   return (
-    <Card className="min-w-0 max-sm:rounded-lg max-sm:border-0 max-sm:shadow-none">
-      <CardHeader className="max-sm:px-1 max-sm:pt-2">
-        <CardTitle className="flex items-center gap-2">
-          <Orbit className="h-5 w-5 text-cosmic" aria-hidden="true" />
-          {TITULO_DA_LEITURA[so ?? 'vedico']}
-        </CardTitle>
-        <CardDescription>
-          {so && so !== 'vedico'
-            ? 'A leitura completa, calculada com o seu mapa natal.'
-            : 'Zodíaco sideral (ayanamsha Lahiri), casas por signo inteiro e Vimshottari Dasha.'}
-        </CardDescription>
+    <Card className={cn('min-w-0', estilo.cartao)}>
+      <CardHeader className={cn('max-sm:px-4', estilo.cabecalho)}>
+        <span className={estilo.medalhao} aria-hidden="true">
+          {ICONE_DA_LEITURA[so ?? 'vedico']}
+        </span>
+        <div className="min-w-0 space-y-1">
+          <CardTitle className={estilo.titulo}>
+            {TITULO_DA_LEITURA[so ?? 'vedico']}
+          </CardTitle>
+          <CardDescription>
+            {so && so !== 'vedico'
+              ? 'A leitura completa, calculada com o seu mapa natal.'
+              : 'Zodíaco sideral (ayanamsha Lahiri), casas por signo inteiro e Vimshottari Dasha.'}
+          </CardDescription>
+        </div>
       </CardHeader>
-      <CardContent className="space-y-5 max-sm:px-1 max-sm:pb-2">
+      <CardContent className="space-y-5 max-sm:px-4">
         {loading ? (
           <div className="space-y-3">
             <Skeleton className="h-16 w-full" />
