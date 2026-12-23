@@ -28,11 +28,9 @@
 }
 .aberturaTitulo {
   margin: 8px 0 0;
-  font-family: var(--font-celestial-editorial), cursive;
+  font-family: var(--font-imprima), system-ui, sans-serif;
   font-size: var(--texto-pagina);
-  font-weight: 400;
-  -webkit-text-stroke: 0.028em currentColor;
-  paint-order: stroke fill;
+  font-weight: 600;
   line-height: 1.08;
 }
 .aberturaTexto {
@@ -109,12 +107,9 @@
   align-items: center;
   gap: 10px;
   margin: 0;
-  font-family: var(--font-celestial-editorial), cursive;
+  font-family: var(--font-imprima), system-ui, sans-serif;
   font-size: var(--texto-secao);
-  font-weight: 400;
-  /* Mesmo reforço dos títulos h2 do app: o negrito sintetizado borra. */
-  -webkit-text-stroke: 0.028em currentColor;
-  paint-order: stroke fill;
+  font-weight: 600;
   line-height: 1.25;
 }
 .cabecalho {
@@ -312,12 +307,9 @@
 }
 .leitura h3 {
   margin: 4px 0 8px;
-  font-family: var(--font-celestial-editorial), cursive;
+  font-family: var(--font-imprima), system-ui, sans-serif;
   font-size: var(--texto-secao);
-  font-weight: 400;
-  /* Mesmo reforço dos títulos h2 do app: o negrito sintetizado borra. */
-  -webkit-text-stroke: 0.028em currentColor;
-  paint-order: stroke fill;
+  font-weight: 600;
   line-height: 1.2;
 }
 .quando {

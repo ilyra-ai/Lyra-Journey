@@ -24,7 +24,6 @@
   font-size: var(--texto-secao);
   font-weight: 600;
   line-height: 1.2;
-  -webkit-text-stroke: 0;
 }
 .descricao {
   margin-top: 6px;

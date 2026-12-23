@@ -745,7 +745,7 @@ export function ChatAssistantContent({
           // ficam logo acima do campo.
           <div className="flex min-h-full flex-col items-center justify-center gap-3 px-2 text-center">
             <h3
-              className="max-w-xl font-[family-name:var(--font-celestial-editorial)] text-4xl font-normal leading-tight text-foreground sm:text-4xl"
+              className="max-w-xl font-display text-4xl font-semibold leading-tight text-foreground"
               style={{
                 fontSize: escalaTexto('pagina', appConfig.typography.pageTitle),
               }}

@@ -64,11 +64,9 @@ function carregarFontes() {
     // Mesma fonte de texto do app (tarefa 339): Imprima + Lyra Texto.
     ARQUIVO('fonts', 'imprima', 'Imprima-Regular.ttf'),
     ARQUIVO('fonts', 'lyra-texto', 'LyraTexto-SemiBold.otf'),
-    ARQUIVO('fonts', 'clicker-script', 'ClickerScript-Regular.ttf'),
-  ]).then(([regular, seminegrito, manuscrita]) => [
+  ]).then(([regular, seminegrito]) => [
     { name: 'Imprima', data: regular, weight: 400, style: 'normal' },
     { name: 'Imprima', data: seminegrito, weight: 600, style: 'normal' },
-    { name: 'Clicker Script', data: manuscrita, weight: 400, style: 'normal' },
   ]);
   return fontes;
 }
@@ -177,9 +175,11 @@ async function desenhar(
         <div
           style={{
             display: 'flex',
-            fontFamily: 'Clicker Script',
-            fontSize: 124,
-            lineHeight: 1,
+            // Título na fonte de texto do app (tarefa 360), sem a manuscrita.
+            fontFamily: 'Imprima',
+            fontWeight: 600,
+            fontSize: 104,
+            lineHeight: 1.05,
             color: OURO,
           }}
         >

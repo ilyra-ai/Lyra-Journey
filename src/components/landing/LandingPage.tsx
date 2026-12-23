@@ -3,7 +3,6 @@
 import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
 import Image, { type ImageProps, type StaticImageData } from 'next/image';
 import Link from 'next/link';
-import localFont from 'next/font/local';
 import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
@@ -45,41 +44,6 @@ import type {
 } from '@/lib/site-page-config/schema';
 import type { PlanMatrixPlan } from '@/types/subscription';
 import styles from './LandingCelestial.module.css';
-
-const editorial = localFont({
-  src: '../../assets/fonts/clicker-script/ClickerScript-Regular.ttf',
-  variable: '--font-celestial-editorial',
-  display: 'swap',
-  weight: '400',
-});
-
-const imprima = localFont({
-  src: '../../assets/fonts/imprima/Imprima-Regular.ttf',
-  // Iguala a altura das minúsculas (0,52) à da fonte de reserva (tarefa 249).
-  declarations: [{ prop: 'size-adjust', value: '104%' }],
-  variable: '--font-imprima',
-  display: 'swap',
-  weight: '400',
-});
-
-const varela = localFont({
-  src: '../../assets/fonts/varela/varela-latin-400-normal.ttf',
-  // Iguala a altura das minúsculas (0,52) à da fonte de reserva (tarefa 249).
-  declarations: [{ prop: 'size-adjust', value: '102%' }],
-  variable: '--font-varela',
-  display: 'swap',
-  weight: '400',
-});
-
-const varelaEstendida = localFont({
-  src: '../../assets/fonts/varela/varela-latin-ext-400-normal.ttf',
-  // Iguala a altura das minúsculas (0,52) à da fonte de reserva (tarefa 249).
-  declarations: [{ prop: 'size-adjust', value: '102%' }],
-  variable: '--font-varela-estendida',
-  display: 'swap',
-  weight: '400',
-  preload: false,
-});
 
 type Props = { overrideConfig?: LandingPageConfig; previewMode?: boolean };
 type Catalogo = {
@@ -625,7 +589,7 @@ export function LandingPage({ overrideConfig, previewMode = false }: Props) {
 
   return (
     <div
-      className={`${styles.page} ${editorial.variable} ${imprima.variable} ${varela.variable} ${varelaEstendida.variable}`}
+      className={styles.page}
       style={escala}
       onClickCapture={(evento) => {
         if (evento.target instanceof Element && evento.target.closest('a')) {

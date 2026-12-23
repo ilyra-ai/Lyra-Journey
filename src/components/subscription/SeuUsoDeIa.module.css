@@ -15,7 +15,6 @@
   font-family: var(--font-imprima), sans-serif;
   font-size: var(--texto-cartao);
   font-weight: 500;
-  -webkit-text-stroke: 0;
 }
 .titulo svg {
   width: 22px;

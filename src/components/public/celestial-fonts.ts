@@ -1,12 +1,5 @@
 import localFont from 'next/font/local';
 
-const titulo = localFont({
-  src: '../../assets/fonts/clicker-script/ClickerScript-Regular.ttf',
-  variable: '--font-celestial-editorial',
-  weight: '400',
-  display: 'swap',
-});
-
 /**
  * Fonte padrão do app (tarefa 322): a Imprima só tem o regular; negrito,
  * seminegrito e itálicos vêm da Lyra Texto, derivada dela (mesma licença
@@ -72,7 +65,6 @@ const enfaseEstendida = localFont({
 });
 
 export const fontesCelestiais = [
-  titulo.variable,
   texto.variable,
   enfase.variable,
   enfaseEstendida.variable,

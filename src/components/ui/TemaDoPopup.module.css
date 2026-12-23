@@ -57,14 +57,12 @@
   color-scheme: light;
 }
 
-/* Título manuscrito, como nas telas do app. O contorno engrossa o traço da
-   fonte, que só existe no peso 400. */
+/* Título na fonte de texto, em seminegrito, como nas telas do app
+   (tarefa 360). */
 :where(.tema) h2 {
-  font-family: var(--font-celestial-editorial), Georgia, serif;
-  font-weight: 400;
+  font-family: var(--font-imprima), system-ui, sans-serif;
+  font-weight: 600;
   letter-spacing: normal;
-  -webkit-text-stroke: 0.028em currentColor;
-  paint-order: stroke fill;
 }
 :where(.tema) :is(strong, b, em, i, button) {
   font-family: var(--font-varela), var(--font-varela-estendida), sans-serif;

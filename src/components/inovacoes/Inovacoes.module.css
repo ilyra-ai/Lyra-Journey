@@ -78,11 +78,9 @@
 }
 .titulo {
   margin: 0;
-  font-family: var(--font-celestial-editorial), cursive;
+  font-family: var(--font-imprima), system-ui, sans-serif;
   font-size: var(--texto-secao);
-  font-weight: 400;
-  -webkit-text-stroke: 0.028em currentColor;
-  paint-order: stroke fill;
+  font-weight: 600;
   line-height: 1.25;
 }
 .serve {

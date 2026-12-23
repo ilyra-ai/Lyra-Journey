@@ -1140,7 +1140,7 @@
 }
 /* .chatCard p (0,1,1) ganharia de .chatSaudacao sozinho. */
 .chatCard .chatSaudacao {
-  font-family: var(--font-celestial-editorial), Georgia, serif;
+  font-family: var(--font-imprima), system-ui, sans-serif;
   font-size: var(--texto-secao);
   line-height: 1.15;
   color: hsl(var(--foreground));

@@ -42,8 +42,8 @@
   height: 64px;
 }
 .lyra-login h2 {
-  font-family: var(--font-celestial-editorial), cursive;
-  font-weight: 400;
+  font-family: var(--font-imprima), system-ui, sans-serif;
+  font-weight: 600;
   letter-spacing: normal;
 }
 .lyra-login label,
