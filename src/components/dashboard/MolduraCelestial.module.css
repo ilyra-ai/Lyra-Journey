@@ -2,12 +2,25 @@
    usa precisa de position: relative e isolation: isolate. */
 .moldura {
   --ouro-da-moldura: #d9b45a;
+  /* Tamanho do canto; o filete fica a 12/44 dele da borda. Pequeno o
+     bastante para não cruzar o conteúdo dos cartões, que têm 16 a 24 px de
+     respiro (tarefa 332: títulos e selos encostavam nas linhas). */
+  --canto: 24px;
+  --estrela: 1;
+  --fio: calc(var(--canto) * 12 / 44);
   position: absolute;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   border-radius: inherit;
   pointer-events: none;
+}
+/* No celular os cartões têm só 15 a 19 px de respiro: canto menor. */
+@media (max-width: 639px) {
+  .moldura {
+    --canto: 16px;
+    --estrela: 1.3;
+  }
 }
 :global(html.light) .moldura {
   --ouro-da-moldura: #c9a14a;
@@ -17,21 +30,23 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(var(--ouro-da-moldura), var(--ouro-da-moldura)) 44px 12px /
-      calc(100% - 88px) 1px no-repeat,
-    linear-gradient(var(--ouro-da-moldura), var(--ouro-da-moldura)) 44px
-      calc(100% - 12px) / calc(100% - 88px) 1px no-repeat,
-    linear-gradient(var(--ouro-da-moldura), var(--ouro-da-moldura)) 12px 44px /
-      1px calc(100% - 88px) no-repeat,
+    linear-gradient(var(--ouro-da-moldura), var(--ouro-da-moldura)) var(--canto)
+      var(--fio) / calc(100% - 2 * var(--canto)) 1px no-repeat,
+    linear-gradient(var(--ouro-da-moldura), var(--ouro-da-moldura)) var(--canto)
+      calc(100% - var(--fio)) / calc(100% - 2 * var(--canto)) 1px no-repeat,
+    linear-gradient(var(--ouro-da-moldura), var(--ouro-da-moldura)) var(--fio)
+      var(--canto) / 1px calc(100% - 2 * var(--canto)) no-repeat,
     linear-gradient(var(--ouro-da-moldura), var(--ouro-da-moldura))
-      calc(100% - 12px) 44px / 1px calc(100% - 88px) no-repeat;
+      calc(100% - var(--fio)) var(--canto) / 1px calc(100% - 2 * var(--canto))
+      no-repeat;
   content: '';
   opacity: 0.85;
 }
 .canto {
   position: absolute;
-  width: 44px;
-  height: 44px;
+  width: var(--canto);
+  height: var(--canto);
+  overflow: visible;
 }
 .noroeste {
   top: 0;
@@ -56,10 +71,17 @@
   fill: none;
   stroke: var(--ouro-da-moldura);
   stroke-width: 1;
+  vector-effect: non-scaling-stroke;
   opacity: 0.85;
 }
 .estrela {
   fill: var(--ouro-da-moldura);
+  /* A estrela fica no centro do recorte do canto (pedido de 23/12): entre
+     o arco, que tem centro no canto do filete (12, 12) e raio 32, e o
+     arredondamento do cartão. O centro do desenho (10, 10) vai para
+     (23,8; 23,8), longe da ponta, onde o arredondamento a cortava. */
+  transform: translate(13.8px, 13.8px) scale(var(--estrela));
+  transform-origin: 10px 10px;
 }
 .roda {
   position: absolute;
@@ -92,7 +114,7 @@
   opacity: 0.7;
 }
 .filete .estrela {
-  transform: scale(0.8);
+  transform: translate(13.8px, 13.8px) scale(calc(var(--estrela) * 0.85));
   transform-origin: 10px 10px;
 }
 /* Nível simples: só a borda dourada fina, sem cantos. */

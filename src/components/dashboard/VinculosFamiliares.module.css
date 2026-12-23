@@ -16,7 +16,9 @@
   flex-direction: column;
   gap: 12px;
   min-height: 0;
-  padding: clamp(14px, 2vh, 24px) clamp(16px, 1.6vw, 26px);
+  /* Mínimo de 20 px: abaixo disso o título encostava no arco do canto da
+     moldura celestial (tarefa 332). */
+  padding: clamp(20px, 2vh, 24px) clamp(20px, 1.6vw, 26px);
 }
 :global(html.light) .cartao {
   --apoio: #2f8a5f;
@@ -561,6 +563,12 @@
 @media (max-width: 699px) {
   .topo {
     flex-direction: column;
+  }
+  /* Em coluna o título já não disputa espaço com a escolha de família: a
+     dica pode quebrar linha em vez de passar da borda do cartão. */
+  .topo > div:first-child {
+    min-width: 0;
+    align-self: stretch;
   }
   .constelacao {
     width: 100%;
