@@ -586,31 +586,35 @@ export function ChatAssistantContent({
           contexto discreto; no celular, menu e nova conversa nas pontas. */}
       <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 pb-1 lg:flex lg:items-center lg:justify-between">
         {/* Tarefa 331: no celular e no tablet, "Nova conversa" fica logo
-            abaixo do botão de abrir e recolher as conversas, à esquerda. */}
+            abaixo do botão de abrir e recolher as conversas, à esquerda.
+            Tarefa 358: os dois menores (36 px), com área de toque de 44 px
+            pela margem invisível do ::after. O min-h-0!/min-w-0! anula o
+            mínimo global de toque do globals.css (fora de @layer, vence
+            utilitários comuns), que aqui já está garantido pelo ::after. */}
         <div className="flex flex-col items-start gap-1 justify-self-start lg:hidden">
           {conversas ? (
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              className="size-11 rounded-full"
+              className="relative size-9 min-h-0! min-w-0! rounded-full after:absolute after:-inset-1 after:content-['']"
               aria-label="Abrir conversas"
               aria-expanded={gavetaAberta}
               onClick={() => aoMudarGaveta?.(true)}
             >
-              <PanelLeft className="size-5" aria-hidden="true" />
+              <PanelLeft className="size-4" aria-hidden="true" />
             </Button>
           ) : null}
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="size-11 rounded-full"
+            className="relative size-9 min-h-0! min-w-0! rounded-full after:absolute after:-inset-1 after:content-['']"
             onClick={novaConversa}
             disabled={isTyping}
             aria-label="Nova conversa"
           >
-            <SquarePen className="size-5" aria-hidden="true" />
+            <SquarePen className="size-4" aria-hidden="true" />
           </Button>
         </div>
         {/* h2: o h1 da página é o título do cabeçalho do app. */}
