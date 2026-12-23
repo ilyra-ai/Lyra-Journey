@@ -906,3 +906,45 @@
     font-size: var(--texto-legenda);
   }
 }
+
+/*
+ * As duas famílias (tarefa 380): no computador, lado a lado e sem os botões
+ * de troca, cada uma com o próprio título; no celular e no tablet, só a
+ * escolhida nos botões, como antes.
+ */
+.familiasLadoALado {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.umaFamilia {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.nomeDaFamilia {
+  display: none;
+  margin: 0;
+  color: hsl(var(--primary));
+  font-size: var(--texto-legenda);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-transform: uppercase;
+}
+@media (max-width: 1023px) {
+  .umaFamilia[data-ativa='false'] {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .familias {
+    display: none;
+  }
+  .familiasLadoALado {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nomeDaFamilia {
+    display: block;
+  }
+}

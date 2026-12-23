@@ -567,7 +567,7 @@ export function VinculosFamiliares({
   const emDestaque = vinculosEmDestaque(dados.vinculos, familia, escolhido);
   const selecionado = daFamilia.find((item) => item.id === emDestaque[0]?.id);
   const pedemAtencao = dados.vinculos.filter((v) => v.tom === 'atrito').length;
-  const pontos = pontosDaConstelacao(daFamilia.length);
+  const vinculosDoMapa = dados.vinculos;
 
   async function responder(id: IdDoVinculo, peso: Peso) {
     setSalvando(true);
@@ -595,6 +595,116 @@ export function VinculosFamiliares({
             ? `${nome}: passa a vir primeiro.`
             : `${nome}: a Lyra vai considerar que pesa às vezes.`,
     });
+  }
+
+  // Uma constelação por família (tarefa 380): no computador as duas ficam
+  // lado a lado; no celular e no tablet aparece só a escolhida nos botões.
+  function constelacao(chave: Familia) {
+    const daChave = vinculosDaFamilia(vinculosDoMapa, chave);
+    const pontos = pontosDaConstelacao(daChave.length);
+    return (
+      <div
+        className={estilo.constelacao}
+        role="group"
+        aria-label={`Parentes da ${ROTULOS_DAS_FAMILIAS[chave].toLowerCase()}`}
+      >
+        <svg
+          viewBox={`0 0 ${AREA.largura} ${AREA.altura}`}
+          aria-hidden="true"
+          preserveAspectRatio="none"
+          className={estilo.desenho}
+        >
+          {/* Órbitas do anexo da tarefa 321: a de fora contínua, as de
+                dentro tracejadas; os parentes ficam na do meio. */}
+          <ellipse
+            cx={CENTRO.x}
+            cy={CENTRO.y}
+            rx={214}
+            ry={110}
+            className={estilo.orbitaExterna}
+          />
+          {ORBITAS.map((orbita) => (
+            <ellipse
+              key={orbita.rx}
+              cx={CENTRO.x}
+              cy={CENTRO.y}
+              rx={orbita.rx}
+              ry={orbita.ry}
+              className={estilo.orbita}
+            />
+          ))}
+          {/* Raios da bússola, fracos, saindo de "Você". */}
+          <line
+            x1={CENTRO.x - 120}
+            y1={CENTRO.y}
+            x2={CENTRO.x + 120}
+            y2={CENTRO.y}
+            className={estilo.raio}
+          />
+          <line
+            x1={CENTRO.x}
+            y1={CENTRO.y - 70}
+            x2={CENTRO.x}
+            y2={CENTRO.y + 92}
+            className={estilo.raio}
+          />
+          {daChave.map((vinculo, indice) => (
+            <line
+              key={vinculo.id}
+              x1={CENTRO.x}
+              y1={CENTRO.y}
+              x2={pontos[indice].x}
+              y2={pontos[indice].y}
+              className={cn(
+                estilo.linha,
+                estilo[vinculo.tom],
+                vinculo.id === selecionado?.id && estilo.linhaAtiva
+              )}
+            />
+          ))}
+        </svg>
+        {ENFEITES.map((enfeite) => (
+          <span
+            key={`${enfeite.esquerda}-${enfeite.topo}`}
+            className={enfeite.estrela ? estilo.estrela : estilo.poeira}
+            style={{ left: `${enfeite.esquerda}%`, top: `${enfeite.topo}%` }}
+            aria-hidden="true"
+          >
+            {enfeite.estrela ? '✦' : null}
+          </span>
+        ))}
+        <span className={estilo.voce} aria-hidden="true">
+          <Bussola />
+          <span>Você</span>
+        </span>
+        {daChave.map((vinculo, indice) => (
+          <button
+            key={vinculo.id}
+            type="button"
+            className={cn(
+              estilo.no,
+              estilo[vinculo.tom],
+              pontos[indice].rotuloAoLado && estilo.rotuloAoLado
+            )}
+            style={{
+              left: `${pontos[indice].esquerda}%`,
+              top: `${pontos[indice].topo}%`,
+            }}
+            aria-pressed={vinculo.id === selecionado?.id}
+            aria-label={`${vinculo.nome}: ${TOM[vinculo.tom].rotulo}`}
+            onClick={() => {
+              setFamilia(chave);
+              setEscolhido(vinculo.id);
+            }}
+          >
+            <span className={estilo.ponto} aria-hidden="true" />
+            <span className={estilo.nome} aria-hidden="true">
+              {NOME_NA_CONSTELACAO[vinculo.id] ?? vinculo.nome}
+            </span>
+          </button>
+        ))}
+      </div>
+    );
   }
 
   return (
@@ -636,102 +746,18 @@ export function VinculosFamiliares({
         </div>
       </div>
 
-      <div
-        className={estilo.constelacao}
-        role="group"
-        aria-label={`Parentes da ${ROTULOS_DAS_FAMILIAS[familia].toLowerCase()}`}
-      >
-        <svg
-          viewBox={`0 0 ${AREA.largura} ${AREA.altura}`}
-          aria-hidden="true"
-          preserveAspectRatio="none"
-          className={estilo.desenho}
-        >
-          {/* Órbitas do anexo da tarefa 321: a de fora contínua, as de
-              dentro tracejadas; os parentes ficam na do meio. */}
-          <ellipse
-            cx={CENTRO.x}
-            cy={CENTRO.y}
-            rx={214}
-            ry={110}
-            className={estilo.orbitaExterna}
-          />
-          {ORBITAS.map((orbita) => (
-            <ellipse
-              key={orbita.rx}
-              cx={CENTRO.x}
-              cy={CENTRO.y}
-              rx={orbita.rx}
-              ry={orbita.ry}
-              className={estilo.orbita}
-            />
-          ))}
-          {/* Raios da bússola, fracos, saindo de "Você". */}
-          <line
-            x1={CENTRO.x - 120}
-            y1={CENTRO.y}
-            x2={CENTRO.x + 120}
-            y2={CENTRO.y}
-            className={estilo.raio}
-          />
-          <line
-            x1={CENTRO.x}
-            y1={CENTRO.y - 70}
-            x2={CENTRO.x}
-            y2={CENTRO.y + 92}
-            className={estilo.raio}
-          />
-          {daFamilia.map((vinculo, indice) => (
-            <line
-              key={vinculo.id}
-              x1={CENTRO.x}
-              y1={CENTRO.y}
-              x2={pontos[indice].x}
-              y2={pontos[indice].y}
-              className={cn(
-                estilo.linha,
-                estilo[vinculo.tom],
-                vinculo.id === selecionado?.id && estilo.linhaAtiva
-              )}
-            />
-          ))}
-        </svg>
-        {ENFEITES.map((enfeite) => (
-          <span
-            key={`${enfeite.esquerda}-${enfeite.topo}`}
-            className={enfeite.estrela ? estilo.estrela : estilo.poeira}
-            style={{ left: `${enfeite.esquerda}%`, top: `${enfeite.topo}%` }}
-            aria-hidden="true"
+      <div className={estilo.familiasLadoALado}>
+        {(Object.keys(ROTULOS_DAS_FAMILIAS) as Familia[]).map((chave) => (
+          <div
+            key={chave}
+            className={estilo.umaFamilia}
+            data-ativa={familia === chave}
           >
-            {enfeite.estrela ? '✦' : null}
-          </span>
-        ))}
-        <span className={estilo.voce} aria-hidden="true">
-          <Bussola />
-          <span>Você</span>
-        </span>
-        {daFamilia.map((vinculo, indice) => (
-          <button
-            key={vinculo.id}
-            type="button"
-            className={cn(
-              estilo.no,
-              estilo[vinculo.tom],
-              pontos[indice].rotuloAoLado && estilo.rotuloAoLado
-            )}
-            style={{
-              left: `${pontos[indice].esquerda}%`,
-              top: `${pontos[indice].topo}%`,
-            }}
-            aria-pressed={vinculo.id === selecionado?.id}
-            aria-label={`${vinculo.nome}: ${TOM[vinculo.tom].rotulo}`}
-            onClick={() => setEscolhido(vinculo.id)}
-          >
-            <span className={estilo.ponto} aria-hidden="true" />
-            <span className={estilo.nome} aria-hidden="true">
-              {NOME_NA_CONSTELACAO[vinculo.id] ?? vinculo.nome}
-            </span>
-          </button>
+            <h3 className={estilo.nomeDaFamilia}>
+              {ROTULOS_DAS_FAMILIAS[chave]}
+            </h3>
+            {constelacao(chave)}
+          </div>
         ))}
       </div>
 
