@@ -79,8 +79,9 @@
   /* A estrela fica no centro do recorte do canto (pedido de 23/12): entre
      o arco, que tem centro no canto do filete (12, 12) e raio 32, e o
      arredondamento do cartão. O centro do desenho (10, 10) vai para
-     (23,8; 23,8), longe da ponta, onde o arredondamento a cortava. */
-  transform: translate(13.8px, 13.8px) scale(var(--estrela));
+     (17, 17): meio-termo entre a ponta, onde o arredondamento a cortava,
+     e o arco, onde ficava encostada. */
+  transform: translate(7px, 7px) scale(var(--estrela));
   transform-origin: 10px 10px;
 }
 .roda {
@@ -114,7 +115,7 @@
   opacity: 0.7;
 }
 .filete .estrela {
-  transform: translate(13.8px, 13.8px) scale(calc(var(--estrela) * 0.85));
+  transform: translate(7px, 7px) scale(calc(var(--estrela) * 0.85));
   transform-origin: 10px 10px;
 }
 /* Nível simples: só a borda dourada fina, sem cantos. */
