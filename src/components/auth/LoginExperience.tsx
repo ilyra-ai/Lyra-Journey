@@ -334,14 +334,24 @@ export function LoginExperience({
                 </div>
 
                 <Field>
-                  <div className="flex items-center justify-between gap-2">
-                    <FieldLabel htmlFor="login-password" style={labelStyle}>
-                      {auth.passwordLabel}
-                    </FieldLabel>
-                    <Button
+                  <FieldLabel htmlFor="login-password" style={labelStyle}>
+                    {auth.passwordLabel}
+                  </FieldLabel>
+                  {/* O olho fica dentro do campo da senha (tarefa 365). */}
+                  <div className="lyra-senha">
+                    <Input
+                      id="login-password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      required
+                      value={loginPassword}
+                      onChange={(event) => setLoginPassword(event.target.value)}
+                      style={fieldStyle}
+                      disabled={previewMode}
+                    />
+                    <button
                       type="button"
-                      variant="ghost"
-                      size="sm"
+                      className="lyra-olho"
                       onClick={() => setShowPassword(!showPassword)}
                       aria-label={
                         showPassword ? 'Ocultar senha' : 'Mostrar senha'
@@ -351,23 +361,12 @@ export function LoginExperience({
                       disabled={previewMode}
                     >
                       {showPassword ? (
-                        <EyeOff data-icon="inline-start" aria-hidden />
+                        <EyeOff aria-hidden />
                       ) : (
-                        <Eye data-icon="inline-start" aria-hidden />
+                        <Eye aria-hidden />
                       )}
-                      {showPassword ? 'Ocultar' : 'Mostrar'}
-                    </Button>
+                    </button>
                   </div>
-                  <Input
-                    id="login-password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="current-password"
-                    required
-                    value={loginPassword}
-                    onChange={(event) => setLoginPassword(event.target.value)}
-                    style={fieldStyle}
-                    disabled={previewMode}
-                  />
                 </Field>
 
                 <Button
@@ -487,14 +486,27 @@ export function LoginExperience({
                 </div>
 
                 <Field>
-                  <div className="flex items-center justify-between gap-2">
-                    <FieldLabel htmlFor="reg-password" style={labelStyle}>
-                      {auth.passwordLabel}
-                    </FieldLabel>
-                    <Button
+                  <FieldLabel htmlFor="reg-password" style={labelStyle}>
+                    {auth.passwordLabel}
+                  </FieldLabel>
+                  {/* O olho fica dentro do campo da senha (tarefa 365). */}
+                  <div className="lyra-senha">
+                    <Input
+                      id="reg-password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      minLength={8}
+                      required
+                      value={registerPassword}
+                      onChange={(event) =>
+                        setRegisterPassword(event.target.value)
+                      }
+                      style={fieldStyle}
+                      disabled={previewMode}
+                    />
+                    <button
                       type="button"
-                      variant="ghost"
-                      size="sm"
+                      className="lyra-olho"
                       onClick={() => setShowPassword(!showPassword)}
                       aria-label={
                         showPassword ? 'Ocultar senha' : 'Mostrar senha'
@@ -504,26 +516,12 @@ export function LoginExperience({
                       disabled={previewMode}
                     >
                       {showPassword ? (
-                        <EyeOff data-icon="inline-start" aria-hidden />
+                        <EyeOff aria-hidden />
                       ) : (
-                        <Eye data-icon="inline-start" aria-hidden />
+                        <Eye aria-hidden />
                       )}
-                      {showPassword ? 'Ocultar' : 'Mostrar'}
-                    </Button>
+                    </button>
                   </div>
-                  <Input
-                    id="reg-password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="new-password"
-                    minLength={8}
-                    required
-                    value={registerPassword}
-                    onChange={(event) =>
-                      setRegisterPassword(event.target.value)
-                    }
-                    style={fieldStyle}
-                    disabled={previewMode}
-                  />
                   <FieldDescription>
                     Use pelo menos 8 caracteres.
                   </FieldDescription>

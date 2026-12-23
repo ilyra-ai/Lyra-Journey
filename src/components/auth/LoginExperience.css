@@ -341,3 +341,51 @@ html.light .lyra-login .login-acesso {
 html.light .lyra-login .login-acesso [role='tablist'] {
   background: #2a21180d;
 }
+
+/* Olho de mostrar/ocultar dentro do campo da senha (tarefa 365). */
+.lyra-login .lyra-senha {
+  position: relative;
+}
+.lyra-login .lyra-senha input:not([type='checkbox']) {
+  padding-right: 3.25rem;
+}
+.lyra-login .lyra-senha .lyra-olho {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+.lyra-login .lyra-senha .lyra-olho:hover {
+  color: hsl(var(--primary));
+  background: hsl(var(--primary) / 0.12);
+}
+.lyra-login .lyra-senha .lyra-olho[aria-pressed='true'] {
+  color: hsl(var(--primary));
+}
+.lyra-login .lyra-senha .lyra-olho:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 1px;
+}
+.lyra-login .lyra-senha .lyra-olho:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.lyra-login .lyra-senha .lyra-olho svg {
+  width: 20px;
+  height: 20px;
+}
