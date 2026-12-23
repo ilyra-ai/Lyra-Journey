@@ -5,6 +5,11 @@ import { HeartHandshake } from 'lucide-react';
 import coracao from '@/assets/celestial/temas/amizade.png';
 import { cn } from '@/lib/utils';
 
+import {
+  MolduraCelestial,
+  hospedeiroDaMoldura,
+  type NivelDaMoldura,
+} from './MolduraCelestial';
 import styles from './CartaoAlmaGemea.module.css';
 
 /** Uma chamada por dia, para o convite não ficar sempre igual. */
@@ -31,7 +36,10 @@ export function chamadaDoDia(data: string) {
 export function CartaoAlmaGemea({
   data,
   className,
+  moldura,
 }: {
+  /** Moldura celestial do cartão (tarefa 332). */
+  moldura?: NivelDaMoldura;
   /** Data de hoje (AAAA-MM-DD), que escolhe a chamada do dia. */
   data: string;
   className?: string;
@@ -39,10 +47,11 @@ export function CartaoAlmaGemea({
   return (
     <Link
       href="/conexoes"
-      className={cn(styles.cartao, className)}
+      className={cn(styles.cartao, moldura && hospedeiroDaMoldura, className)}
       aria-labelledby="titulo-alma-gemea"
       aria-describedby="chamada-alma-gemea"
     >
+      {moldura ? <MolduraCelestial nivel={moldura} /> : null}
       <span className={styles.selo}>💞 Novo para você</span>
       <span className={styles.arte} aria-hidden="true">
         <span className={styles.orbita}>

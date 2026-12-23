@@ -45,6 +45,11 @@ import {
   type SituacaoDoExame,
 } from '@/lib/prevencao/plano';
 import type { PlanoComDados } from '@/lib/prevencao/servico';
+import {
+  MolduraCelestial,
+  hospedeiroDaMoldura,
+  type NivelDaMoldura,
+} from './MolduraCelestial';
 import { cn } from '@/lib/utils';
 
 const ROTA = '/api/prevencao';
@@ -247,7 +252,14 @@ function Exame({
  * estresse dos vínculos que pesam. O cálculo é do motor da Lyra, com as
  * recomendações oficiais revisadas pela administração.
  */
-export function PrevencaoCard({ className }: { className?: string }) {
+export function PrevencaoCard({
+  className,
+  moldura,
+}: {
+  className?: string;
+  /** Moldura celestial do cartão (tarefa 332). */
+  moldura?: NivelDaMoldura;
+}) {
   const { session } = useAuth();
   const acesso = usePlanFeatureAccess('daily_checkin');
   const [aberto, setAberto] = useState(false);
@@ -292,7 +304,11 @@ export function PrevencaoCard({ className }: { className?: string }) {
   if (!session || !acesso.enabled) return null;
   if (loading) {
     return (
-      <section className={cn('p-5 sm:p-6', className)} aria-busy="true">
+      <section
+        className={cn('p-5 sm:p-6', moldura && hospedeiroDaMoldura, className)}
+        aria-busy="true"
+      >
+        {moldura ? <MolduraCelestial nivel={moldura} /> : null}
         <Skeleton className="h-6 w-56" />
         <Skeleton className="mt-4 h-24 w-full" />
       </section>
@@ -311,9 +327,14 @@ export function PrevencaoCard({ className }: { className?: string }) {
 
   return (
     <section
-      className={cn('space-y-5 p-5 sm:p-6', className)}
+      className={cn(
+        'space-y-5 p-5 sm:p-6',
+        moldura && hospedeiroDaMoldura,
+        className
+      )}
       aria-labelledby="titulo-prevencao"
     >
+      {moldura ? <MolduraCelestial nivel={moldura} /> : null}
       <div className="flex flex-wrap items-start gap-5">
         <Anel emDia={plano.emDia} total={plano.total} />
         <div className="min-w-0 flex-1 space-y-1">

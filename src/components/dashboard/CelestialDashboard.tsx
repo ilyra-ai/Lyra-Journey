@@ -48,7 +48,7 @@ import { ConvitesDoDia } from './ConvitesDoDia';
 import { CartaDoDia } from './CartaDoDia';
 import { AvisoDeAmanha, LeituraDeHoje } from './LeituraDeHoje';
 import { LinhaTemporal } from './LinhaTemporal';
-import { MolduraCelestial } from './MolduraCelestial';
+import { MolduraCelestial, hospedeiroDaMoldura } from './MolduraCelestial';
 import { PrevencaoCard } from './PrevencaoCard';
 import { VinculosFamiliares } from './VinculosFamiliares';
 import {
@@ -362,7 +362,7 @@ export function CelestialDashboard() {
   // no documento, e não só no CSS, para a leitura em voz alta seguir a tela.
   const cartaoDoSigno = (
     <section
-      className={cn(styles.card, styles.signCard)}
+      className={cn(styles.card, styles.signCard, hospedeiroDaMoldura)}
       aria-labelledby="titulo-signo"
     >
       {/* Desenho do anexo da tarefa 318: moldura dourada, título com estrela,
@@ -545,12 +545,14 @@ export function CelestialDashboard() {
               <CartaoAlmaGemea
                 data={data.leituraDeHoje?.data ?? hoje.data}
                 className={styles.almaAoLado}
+                moldura="completa"
               />
             ) : null}
             {data.leituraDeHoje ? (
               <CartaDoDia
                 data={data.leituraDeHoje.data}
                 className={styles.cartaAoLado}
+                moldura="completa"
                 compacta
               />
             ) : null}
@@ -559,9 +561,13 @@ export function CelestialDashboard() {
               (tarefa 376); a leitura de hoje vem depois deles. */}
           <div className={styles.mainGrid}>
             <section
-              className={cn(styles.card, styles.mapCard)}
+              className={cn(styles.card, styles.mapCard, hospedeiroDaMoldura)}
               aria-labelledby="titulo-meus-mapas"
             >
+              {/* Moldura em três níveis (tarefa 332): completa nos destaques
+                  (Seu signo, Alma Gêmea, Carta do dia), filete nos cartões
+                  importantes e borda simples na lista de prevenção. */}
+              <MolduraCelestial nivel="filete" />
               <Tabs
                 className={styles.mapLayout}
                 value={tipo}
@@ -688,6 +694,7 @@ export function CelestialDashboard() {
                 dados={data.leitura?.vinculos ?? null}
                 pesos={data.pesosDosVinculos}
                 className={styles.card}
+                moldura="filete"
                 pedido={todosPeloConvite ? 'todos' : parentescoPelaUrl}
                 aoAtenderPedido={() => {
                   setTodosPeloConvite(false);
@@ -710,10 +717,12 @@ export function CelestialDashboard() {
               className={cn(
                 styles.card,
                 styles.timelineCard,
-                styles.linhaTemporal
+                styles.linhaTemporal,
+                hospedeiroDaMoldura
               )}
               aria-labelledby="titulo-linha-temporal"
             >
+              <MolduraCelestial nivel="filete" />
               <LinhaTemporal
                 tituloId="titulo-linha-temporal"
                 dias={data.dias}
@@ -723,7 +732,10 @@ export function CelestialDashboard() {
               />
             </section>
           ) : null}
-          <PrevencaoCard className={cn(styles.card, 'mt-6')} />
+          <PrevencaoCard
+            className={cn(styles.card, 'mt-6')}
+            moldura="simples"
+          />
           <BotaoDaLyra />
           <div className={styles.footer}>iLyra</div>
         </>

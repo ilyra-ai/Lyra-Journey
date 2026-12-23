@@ -27,28 +27,51 @@ function Roda({ className }: { className: string }) {
 const CANTOS = ['noroeste', 'nordeste', 'sudoeste', 'sudeste'] as const;
 
 /**
- * Moldura dourada dos cartões premium (tarefa 318): filete fino com os
- * cantos recortados em arco, uma estrela em cada canto e uma roda
- * astrológica apagada no fundo. Só decoração; fica atrás do conteúdo.
+ * Níveis da moldura (tarefa 332, escolha do usuário em 23/12/2026):
+ * - `completa`: filete com cantos em arco, estrelas e a roda apagada no
+ *   fundo; só nos 2 ou 3 cartões de destaque de cada tela.
+ * - `filete`: filete com cantos e estrelas, sem a roda; cartões
+ *   importantes (Meu mapa, Seus vínculos, Linha temporal).
+ * - `simples`: só uma borda dourada fina; listas, formulários e ajustes.
  */
-export function MolduraCelestial() {
+export type NivelDaMoldura = 'completa' | 'filete' | 'simples';
+
+/** Classe para o cartão que recebe a moldura: posição, camada e sem borda. */
+export const hospedeiroDaMoldura = styles.hospedeiro;
+
+/**
+ * Moldura dourada dos cartões premium (tarefa 318), em três níveis (tarefa
+ * 332). Só decoração; fica atrás do conteúdo. O cartão precisa da classe
+ * `hospedeiroDaMoldura`.
+ */
+export function MolduraCelestial({
+  nivel = 'completa',
+}: {
+  nivel?: NivelDaMoldura;
+}) {
   return (
-    <div className={styles.moldura} aria-hidden="true">
-      <Roda className={cn(styles.roda, styles.rodaAlta)} />
-      <Roda className={cn(styles.roda, styles.rodaBaixa)} />
-      {CANTOS.map((canto) => (
-        <svg
-          key={canto}
-          viewBox="0 0 44 44"
-          className={cn(styles.canto, styles[canto])}
-        >
-          <path className={styles.arco} d="M44 12A32 32 0 0 1 12 44" />
-          <path
-            className={styles.estrela}
-            d="M10 2Q11.2 8.8 18 10Q11.2 11.2 10 18Q8.8 11.2 2 10Q8.8 8.8 10 2Z"
-          />
-        </svg>
-      ))}
+    <div className={cn(styles.moldura, styles[nivel])} aria-hidden="true">
+      {nivel === 'completa' ? (
+        <>
+          <Roda className={cn(styles.roda, styles.rodaAlta)} />
+          <Roda className={cn(styles.roda, styles.rodaBaixa)} />
+        </>
+      ) : null}
+      {nivel !== 'simples'
+        ? CANTOS.map((canto) => (
+            <svg
+              key={canto}
+              viewBox="0 0 44 44"
+              className={cn(styles.canto, styles[canto])}
+            >
+              <path className={styles.arco} d="M44 12A32 32 0 0 1 12 44" />
+              <path
+                className={styles.estrela}
+                d="M10 2Q11.2 8.8 18 10Q11.2 11.2 10 18Q8.8 11.2 2 10Q8.8 8.8 10 2Z"
+              />
+            </svg>
+          ))
+        : null}
     </div>
   );
 }

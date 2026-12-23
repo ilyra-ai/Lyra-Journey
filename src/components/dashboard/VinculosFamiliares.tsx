@@ -60,6 +60,11 @@ import type { PedidoDeParentesco } from './navegacao-do-painel';
 import identidade from '@/components/public/CelestialIdentity.module.css';
 
 import { ILUSTRACAO_DO_VINCULO, JEITO_DO_VINCULO } from './parentes';
+import {
+  MolduraCelestial,
+  hospedeiroDaMoldura,
+  type NivelDaMoldura,
+} from './MolduraCelestial';
 import estilo from './VinculosFamiliares.module.css';
 
 const TOM = {
@@ -476,7 +481,10 @@ export function VinculosFamiliares({
   className,
   pedido = null,
   aoAtenderPedido,
+  moldura,
 }: {
+  /** Moldura celestial do cartão (tarefa 332). */
+  moldura?: NivelDaMoldura;
   dados: Vinculos | null;
   /** Respostas já gravadas, para a leitura nascer com elas (tarefa 277). */
   pesos?: PesosDosVinculos;
@@ -519,10 +527,15 @@ export function VinculosFamiliares({
   if (!dados) {
     return (
       <section
-        className={cn('flex min-h-0 flex-col gap-3 p-5 sm:p-6', className)}
+        className={cn(
+          'flex min-h-0 flex-col gap-3 p-5 sm:p-6',
+          moldura && hospedeiroDaMoldura,
+          className
+        )}
         aria-labelledby="titulo-vinculos"
         data-vinculos="indisponiveis"
       >
+        {moldura ? <MolduraCelestial nivel={moldura} /> : null}
         <h2
           id="titulo-vinculos"
           className="flex items-center gap-2 font-display text-2xl font-semibold text-foreground"
@@ -586,9 +599,10 @@ export function VinculosFamiliares({
 
   return (
     <section
-      className={cn(estilo.cartao, className)}
+      className={cn(estilo.cartao, moldura && hospedeiroDaMoldura, className)}
       aria-labelledby="titulo-vinculos"
     >
+      {moldura ? <MolduraCelestial nivel={moldura} /> : null}
       <div className={estilo.topo}>
         <div className="min-w-0">
           <h2 id="titulo-vinculos" className={estilo.titulo}>

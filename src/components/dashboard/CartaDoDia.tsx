@@ -20,6 +20,11 @@ import type { CartaGuardada, CartasDaPessoa } from '@/lib/cartas/servico';
 import { buscarJson } from '@/lib/http/transporte';
 import { cn } from '@/lib/utils';
 
+import {
+  MolduraCelestial,
+  hospedeiroDaMoldura,
+  type NivelDaMoldura,
+} from './MolduraCelestial';
 import painel from './CelestialDashboard.module.css';
 import styles from './CartaDoDia.module.css';
 import { arteDoTema } from './temas-do-dia';
@@ -87,11 +92,14 @@ export function CartaDoDia({
   data,
   className,
   compacta = false,
+  moldura,
 }: {
   data: string;
   className?: string;
   /** Em coluna estreita, ao lado da Alma Gêmea (tarefa 375). */
   compacta?: boolean;
+  /** Moldura celestial do cartão (tarefa 332). */
+  moldura?: NivelDaMoldura;
 }) {
   const [aberta, setAberta] = useState<string | null>(null);
   const [colecaoAberta, setColecaoAberta] = useState(false);
@@ -135,9 +143,15 @@ export function CartaDoDia({
 
   return (
     <section
-      className={cn(styles.faixa, compacta && styles.compacta, className)}
+      className={cn(
+        styles.faixa,
+        compacta && styles.compacta,
+        moldura && hospedeiroDaMoldura,
+        className
+      )}
       aria-labelledby="titulo-carta-do-dia"
     >
+      {moldura ? <MolduraCelestial nivel={moldura} /> : null}
       <div
         className={cn(styles.carta, revelada && styles.revelada)}
         aria-hidden="true"
