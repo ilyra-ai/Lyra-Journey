@@ -200,24 +200,17 @@
     hsl(var(--card)) 80%
   );
 }
+/* Moldura, fundo, selo e Lua vêm de DestaqueDourado.module.css (tarefa
+   368). */
 .amanha {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 18px;
   margin-top: 16px;
-  padding: 14px 18px;
-  border: 1px solid hsl(var(--primary) / 0.45);
-  border-radius: 16px;
-  background: var(--destaque-suave);
+  padding: 16px 20px;
 }
 .amanha > div {
   min-width: 0;
-}
-.amanha > img {
-  flex: none;
-  width: 56px;
-  height: 56px;
-  object-fit: contain;
 }
 .amanha p {
   font-size: var(--texto-corpo);

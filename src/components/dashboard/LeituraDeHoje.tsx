@@ -6,7 +6,9 @@ import grandeApoio from '@/assets/celestial/temas/grande-apoio.png';
 import realizacao from '@/assets/celestial/temas/realizacao.png';
 import resistencias from '@/assets/celestial/temas/resistencias.png';
 import type { LeituraDeHoje as Leitura } from '@/lib/painel/leitura-de-hoje';
+import { cn } from '@/lib/utils';
 
+import destaque from './DestaqueDourado.module.css';
 import styles from './LeituraDeHoje.module.css';
 import { PerguntaDaNoite } from './PerguntaDaNoite';
 import { SequenciaDeDias } from './SequenciaDeDias';
@@ -100,9 +102,14 @@ export function AvisoDeAmanha({
   amanha: NonNullable<Leitura['amanha']>;
 }) {
   return (
-    <div className={styles.amanha}>
-      <Image src={lua} alt="" sizes="64px" />
+    <div className={cn(styles.amanha, destaque.cartao)}>
+      <Image src={lua} alt="" sizes="76px" className={destaque.arte} />
       <div>
+        {/* Destaque da tarefa 368. */}
+        <span className={destaque.selo}>
+          <span aria-hidden="true">🔮</span>
+          Amanhã
+        </span>
         <p>{amanha.resumo}</p>
         {amanha.detalhes.length ? (
           <ul className={styles.detalhesDeAmanha}>
