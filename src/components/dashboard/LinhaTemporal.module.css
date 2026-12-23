@@ -50,8 +50,8 @@
   min-width: 0;
   padding-inline: 5px;
 }
-/* Entre o celular e a tela larga os cartões ficam estreitos: letra menor. */
-@media (min-width: 700px) and (max-width: 1279px) {
+/* Entre o tablet e a tela larga os cartões ficam estreitos: letra menor. */
+@media (min-width: 1024px) and (max-width: 1279px) {
   .tema,
   .dia time {
     font-size: var(--texto-legenda);
@@ -223,7 +223,10 @@
 /* No celular (tarefa 371) a linha vira vertical, sem rolagem lateral: cada
    dia é uma faixa com a arte à esquerda, tema e data no meio e a fase da Lua
    à direita; um fio dourado liga um dia ao outro. */
-@media (max-width: 699px) {
+/* Linha vertical no celular e no tablet (tarefas 371 e 366): abaixo de
+   1024px as sete colunas ficavam com ~90px, cortavam palavras no meio
+   ("Obstáculo-s") e a fase da Lua vazava do cartão. */
+@media (max-width: 1023px) {
   .linha {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;

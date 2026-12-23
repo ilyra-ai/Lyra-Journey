@@ -586,8 +586,9 @@ function Escolha({
         </div>
       </section>
       {/* Prévia visual da técnica, não conteúdo complementar: sem <aside>
-          (tarefa 62), que criava uma região a mais sem nome. */}
-      <div className="hidden lg:block">
+          (tarefa 62), que criava uma região a mais sem nome. Aparece também
+          no celular e no tablet (tarefa 366), em versão compacta. */}
+      <div>
         <OrboEstatico tecnica={tecnica} />
       </div>
     </div>
@@ -598,13 +599,13 @@ function Escolha({
 function OrboEstatico({ tecnica }: { tecnica: Tecnica }) {
   const fases = DEFINICOES[tecnica].fases;
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-5 rounded-3xl border border-border bg-card p-6 text-center">
+    <div className="flex h-full flex-col items-center justify-center gap-5 rounded-3xl border border-border bg-card p-4 text-center sm:flex-row sm:p-6 lg:flex-col">
       <div
         aria-hidden="true"
-        className="flex h-40 w-40 items-center justify-center rounded-full bg-sidebar-accent"
+        className="flex size-24 shrink-0 items-center justify-center rounded-full bg-sidebar-accent lg:size-40"
       >
-        <div className="flex h-24 w-24 items-center justify-center rounded-full bg-primary text-primary-foreground">
-          <Wind className="h-8 w-8" />
+        <div className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground lg:size-24">
+          <Wind className="size-6 lg:size-8" />
         </div>
       </div>
       <ol className="flex w-full flex-col gap-2 text-left">

@@ -659,9 +659,11 @@
   height: 84px;
   color: hsl(var(--primary));
 }
+/* No celular o ornamento fica menor, sem sumir (tarefa 366). */
 @media (max-width: 639px) {
   .ornamento {
-    display: none;
+    width: 52px;
+    height: 52px;
   }
 }
 .filtros {
