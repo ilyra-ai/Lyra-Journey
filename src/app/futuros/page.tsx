@@ -2,9 +2,10 @@
 
 import { type FormEvent, useEffect, useId, useState } from 'react';
 import Image from 'next/image';
-import { Bell, Loader2, Sparkles } from 'lucide-react';
+import { Bell, Check, Loader2, Sparkles } from 'lucide-react';
 
 import esfera from '@/assets/celestial/esfera-quantum-transparente.png';
+import estilo from './Premissas.module.css';
 
 import { SplashScreen } from '@/components/SplashScreen';
 import { AppShell } from '@/components/layout/AppShell';
@@ -21,6 +22,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/context/AuthContext';
+import { cn } from '@/lib/utils';
 import type {
   HistoriaDoFuturo,
   HistoriasDaPessoa,
@@ -256,17 +258,18 @@ function Teatro() {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
-      <Card>
-        <CardHeader className="relative overflow-hidden bg-[radial-gradient(70%_120%_at_100%_0%,hsl(var(--primary)/0.16),transparent_70%)]">
-          <div className="flex items-center gap-4">
+      <Card className={estilo.cartao}>
+        <CardHeader>
+          <div className={estilo.cabecalho}>
             <Image
               src={esfera}
               alt=""
-              sizes="72px"
-              className="size-16 shrink-0 drop-shadow-[0_0_18px_hsl(var(--primary)/0.55)] sm:size-[72px]"
+              sizes="104px"
+              className={estilo.esfera}
             />
             <div className="grid min-w-0 gap-1.5">
-              <CardTitle>
+              <p className={estilo.olho}>Teatro das possibilidades</p>
+              <CardTitle className={estilo.titulo}>
                 <span aria-hidden="true">🔮 </span>Suas premissas
               </CardTitle>
               <CardDescription>
@@ -275,16 +278,16 @@ function Teatro() {
               </CardDescription>
             </div>
           </div>
-          <ul className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground">
-            <li className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1">
+          <ul className={estilo.selos}>
+            <li>
               <span aria-hidden="true">🗓️</span>
               Uma história por período em cada horizonte
             </li>
-            <li className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1">
+            <li>
               <Bell aria-hidden="true" className="size-3.5 text-primary" />O
               sino avisa quando o período vira
             </li>
-            <li className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1">
+            <li>
               <span aria-hidden="true">🔒</span>
               Só você vê as suas histórias
             </li>
@@ -294,36 +297,40 @@ function Teatro() {
           <form
             // minmax(0, 1fr) e min-w-0: sem eles, o texto ampliado a 200%
             // alarga a coluna e o fieldset (largura mínima = conteúdo).
-            className="grid grid-cols-[minmax(0,1fr)] gap-4"
+            className="grid grid-cols-[minmax(0,1fr)] gap-6"
             onSubmit={montar}
           >
             <fieldset className="grid min-w-0 gap-2">
-              <legend className="text-sm font-medium">
-                <span aria-hidden="true">🧭 </span>Horizonte
+              <legend className={estilo.parte}>
+                <span aria-hidden="true">🧭</span>Horizonte
               </legend>
-              <div className="flex flex-wrap gap-2">
+              <div className={estilo.horizontes}>
                 {LISTA_DE_HORIZONTES.map((h) => {
                   const doH = estado?.periodos[h];
                   return (
-                    <label
-                      key={h}
-                      className="inline-flex min-h-11 cursor-pointer flex-col justify-center rounded-xl border border-border px-3 py-1.5 text-sm transition-colors hover:border-primary/60 has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:checked]:shadow-[0_0_18px_-6px_hsl(var(--primary)/0.7)]"
-                    >
-                      <span className="inline-flex items-center gap-2">
-                        <input
-                          type="radio"
-                          name={`${id}-horizonte`}
-                          checked={premissas.horizonte === h}
-                          onChange={() =>
-                            setPremissas((p) => ({ ...p, horizonte: h }))
-                          }
-                          className="accent-primary"
-                        />
-                        <span aria-hidden="true">{EMOJI_DO_HORIZONTE[h]}</span>
+                    <label key={h} className={estilo.horizonte}>
+                      <input
+                        type="radio"
+                        name={`${id}-horizonte`}
+                        checked={premissas.horizonte === h}
+                        onChange={() =>
+                          setPremissas((p) => ({ ...p, horizonte: h }))
+                        }
+                      />
+                      <span className={estilo.marca} aria-hidden="true">
+                        <Check />
+                      </span>
+                      <span
+                        className={estilo.horizonteEmoji}
+                        aria-hidden="true"
+                      >
+                        {EMOJI_DO_HORIZONTE[h]}
+                      </span>
+                      <span className={estilo.horizonteNome}>
                         {HORIZONTES[h].nome}
                       </span>
                       {doH ? (
-                        <span className="text-xs text-muted-foreground">
+                        <span className={estilo.horizonteSituacao}>
                           {doH.historiaId
                             ? `Criada · renova em ${DATA.format(new Date(doH.proximoEm))}`
                             : doH.rotulo}
@@ -342,9 +349,9 @@ function Teatro() {
                 {DATA.format(new Date(periodo.proximoEm))}.
               </p>
             ) : null}
-            <div className="grid gap-1.5">
-              <Label htmlFor={`${id}-duvida`}>
-                <span aria-hidden="true">💭 </span>Sua dúvida
+            <div className={estilo.duvida}>
+              <Label htmlFor={`${id}-duvida`} className={estilo.parte}>
+                <span aria-hidden="true">💭</span>Sua dúvida
               </Label>
               <Input
                 id={`${id}-duvida`}
@@ -365,16 +372,19 @@ function Teatro() {
                 Exemplo: Vale a pena mudar de emprego?
               </p>
             </div>
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-3">
+            <div className={estilo.caminhos}>
               {premissas.caminhos.map((c, i) => (
                 <fieldset
                   key={i}
                   disabled={bloqueado}
-                  className="grid min-w-0 gap-2 rounded-lg border border-border p-3"
+                  className={estilo.caminho}
                 >
-                  <legend className="px-1 text-sm font-medium">
-                    <span aria-hidden="true">{CAMINHOS[i].emoji}</span> Caminho{' '}
-                    {i + 1}
+                  <legend>
+                    <span className={estilo.numero} aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    <span aria-hidden="true">{CAMINHOS[i].emoji}</span>
+                    Caminho {i + 1}
                   </legend>
                   <Label htmlFor={`${id}-t${i}`}>Nome do caminho</Label>
                   <Input
@@ -418,11 +428,14 @@ function Teatro() {
                 {erro}
               </p>
             ) : null}
-            <div>
+            <div className={estilo.acao}>
               <Button
                 type="submit"
                 disabled={enviando || bloqueado || !estado}
-                className="h-auto min-h-11 max-w-full gap-2 whitespace-normal px-5 shadow-[0_10px_28px_-12px_hsl(var(--primary)/0.7)]"
+                className={cn(
+                  'h-auto gap-2 whitespace-normal px-6',
+                  estilo.botao
+                )}
               >
                 {enviando ? (
                   <Loader2 aria-hidden="true" className="size-4 animate-spin" />
