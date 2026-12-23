@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
-import { ChevronRight, RefreshCw, Orbit } from 'lucide-react';
+import { ChevronRight, MoonStar, RefreshCw, Orbit } from 'lucide-react';
 import ceu from '@/assets/celestial/ceu-vedico-transparente.png';
 import lotus from '@/assets/celestial/temas/sensibilidade.png';
 import esfera from '@/assets/celestial/esfera-quantum-transparente.png';
@@ -467,8 +467,10 @@ export function CelestialDashboard() {
           {data?.hoje ? (
             // Tarefa 369: selo dourado com o dia da semana em cima da data.
             <time dateTime={data.hoje} className={styles.dataDeHoje}>
+              {/* Tarefa 377: traço dourado como os ícones do site, no lugar
+                  do emoji de calendário, que destoava da identidade. */}
               <span className={styles.dataIcone} aria-hidden="true">
-                🗓️
+                <MoonStar strokeWidth={1.75} />
               </span>
               <span className={styles.dataTexto}>
                 <small>{diaDaSemana(data.hoje)}</small>
