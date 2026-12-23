@@ -131,6 +131,12 @@ function formatarData(data: string, curta = false) {
     timeZone: 'UTC',
   }).format(new Date(`${data}T12:00:00Z`));
 }
+function diaDaSemana(data: string) {
+  return new Intl.DateTimeFormat('pt-BR', {
+    weekday: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(`${data}T12:00:00Z`));
+}
 function ResumosDoDia({ dia }: { dia: Dia }) {
   return (
     <>
@@ -445,9 +451,15 @@ export function CelestialDashboard() {
         <div className={styles.headingRow}>
           <h2 id="titulo-painel-celestial">Um novo olhar para o seu dia.</h2>
           {data?.hoje ? (
+            // Tarefa 369: selo dourado com o dia da semana em cima da data.
             <time dateTime={data.hoje} className={styles.dataDeHoje}>
-              <span aria-hidden="true">🗓️</span>
-              {formatarData(data.hoje)}
+              <span className={styles.dataIcone} aria-hidden="true">
+                🗓️
+              </span>
+              <span className={styles.dataTexto}>
+                <small>{diaDaSemana(data.hoje)}</small>
+                {formatarData(data.hoje)}
+              </span>
             </time>
           ) : null}
         </div>
