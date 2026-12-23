@@ -127,6 +127,14 @@
   color: #2a2118;
   font-size: var(--texto-apoio);
   font-weight: 700;
+  box-shadow: 0 10px 22px -14px rgb(227 189 95 / 0.9);
+  transition:
+    filter 160ms ease,
+    box-shadow 160ms ease;
+}
+.cartao:hover .botao {
+  filter: brightness(1.05);
+  box-shadow: 0 12px 24px -12px rgb(227 189 95 / 0.95);
 }
 .botao svg {
   width: 18px;

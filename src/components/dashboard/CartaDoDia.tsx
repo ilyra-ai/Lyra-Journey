@@ -3,7 +3,13 @@
 import { useCallback, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  BookmarkMinus,
+  BookmarkPlus,
+  Library,
+  Sparkles,
+} from 'lucide-react';
 import { toast } from 'sonner';
 
 import lua from '@/assets/celestial/lua-transparente.png';
@@ -181,6 +187,11 @@ export function CartaDoDia({
             disabled={ocupada}
             onClick={() => (guardada ? retirar(carta) : mudar(ROTA, 'POST'))}
           >
+            {guardada ? (
+              <BookmarkMinus aria-hidden="true" />
+            ) : (
+              <BookmarkPlus aria-hidden="true" />
+            )}
             {guardada ? 'Retirar da coleção' : 'Guardar carta'}
           </button>
         ) : (
@@ -189,6 +200,7 @@ export function CartaDoDia({
             className={styles.principal}
             onClick={() => setAberta(carta.dia)}
           >
+            <Sparkles aria-hidden="true" />
             Virar minha carta
           </button>
         )}
@@ -198,6 +210,7 @@ export function CartaDoDia({
             className={styles.secundario}
             onClick={() => setColecaoAberta(true)}
           >
+            <Library aria-hidden="true" />
             Minha coleção ({colecao.length})
           </button>
         ) : null}

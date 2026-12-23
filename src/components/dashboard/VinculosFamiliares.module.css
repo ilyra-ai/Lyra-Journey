@@ -421,24 +421,29 @@
 /* Botão em pílula cheia (tarefa 255): como link sublinhado passava
    despercebido no cartão. */
 .leituraCompleta {
+  /* Botão dourado único do Início (tarefa 383), no desenho do "Comparar
+     mapas" da Alma Gêmea: pílula em degradê, ícone à esquerda, texto escuro. */
   display: inline-flex;
   min-height: 40px;
   align-items: center;
   justify-content: center;
   gap: 8px;
   margin-left: auto;
-  padding: 6px 18px;
+  padding: 8px 18px;
   border-radius: 999px;
-  background: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
-  font-size: var(--texto-corpo);
-  font-weight: 600;
-  box-shadow: 0 6px 16px -8px hsl(var(--primary) / 0.7);
+  background: linear-gradient(135deg, #f3dc95, #e3bd5f);
+  color: #2a2118;
+  font-size: var(--texto-apoio);
+  font-weight: 700;
+  box-shadow: 0 10px 22px -14px rgb(227 189 95 / 0.9);
   cursor: pointer;
-  transition: background-color 160ms ease;
+  transition:
+    filter 160ms ease,
+    box-shadow 160ms ease;
 }
 .leituraCompleta:hover {
-  background: hsl(var(--primary-hover));
+  filter: brightness(1.05);
+  box-shadow: 0 12px 24px -12px rgb(227 189 95 / 0.95);
 }
 .leituraCompleta svg {
   width: 16px;
@@ -460,23 +465,28 @@
 
 /* Botão em destaque, com ícone (tarefa 302). */
 .verTodos {
+  /* Botão dourado único do Início (tarefa 383), no desenho do "Comparar
+     mapas" da Alma Gêmea: pílula em degradê, ícone à esquerda, texto escuro. */
   display: inline-flex;
-  min-height: 36px;
+  min-height: 40px;
   align-items: center;
   gap: 8px;
   margin-left: auto;
-  padding: 4px 16px;
+  padding: 8px 18px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #c18f3a, #8a5f1c);
-  color: #fff8ea;
+  background: linear-gradient(135deg, #f3dc95, #e3bd5f);
+  color: #2a2118;
   font-size: var(--texto-apoio);
-  font-weight: 600;
-  box-shadow: 0 6px 16px -8px rgb(138 95 28 / 0.8);
+  font-weight: 700;
+  box-shadow: 0 10px 22px -14px rgb(227 189 95 / 0.9);
   cursor: pointer;
-  transition: background-color 160ms ease;
+  transition:
+    filter 160ms ease,
+    box-shadow 160ms ease;
 }
 .verTodos:hover {
-  filter: brightness(1.08);
+  filter: brightness(1.05);
+  box-shadow: 0 12px 24px -12px rgb(227 189 95 / 0.95);
 }
 /* Cartão do parente compacto (tarefa 302). */
 .detalhe .leituraCompleta {

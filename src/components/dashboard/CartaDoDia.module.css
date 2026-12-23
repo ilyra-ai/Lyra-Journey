@@ -179,14 +179,36 @@
   cursor: pointer;
 }
 .principal {
-  background: linear-gradient(
-    120deg,
-    hsl(var(--primary)),
-    hsl(var(--primary) / 0.8)
-  );
-  color: hsl(var(--primary-foreground));
+  /* Botão dourado único do Início (tarefa 383), no desenho do "Comparar
+     mapas" da Alma Gêmea: pílula em degradê, ícone à esquerda, texto escuro. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  background: linear-gradient(135deg, #f3dc95, #e3bd5f);
+  color: #2a2118;
   font-weight: 700;
-  box-shadow: 0 10px 22px -12px hsl(var(--primary) / 0.9);
+  box-shadow: 0 10px 22px -14px rgb(227 189 95 / 0.9);
+  transition:
+    filter 160ms ease,
+    box-shadow 160ms ease;
+}
+.principal:hover:not(:disabled) {
+  filter: brightness(1.05);
+  box-shadow: 0 12px 24px -12px rgb(227 189 95 / 0.95);
+}
+.principal svg,
+.secundario svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 .secundario {
   background: transparent;

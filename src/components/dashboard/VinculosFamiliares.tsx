@@ -814,8 +814,8 @@ export function VinculosFamiliares({
           className={estilo.verTodos}
           onClick={() => setTodosAbertos(true)}
         >
+          <Users aria-hidden="true" />
           Ver todos
-          <ChevronRight aria-hidden="true" />
         </button>
       </div>
 

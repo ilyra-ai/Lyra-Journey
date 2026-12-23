@@ -6,7 +6,7 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
 import {
-  ChevronRight,
+  BookOpenText,
   CloudLightning,
   CloudRain,
   MoonStar,
@@ -14,6 +14,7 @@ import {
   RefreshCw,
   Star,
   Sun,
+  UserRoundPen,
   type LucideIcon,
 } from 'lucide-react';
 import ceu from '@/assets/celestial/ceu-vedico-transparente.png';
@@ -469,7 +470,7 @@ export function CelestialDashboard() {
               className={cn(styles.primaryButton, styles.signButton)}
               onClick={() => setModal('signo')}
             >
-              Ver leitura do signo <ChevronRight aria-hidden="true" />
+              <BookOpenText aria-hidden="true" /> Ver leitura do signo
             </button>
           </div>
         </div>
@@ -549,7 +550,7 @@ export function CelestialDashboard() {
                 {data.faltando.join(', ')} no perfil.
               </p>
               <Link href="/profile" className={styles.primaryButton}>
-                Completar meu perfil <ChevronRight aria-hidden="true" />
+                <UserRoundPen aria-hidden="true" /> Completar meu perfil
               </Link>
             </div>
           ) : null}
@@ -705,7 +706,6 @@ export function CelestialDashboard() {
                     >
                       <Orbit aria-hidden="true" /> Saber mais
                       <span className="sr-only"> sobre este mapa</span>
-                      <ChevronRight aria-hidden="true" />
                     </Link>
                   ) : tipo === 'ocidental' && ocidental.error ? (
                     <button
