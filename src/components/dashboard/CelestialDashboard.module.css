@@ -864,13 +864,14 @@
     flex: 1;
     min-height: 0;
     display: grid;
-    /* Título, destaques, Seu signo com a Carta do dia (tarefa 323),
-       leitura de hoje (tarefa 258), mapa, aviso de amanhã (tarefa 333) e a
-       Linha temporal com a Lua da semana (tarefa 334): a leitura empurra os
-       cartões, que mantêm a própria altura. A linha usa max-content: com
-       `auto`, o overflow oculto do cartão zerava a altura mínima e a grade
-       o espremia (32 px de 305). */
-    grid-template-rows: auto auto auto auto 440px max-content max-content auto;
+    /* Título, destaques, Seu signo com a Carta do dia (tarefa 323), mapa
+       logo abaixo da Carta do dia (tarefa 376), leitura de hoje (tarefa
+       258), aviso de amanhã (tarefa 333) e a Linha temporal com a Lua da
+       semana (tarefa 334): a leitura empurra os cartões, que mantêm a
+       própria altura. A linha usa max-content: com `auto`, o overflow
+       oculto do cartão zerava a altura mínima e a grade o espremia (32 px
+       de 305). */
+    grid-template-rows: auto auto auto 440px auto max-content max-content auto;
     /* O botão flutuante da Lyra fica sobre a linha do rodapé "iLyra";
        esta folga só garante que ele não encoste nos cartões. */
     padding-bottom: 14px;

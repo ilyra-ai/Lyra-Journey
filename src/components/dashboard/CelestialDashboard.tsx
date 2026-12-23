@@ -546,9 +546,8 @@ export function CelestialDashboard() {
               />
             ) : null}
           </div>
-          {data.leituraDeHoje ? (
-            <LeituraDeHoje leitura={data.leituraDeHoje} />
-          ) : null}
+          {/* Meu mapa védico e Seus vínculos logo abaixo da Carta do dia
+              (tarefa 376); a leitura de hoje vem depois deles. */}
           <div className={styles.mainGrid}>
             <section
               className={cn(styles.card, styles.mapCard)}
@@ -688,6 +687,9 @@ export function CelestialDashboard() {
               />
             </div>
           </div>
+          {data.leituraDeHoje ? (
+            <LeituraDeHoje leitura={data.leituraDeHoje} />
+          ) : null}
           {/* Tarefa 333: o aviso de amanhã vem logo acima da Lua da semana,
               que desde a tarefa 334 faz parte da Linha temporal. */}
           {data.leituraDeHoje?.amanha ? (
